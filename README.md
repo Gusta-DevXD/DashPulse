@@ -4,14 +4,6 @@
 
 Sistema web completo para gestão de recursos humanos e financeiro de empresas, com controle de colaboradores, cargos, ponto, férias, pagamentos, vales, contas a pagar e calendário, com acesso por perfil de usuário.
 
----
-
-## 📸 Screenshots
-
-*(Adicione prints da interface aqui após o desenvolvimento)*
-
----
-
 ## ✨ Tecnologias
 
 | Camada | Tecnologias |
@@ -265,7 +257,3 @@ Nas próximas vezes, basta `git push`.
 5. Abra um Pull Request
 
 ---
-
-## 📝 Licença
-
-Este projeto está licenciado sob a licença MIT. See the [LICENSE](LICENSE) file para mais detalhes.
