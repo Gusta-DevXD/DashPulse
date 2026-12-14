@@ -96,7 +96,7 @@ Usuário → Front-end → API REST → Autenticação e permissões
 ### Estrutura de pastas
 
 ```
-gestao/
+DashPulse/
 ├── backend/
 ├── frontend/
 ├── docker-compose.yml
@@ -166,11 +166,7 @@ Abra `http://localhost:3333/saude`. Se aparecer `{"ok":true}`, a base está func
 
 ### 3. Variáveis de ambiente
 
-O `prisma init` cria o arquivo `backend/.env`. Confira a URL do banco:
-
-```
-DATABASE_URL="postgresql://gestao:gestao_dev@localhost:5432/gestao"
-```
+O `prisma init` cria o arquivo `backend/.env`. Confira a URL do banco
 
 Crie também um `backend/.env.example` com valores falsos, que esse sim vai para o Git:
 
@@ -183,6 +179,8 @@ DATABASE_URL="postgresql://usuario:senha@localhost:5432/nome_do_banco"
 No `backend/prisma/schema.prisma`, mantenha os blocos `generator` e `datasource` gerados pelo Prisma (eles mudam conforme a versão) e acrescente os modelos:
 
 ```prisma
+// use prisma-8
+
 enum Perfil {
   ADMIN
   FINANCEIRO
