@@ -1,7 +1,5 @@
 # DashPulse - Gestão RH e Financeira
 
-**[Live Demo](https://github.com/seu-usuario/dashpulse)** · **[Documentação](https://github.com/seu-usuario/dashpulse/blob/main/README.md)** · **[Bug Report](https://github.com/seu-usuario/dashpulse/issues)**
-
 Sistema web completo para gestão de recursos humanos e financeiro de empresas, com controle de colaboradores, cargos, ponto, férias, pagamentos, vales, contas a pagar e calendário, com acesso por perfil de usuário.
 
 ## ✨ Tecnologias
