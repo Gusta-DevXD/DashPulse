@@ -1,53 +1,63 @@
-# Dashboard de gerenciamento
+# DashPulse - Gestão RH e Financeira
 
-Sistema web para gestão de **recursos humanos** e **financeiro** de uma empresa: colaboradores, cargos, ponto, banco de horas, exames, férias, pagamentos, vales, contas a pagar e calendário, com acesso por perfil.
+**[Live Demo](https://github.com/seu-usuario/dashpulse)** · **[Documentação](https://github.com/seu-usuario/dashpulse/blob/main/README.md)** · **[Bug Report](https://github.com/seu-usuario/dashpulse/issues)**
 
-## Tecnologias
+Sistema web completo para gestão de recursos humanos e financeiro de empresas, com controle de colaboradores, cargos, ponto, férias, pagamentos, vales, contas a pagar e calendário, com acesso por perfil de usuário.
+
+---
+
+## 📸 Screenshots
+
+*(Adicione prints da interface aqui após o desenvolvimento)*
+
+---
+
+## ✨ Tecnologias
 
 | Camada | Tecnologias |
 |---|---|
-| Front-end | React, Vite, Tailwind CSS |
-| Back-end | Node.js, TypeScript, Express, Zod |
-| Banco de dados | PostgreSQL (ou MySQL) com Prisma ORM |
-| Infraestrutura | Docker e docker compose; Vercel para hospedar o front-end |
+| **Front-end** | React 19, Vite, Tailwind CSS |
+| **Back-end** | Node.js, TypeScript, Express, Zod, Prisma ORM |
+| **Banco de dados** | PostgreSQL (ou MySQL) com Prisma ORM |
+| **Infraestrutura** | Docker e docker-compose; Vercel para hospedar o front-end |
 
-## Arquitetura
+---
+
+## 🏗️ Arquitetura
 
 ```
 Usuário → Front-end → API REST → Autenticação e permissões
-                              → Módulo RH
-                              → Financeiro
-                              → Ponto
-                              → Planejamento
-                              → Banco de dados
-                              → Armazenamento de documentos
+          → Módulo RH          → Financeiro
+          → Ponto              → Planejamento
+          → Banco de dados     → Armazenamento de documentos
 ```
 
-## Perfis de acesso
+---
+
+## 👥 Perfis de Acesso
 
 | Perfil | Acesso |
 |---|---|
-| Adm | Acesso completo: configuração, usuários, permissões e relatórios |
-| Financeiro | Pagamentos, vales e contas a pagar |
-| RH | Cadastro, exames, férias, faltas e pontos de cada funcionário |
-| Gestor | Consultas e aprovações de colaboradores e funcionários |
-| Funcionário | Apenas os próprios dados: perfil, ponto, férias, pagamentos, benefícios e solicitações |
+| **Adm** | Acesso completo: configuração, usuários, permissões e relatórios |
+| **Financeiro** | Pagamentos, vales e contas a pagar |
+| **RH** | Cadastro, exames, férias, faltas e pontos de cada funcionário |
+| **Gestor** | Consultas e aprovações de colaboradores e funcionários |
+| **Funcionário** | Apenas os próprios dados: perfil, ponto, férias, pagamentos, benefícios e solicitações |
 
-> A etapa de cada requisito abaixo é uma sugestão e deve ser validada com a empresa.
-> **MVP** = entra primeiro. **Fase 2** = depois do MVP. **2ª etapa** = integração e automação (possível SaaS).
+---
 
-## Requisitos funcionais
+## 📋 Requisitos Funcionais
 
 | ID | Módulo | Requisito | Etapa |
 |---|---|---|---|
 | RF01 | Acesso | Login com e-mail e senha | MVP |
 | RF02 | Acesso | Controle de sessão (login, expiração, logout) | MVP |
-| RF03 | Acesso | Cinco perfis (Adm, Financeiro, RH, Gestor, Funcionário), cada um com seus acessos | MVP |
+| RF03 | Acesso | Cinco perfis (Adm, Financeiro, RH, Gestor, Funcionário) | MVP |
 | RF04 | Acesso | O Adm gerencia usuários e permissões | MVP |
 | RF05 | Acesso | Registro de quem criou, editou ou excluiu informações | MVP |
 | RF06 | Acesso | Histórico de acessos | Fase 2 |
 | RF07 | Dashboard | Dashboard inicial próprio de cada perfil, com cards de indicadores | MVP |
-| RF08 | Dashboard | O clique em um indicador leva à página do módulo responsável | MVP |
+| RF08 | Dashboard | Clique em indicador leva à página do módulo responsável | MVP |
 | RF09 | Dashboard | Gráficos de despesas e pagamentos | Fase 2 |
 | RF10 | Dashboard | Notificações de pendências e vencimentos | Fase 2 |
 | RF11 | Dashboard | Últimas alterações e demandas próximas | Fase 2 |
@@ -85,7 +95,9 @@ Usuário → Front-end → API REST → Autenticação e permissões
 | RF43 | Funcionário | Fazer solicitações e ver notificações | Fase 2 |
 | RF44 | Geral | Configurações do sistema e opções de acessibilidade | Fase 2 |
 
-## Como começar
+---
+
+## 🚀 Como Começar
 
 ### Pré-requisitos
 
@@ -93,169 +105,92 @@ Usuário → Front-end → API REST → Autenticação e permissões
 - [Docker Desktop](https://www.docker.com/products/docker-desktop)
 - [Git](https://git-scm.com)
 
-### Estrutura de pastas
-
-```
-DashPulse/
-├── backend/
-├── frontend/
-├── docker-compose.yml
-├── .gitignore
-└── README.md
-```
-
 ### 1. Banco de dados com Docker
 
-Crie o `docker-compose.yml` na raiz do projeto:
+```bash
+# Iniciar o banco em segundo plano
+docker compose up -d
 
-```yaml
-services:
-  db:
-    image: postgres:16
-    environment:
-      POSTGRES_USER: gestao
-      POSTGRES_PASSWORD: gestao_dev
-      POSTGRES_DB: gestao
-    ports: ["5432:5432"]
-    volumes: [pgdata:/var/lib/postgresql/data]
-volumes:
-  pgdata:
+# Verificar se está rodando
+docker compose ps
+
+# Desligar (os dados continuam salvos)
+docker compose down
 ```
 
-Comandos:
+### 2. API (Back-end)
 
 ```bash
-docker compose up -d      # liga o banco em segundo plano
-docker compose ps         # mostra se está rodando
-docker compose down       # desliga (os dados continuam salvos)
+cd backend
+
+# Instalar dependências
+npm install
+
+# Gerar o Prisma Client
+npx prisma generate
+
+# Rodar as migrações
+npx prisma migrate dev --name init
+
+# Iniciar o servidor em modo desenvolvimento
+npm run start:dev
+```
+
+A API será executada em `http://localhost:3333`
+
+### 3. Variáveis de Ambiente
+
+Certifique-se de ter o arquivo `backend/.env` configurado:
+
+```env
+DATABASE_URL="postgresql://gestao:gestao_dev@localhost:5432/gestao"
 ```
 
 > A senha `gestao_dev` é só para desenvolvimento. Em produção, use uma senha forte guardada fora do código.
 
-### 2. API (back-end)
+### 4. Front-end
 
 ```bash
-mkdir backend && cd backend
-npm init -y
-npm i express zod @prisma/client
-npm i -D typescript tsx prisma @types/node @types/express
-npx tsc --init
-npx prisma init
-```
+# Na raiz do projeto
+npm install
 
-Crie `backend/src/server.ts`:
+# Instalar Tailwind CSS (seguir guia oficial para Vite)
+# ou
 
-```ts
-import express from "express";
-
-const app = express();
-app.use(express.json());
-
-app.get("/saude", (_req, res) => res.json({ ok: true }));
-
-app.listen(3333, () => console.log("API em http://localhost:3333"));
-```
-
-Rode a API:
-
-```bash
-npx tsx watch src/server.ts
-```
-
-Abra `http://localhost:3333/saude`. Se aparecer `{"ok":true}`, a base está funcionando.
-
-### 3. Variáveis de ambiente
-
-O `prisma init` cria o arquivo `backend/.env`. Confira a URL do banco
-
-Crie também um `backend/.env.example` com valores falsos, que esse sim vai para o Git:
-
-```
-DATABASE_URL="postgresql://usuario:senha@localhost:5432/nome_do_banco"
-```
-
-### 4. Schema do banco (Prisma)
-
-No `backend/prisma/schema.prisma`, mantenha os blocos `generator` e `datasource` gerados pelo Prisma (eles mudam conforme a versão) e acrescente os modelos:
-
-```prisma
-// use prisma-8
-
-enum Perfil {
-  ADMIN
-  FINANCEIRO
-  RH
-  GESTOR
-  FUNCIONARIO
-}
-
-model Usuario {
-  id          Int          @id @default(autoincrement())
-  email       String       @unique
-  senhaHash   String
-  perfil      Perfil
-  ativo       Boolean      @default(true)
-  criadoEm    DateTime     @default(now())
-  colaborador Colaborador?
-}
-
-model Cargo {
-  id                  Int           @id @default(autoincrement())
-  nome                String        @unique
-  descricao           String?
-  salarioReferencia   Decimal       @db.Decimal(10, 2)
-  cargaHorariaSemanal Int
-  colaboradores       Colaborador[]
-}
-
-model Colaborador {
-  id           Int      @id @default(autoincrement())
-  nome         String
-  cpf          String   @unique
-  email        String?
-  telefone     String?
-  dataAdmissao DateTime
-  ativo        Boolean  @default(true)
-  cargoId      Int
-  cargo        Cargo    @relation(fields: [cargoId], references: [id])
-  usuarioId    Int?     @unique
-  usuario      Usuario? @relation(fields: [usuarioId], references: [id])
-}
-
-model LogAuditoria {
-  id         Int      @id @default(autoincrement())
-  usuarioId  Int
-  acao       String
-  entidade   String
-  entidadeId Int?
-  criadoEm   DateTime @default(now())
-}
-```
-
-Crie as tabelas:
-
-```bash
-npx prisma migrate dev --name init
-```
-
-### 5. Front-end
-
-Na raiz do projeto:
-
-```bash
-npm create vite@latest frontend -- --template react-ts
 cd frontend
 npm install
 npm run dev
 ```
 
-Depois instale o Tailwind CSS seguindo o guia oficial para Vite (o passo a passo muda com frequência): <https://tailwindcss.com/docs/installation>.
+O front-end será executado em `http://localhost:5173`
 
-Para fechar a primeira etapa, faça uma página que chame `http://localhost:3333/saude` e mostre "API conectada".
+### 5. Primeira Execução
 
-## Versionamento (Git)
+1. Inicie o Docker: `docker compose up -d`
+2. Inicie a API: `cd backend && npm run start:dev`
+3. Inicie o front-end: `npm run dev`
+4. Acesse `http://localhost:5173` e teste o login
 
-Crie o `.gitignore` na raiz **antes** do primeiro commit:
+---
+
+## 📁 Estrutura de Pastas
+
+```
+DashPulse/
+├── backend/      # API Node.js + TypeScript + Express
+├── frontend/     # React + Vite + Tailwind CSS
+├── docker-compose.yml
+├── .gitignore
+└── README.md
+```
+
+---
+
+## � git Versionamento
+
+### Gitignore
+
+O `.gitignore` já está configurado na raiz:
 
 ```
 node_modules/
@@ -264,45 +199,73 @@ dist/
 uploads/
 ```
 
-Inicie o repositório:
+### Inicializar o Repositório
 
 ```bash
-cd gestao
 git init -b main
 git add .
 git commit -m "chore: estrutura inicial do projeto"
 ```
 
-Sequência dos primeiros commits, usando uma branch por tarefa:
+### Sequência dos Primeiros Commits (branch por tarefa)
 
 ```bash
+# Branch inicial de ambiente
 git switch -c feat/ambiente
 git add .
-git commit -m "chore: docker compose e api com rota de saude"
-git commit -am "feat: schema inicial com usuario, cargo e colaborador"
+git commit -m "chore: docker compose e API com rota de saúde"
+
+# Commits de features
+git commit -am "feat: schema inicial com usuário, cargo e colaborador"
+
+# Merge na main e tag
 git switch main
 git merge feat/ambiente
 git tag v0.0.1
 ```
 
-Backup no GitHub (crie antes um repositório **privado** no site):
+### Backup no GitHub
 
 ```bash
-git remote add origin <url-do-repositorio>
+# Crie um repositório privado no GitHub primeiro
+git remote add origin git@github.com:seu-usuario/dashpulse.git
 git push -u origin main --tags
 ```
 
 Nas próximas vezes, basta `git push`.
 
-### Regras de versionamento
+---
 
-- Nunca faça commit do `.env`.
-- Uma branch por tarefa (`feat/login`, `feat/colaboradores`, `fix/calculo-horas`). A `main` fica sempre funcionando.
-- Commits pequenos, com prefixos: `chore:` (configuração), `feat:` (funcionalidade), `fix:` (correção).
-- Use tags nas entregas (`v0.1.0` para o MVP).
+## 📜 Regras de Versionamento
 
-## Próximos passos
+- ❌ **Nunca faça commit do `.env`**
+- ✅ **Uma branch por tarefa** (`feat/login`, `feat/colaboradores`, `fix/calculo-horas`). A `main` fica sempre funcionando.
+- ✅ **Commits pequenos**, com prefixos:
+  - `chore:` (configuração)
+  - `feat:` (funcionalidade)
+  - `fix:` (correção)
+- ✅ **Use tags nas entregas** (`v0.1.0` para o MVP)
 
-1. Login: criar o usuário Admin com senha em hash, validar com Zod, devolver um token (JWT) e criar o middleware de perfil.
-2. CRUD de Cargos e Colaboradores, com registro na tabela `LogAuditoria`.
-3. Front-end: layout com menu lateral por perfil, login e tela de colaboradores.
+---
+
+## 🛠️ Próximos Passos
+
+1. **Login**: criar o usuário Admin com senha em hash, validar com Zod, devolver um token (JWT) e criar o middleware de perfil
+2. **CRUD de Cargos e Colaboradores**, com registro na tabela `LogAuditoria`
+3. **Front-end**: layout com menu lateral por perfil, login e tela de colaboradores
+
+---
+
+## 🤝 Contribuição
+
+1. Faça um fork do projeto
+2. Crie uma branch (`git checkout -b feat/AmazingFeature`)
+3. Commit suas mudanças (`git commit -m 'feat: Add AmazingFeature'`)
+4. Push para a branch (`git push origin feat/AmazingFeature`)
+5. Abra um Pull Request
+
+---
+
+## 📝 Licença
+
+Este projeto está licenciado sob a licença MIT. See the [LICENSE](LICENSE) file para mais detalhes.
