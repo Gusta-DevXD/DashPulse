@@ -7,8 +7,9 @@ Sistema web completo para gestão de recursos humanos e financeiro de empresas, 
 | Camada | Tecnologias |
 |---|---|
 | **Front-end** | React 19, Vite, Tailwind CSS |
-| **Back-end** | Node.js, TypeScript, Express, Zod, Prisma ORM |
-| **Banco de dados** | PostgreSQL (ou MySQL) com Prisma ORM |
+| **Back-end** | Node.js, TypeScript, Express, Zod, Prisma 8 ORM (RC), pg (node-postgres) |
+| **Banco de dados** | PostgreSQL com Prisma 8 (contracts + migrações TypeScript) |
+| **Autenticação** | bcrypt (hash), jsonwebtoken (JWT) |
 | **Infraestrutura** | Docker e docker-compose; Vercel para hospedar o front-end |
 
 ---
@@ -116,11 +117,17 @@ cd backend
 # Instalar dependências
 npm install
 
-# Gerar o Prisma Client
-npx prisma generate
+# Configurar variáveis de ambiente (primeira vez)
+copy .env.example .env
 
-# Rodar as migrações
-npx prisma migrate dev --name init
+# Gerar contrato Prisma 8 (apenas na primeira vez ou ao alterar schema.prisma)
+npm run prisma:generate
+
+# Rodar migrações (aplica schema no banco)
+npm run prisma:migrate
+
+# Criar usuário admin de teste (seed)
+npm run prisma:seed
 
 # Iniciar o servidor em modo desenvolvimento
 npm run start:dev
@@ -134,9 +141,23 @@ Certifique-se de ter o arquivo `backend/.env` configurado:
 
 ```env
 DATABASE_URL="postgresql://gestao:gestao_dev@localhost:5432/gestao"
+JWT_SECRET="dashpulse_dev_secret"
 ```
 
 > A senha `gestao_dev` é só para desenvolvimento. Em produção, use uma senha forte guardada fora do código.
+> O `JWT_SECRET` deve ser uma string longa e aleatória em produção.
+
+### Scripts disponíveis no backend
+
+| Script | Comando | Descrição |
+|---|---|---|
+| `npm run start:dev` | `tsx --env-file=.env src/server.ts` | Inicia API em modo dev (hot reload via `start:watch`) |
+| `npm run start:watch` | `tsx watch src/server.ts` | Inicia com watch automático |
+| `npm run build:dist` | `tsc` | Compila TypeScript para `dist/` |
+| `npm run start:dist` | `npm run build:dist && node dist/server.js` | Build + inicia versão compilada |
+| `npm run prisma:generate` | `prisma contract emit` | Gera contract Prisma 8 (`schema.json`, `schema.d.ts`) |
+| `npm run prisma:migrate` | `tsx migrations/app/.../migration.ts` | Aplica migrações no banco |
+| `npm run prisma:seed` | `tsx --env-file=.env prisma/seed.ts` | Cria/atualiza usuário admin no banco |
 
 ### 4. Front-end
 
@@ -157,9 +178,29 @@ O front-end será executado em `http://localhost:5173`
 ### 5. Primeira Execução
 
 1. Inicie o Docker: `docker compose up -d`
-2. Inicie a API: `cd backend && npm run start:dev`
-3. Inicie o front-end: `npm run dev`
-4. Acesse `http://localhost:5173` e teste o login
+2. Configure o backend (primeira vez):
+   ```bash
+   cd backend
+   npm install
+   copy .env.example .env
+   npm run prisma:generate
+   npm run prisma:migrate
+   npm run prisma:seed
+   ```
+3. Inicie a API: `npm run start:dev`
+4. Em outro terminal, inicie o front-end: `npm run dev`
+5. Acesse `http://localhost:5173` e teste o login
+
+### Execuções posteriores (dia a dia)
+
+```bash
+# Terminal 1 - Banco + API
+docker compose up -d
+cd backend && npm run start:dev
+
+# Terminal 2 - Front-end
+npm run dev
+```
 
 ---
 
@@ -240,9 +281,10 @@ Nas próximas vezes, basta `git push`.
 
 ## 🛠️ Próximos Passos
 
-1. **Login**: criar o usuário Admin com senha em hash, validar com Zod, devolver um token (JWT) e criar o middleware de perfil
-2. **CRUD de Cargos e Colaboradores**, com registro na tabela `LogAuditoria`
-3. **Front-end**: layout com menu lateral por perfil, login e tela de colaboradores
+1. ✅ **Login** — concluído: usuário Admin com senha em hash, validação Zod, token JWT, seed automatizado, repositório conectado ao PostgreSQL via `pg`
+2. **Middleware de perfil/permissão** — proteger rotas por perfil (ADMIN, FINANCEIRO, RH, GESTOR, FUNCIONARIO)
+3. **CRUD de Cargos e Colaboradores**, com registro na tabela `LogAuditoria`
+4. **Front-end**: layout com menu lateral por perfil, login e tela de colaboradores
 
 ---
 

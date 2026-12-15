@@ -7,17 +7,21 @@
     "start:dev": "tsx --env-file=.env src/server.ts",
     "start:watch": "tsx watch src/server.ts",
     "build:dist": "tsc",
-    "start:dist": "npm run build:dist && node dist/server.js"
+    "start:dist": "npm run build:dist && node dist/server.js",
+    "prisma:generate": "prisma contract emit",
+    "prisma:migrate": "tsx migrations/app/20261214T1807_init/migration.ts",
+    "prisma:seed": "tsx --env-file=.env prisma/seed.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "@prisma/client": "^7.10.1",
+    "@prisma/orm-postgres": "8.0.0-rc.28",
     "bcrypt": "^6.0.0",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.2",
+    "pg": "^8.23.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -25,6 +29,7 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.9",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "prisma": "^8.0.0-rc.43",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2"

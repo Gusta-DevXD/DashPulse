@@ -1,0 +1,46 @@
+import { Pool } from "pg";
+import bcrypt from "bcrypt";
+
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+});
+
+async function main() {
+  const email = "admin@empresa.com";
+  const senha = "123456";
+  const senhaHash = await bcrypt.hash(senha, 10);
+
+  // Verifica se o usuário já existe
+  const existing = await pool.query(`SELECT id FROM "Usuario" WHERE email = $1`, [email]);
+
+  let usuario;
+  if (existing.rows.length > 0) {
+    // Atualiza
+    const result = await pool.query(
+      `UPDATE "Usuario" SET "senhaHash" = $1, perfil = $2, ativo = $3 WHERE email = $4 RETURNING id, email, perfil, ativo`,
+      [senhaHash, "ADMIN", true, email]
+    );
+    usuario = result.rows[0];
+  } else {
+    // Cria
+    const result = await pool.query(
+      `INSERT INTO "Usuario" (email, "senhaHash", perfil, ativo, "criadoEm") VALUES ($1, $2, $3, $4, NOW()) RETURNING id, email, perfil, ativo`,
+      [email, senhaHash, "ADMIN", true]
+    );
+    usuario = result.rows[0];
+  }
+
+  console.log("✅ Usuário de teste criado/atualizado:");
+  console.log(`   E-mail: ${usuario.email}`);
+  console.log(`   Perfil: ${usuario.perfil}`);
+  console.log(`   Senha (texto plano): ${senha}`);
+}
+
+main()
+  .catch((e) => {
+    console.error("❌ Erro ao executar seed:", e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await pool.end();
+  });

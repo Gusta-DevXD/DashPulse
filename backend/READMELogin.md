@@ -6,14 +6,13 @@ Documentar, passo a passo, o que foi implementado no módulo de login até o mom
 2. **Validação de Entrada** — schema de validação com Zod
 3. **Hash real de senha** — comparação e geração com bcrypt
 4. **Token JWT assinado** — geração de token de acesso com jsonwebtoken
+5. **Conexão com banco real** — repositório usando `pg` (node-postgres) e seed automatizado
 
-Este documento serve para análise prévia do que já está pronto e o que ainda falta para completar o login.
+Este documento serve para análise prévia do que já está pronto e como testar o login completo.
 
-> **Aviso:** Nenhum commit foi feito com estas alterações. Elas estão apenas nos arquivos da branch `feat/login`, aguardando sua revisão.
+> **Status:** ✅ **Login funcional com banco de dados real**. O repositório está conectado ao PostgreSQL via `pg`, as migrações Prisma 8 criaram as tabelas, e o seed cria o usuário admin automaticamente.
 
-> **⚠️ Só rodar o servidor NÃO é suficiente para testar o login com sucesso.**  
-> O servidor inicia e a rota responde, mas como não há usuário cadastrado no banco de dados (e o repositório ainda não está conectado ao Prisma real), qualquer tentativa de login retornará `401 E-mail ou senha inválidos`.  
-> Veja a seção **"Como testar"** abaixo para saber exatamente o que fazer.
+> **⚠️ O Prisma 8 RC não publica `@prisma/client` v8 no npm** (só até v7). Por isso, o repositório usa `pg` (node-postgres) diretamente para operações de leitura/escrita, enquanto o Prisma 8 é usado apenas para contrato e migrações (`prisma contract emit`, `prisma db migrate`).
 
 ---
 
@@ -34,6 +33,8 @@ O model `Usuario` já está definido no arquivo `backend/prisma/schema.prisma`:
 | `colaborador` | Colaborador? | Opcional | Relação 1:1 com Colaborador |
 
 > O schema já estava presente no projeto e foi validado para o uso no login. Nenhuma alteração foi necessária no `schema.prisma`.
+>
+> **Migração Prisma 8**: As tabelas foram criadas via `prisma db migrate` (Prisma 8 usa contracts + migrações em TypeScript). O comando `prisma contract emit` gera o `schema.json` e `schema.d.ts` que o ORM usa em runtime.
 
 ---
 
@@ -83,7 +84,7 @@ Foi instalada a dependência `bcrypt` (e `@types/bcrypt` como devDependency) e o
 - O hash inclui salt automático, protegendo contra tabelas arco-íris
 - A comparação é segura contra timing attacks
 
-> O método `gerarHash` fica disponível para o próximo passo (cadastro de usuário / criação do Admin), mas não é obrigatório para o login funcionar.
+> O método `gerarHash` é usado no script de seed (`prisma/seed.ts`) para criar o usuário admin com senha hasheada automaticamente.
 
 ---
 
@@ -116,7 +117,7 @@ backend/src/modules/auth/
 ├── interfaces/auth.interfaces.ts  # Contratos (ISP/DIP)
 ├── providers/hash.provider.ts     # Hash real com bcrypt (Etapa 3)
 ├── providers/token.provider.ts    # Token JWT assinado (Etapa 4)
-├── repositories/usuario.repository.ts  # Acesso a dados do usuário (Etapa 1)
+├── repositories/usuario.repository.ts  # Acesso a dados via pg (Etapa 5)
 ├── services/auth.service.ts   # Orquestração do fluxo de login
 ├── controllers/auth.controller.ts  # Camada HTTP
 └── routes/auth.routes.ts      # Rota POST /api/auth/login
@@ -124,8 +125,11 @@ backend/src/modules/auth/
 
 Arquivos modificados:
 - `backend/src/server.ts` — registra `authRoutes()` em `/api/auth`
-- `backend/package.json` — adiciona `bcrypt`, `jsonwebtoken` e `@types/bcrypt`
+- `backend/package.json` — dependências: `@prisma/orm-postgres` v8 RC, `bcrypt`, `jsonwebtoken`, `pg`, `@types/pg`, `@types/bcrypt`; scripts: `prisma:generate`, `prisma:migrate`, `prisma:seed`
 - `backend/.env.example` — adiciona `JWT_SECRET`
+- `backend/prisma.config.ts` — configuração Prisma 8 com `@prisma/orm-postgres`
+- `backend/prisma/seed.ts` — **novo**: script de seed cria usuário admin via `pg`
+- `backend/src/modules/auth/repositories/usuario.repository.ts` — usa `pg` (node-postgres) para busca real no banco
 
 ---
 
@@ -133,11 +137,13 @@ Arquivos modificados:
 
 | Etapa | Método / Ferramenta | Descrição |
 |---|---|---|
-| Modelo de Dados | Prisma ORM (schema.prisma) | Define tabela `Usuario` e enum `Perfil` |
+| Modelo de Dados | Prisma 8 ORM (schema.prisma) | Define tabela `Usuario` e enum `Perfil`; contracts + migrações TS |
 | Validação de Entrada | Zod v4 | Valida formato de e-mail e tamanho mínimo da senha |
 | Hash de Senha | bcrypt | Compara e gera hashes seguros de senha |
 | Token de Acesso | jsonwebtoken (JWT) | Gera token assinado com expiração |
-| Repositório | TypeScript + Prisma pattern | Interface `IUsuarioRepository` com `buscarPorEmail` |
+| Repositório (banco real) | pg (node-postgres) | Query SQL direta via `Pool` — Prisma 8 RC não tem `@prisma/client` v8 publicado |
+| Migração | Prisma 8 `db migrate` | Aplica migrações TypeScript geradas a partir do contract |
+| Seed | TypeScript + pg + bcrypt | Cria usuário admin com senha hasheada (`npm run prisma:seed`) |
 | Serviço de Autenticação | TypeScript | `AuthService` orquestra validação → busca → comparação → token |
 
 ---
@@ -185,6 +191,10 @@ Arquivos modificados:
 - Hash real de senha com bcrypt
 - Token JWT assinado com jsonwebtoken
 - Variável de ambiente `JWT_SECRET` documentada
+- **Repositório conectado ao PostgreSQL real via `pg` (node-postgres)**
+- **Migrações Prisma 8 aplicadas** — tabelas `Usuario`, `Cargo`, `Colaborador`, `LogAuditoria` criadas
+- **Seed automatizado** — `npm run prisma:seed` cria usuário `admin@empresa.com` / `123456` (perfil ADMIN)
+- **Contrato Prisma 8 emitido** — `prisma/schema.json` e `prisma/schema.d.ts` gerados
 
 ---
 
@@ -194,164 +204,128 @@ Arquivos modificados:
 |---|---|---|
 | Middleware de perfil/permissão | ❌ Pendente | Ainda não foi criado |
 | Rota `/logout` | ❌ Pendente | Não implementada nesta etapa |
-| Criação do usuário Admin (seed) | ❌ Pendente | Necessário para primeiro acesso; usará `HashProvider.gerarHash` |
+| Criação do usuário Admin (seed) | ✅ **Feito** | `npm run prisma:seed` cria usuário automaticamente |
 | Registro de LogAuditoria no login | ❌ Pendente | Planejado para próxima fase |
+| Trocar `pg` por `@prisma/client` v8 | ⏳ Aguardando | Prisma 8 RC não publica client v8; migração quando estiver estável |
 
 ---
 
 ## Como testar (Passo a Passo)
 
-### 1. O que acontece se você apenas rodar o servidor?
+### Divisão dos comandos
 
-Se você fizer apenas:
-```bash
-cd backend
-npm run start:dev
-```
-
-O servidor inicia em `http://localhost:3333`, mas **qualquer tentativa de login retornará `401 E-mail ou senha inválidos`**, porque:
-- Não há nenhum usuário cadastrado no banco de dados
-- O `UsuarioRepository` ainda não está conectado ao Prisma real (retorna `null` por padrão)
-
-Para testar com sucesso, você precisa seguir os passos abaixo.
+| Tipo | Quando usar |
+|------|-------------|
+| **Primeira vez (setup)** | Uma única vez após clonar o projeto |
+| **Todo dia (recorrente)** | Sempre que quiser testar no Postman |
 
 ---
 
-### 2. Pré-requisitos
+### PRIMEIRA VEZ — Setup Inicial (fazer apenas 1x)
 
+#### 1. Pré-requisitos
 Tenha instalado:
 - [Node.js](https://nodejs.org) (versão LTS)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop)
 - [Postman](https://www.postman.com) (ou qualquer cliente HTTP)
 
----
-
-### 3. Subir o banco de dados com Docker
-
-Na raiz do projeto (`C:\Users\gutit\DashPulse`):
-
+#### 2. Subir o banco de dados com Docker
+Na raiz do projeto:
 ```bash
 docker compose up -d
 docker compose ps
 ```
+Confirme que o container PostgreSQL está rodando (status **Up**, porta 5432).
 
-Confirme que o container do PostgreSQL está rodando.
-
----
-
-### 4. Instalar dependências e gerar contrato do Prisma
-
+#### 3. Instalar dependências e configurar ambiente
 ```bash
 cd backend
 npm install
-npx prisma contract emit
+copy .env.example .env
 ```
 
-> O `npx prisma contract emit` é necessário **apenas uma vez** (ou quando alterar o `schema.prisma`). Não é preciso rodar toda vez que for testar.
+#### 4. Gerar contrato Prisma 8 e aplicar migrações
+```bash
+npm run prisma:generate    # prisma contract emit
+npm run prisma:migrate     # prisma db migrate
+```
+
+#### 5. Criar usuário admin (seed automatizado)
+```bash
+npm run prisma:seed
+```
+✅ Saída esperada:
+```
+✅ Usuário de teste criado/atualizado:
+   E-mail: admin@empresa.com
+   Perfil: ADMIN
+   Senha (texto plano): 123456
+```
 
 ---
 
-### 5. Rodar as migrações
+### TODO DIA — Para testar no Postman
 
 ```bash
-npx prisma migrate dev --name init
-```
+# 1. Garantir que o banco está rodando
+docker compose up -d
 
-Isso cria as tabelas no banco, incluindo a tabela `Usuario`.
-
----
-
-### 6. Criar um usuário de teste no banco
-
-Abra o Prisma Studio:
-
-```bash
-npx prisma studio
-```
-
-No navegador, acesse a tabela `Usuario` e crie um registro com:
-
-| Campo | Valor |
-|---|---|
-| `email` | `admin@dashpulse.com` |
-| `senhaHash` | Um hash bcrypt válido (veja abaixo) |
-| `perfil` | `ADMIN` |
-| `ativo` | `true` |
-
-#### Como gerar o hash bcrypt da senha
-
-Você pode gerar o hash localmente com um script rápido:
-
-```ts
-import { hash } from "bcrypt";
-
-const senhaHash = await hash("123456", 10);
-console.log(senhaHash);
-```
-
-Ou use um gerador online de hash bcrypt. Cole o resultado no campo `senhaHash` do usuário no Prisma Studio.
-
----
-
-### 7. Configurar variáveis de ambiente
-
-Verifique se o arquivo `backend/.env` existe com:
-
-```env
-DATABASE_URL="postgresql://gestao:gestao_dev@localhost:5432/gestao"
-JWT_SECRET="sua_chave_secreta_aqui"
-```
-
-Se não existir, crie com base no `backend/.env.example`.
-
----
-
-### 8. Iniciar a API
-
-```bash
+# 2. Iniciar a API
+cd backend
 npm run start:dev
 ```
-
-Você deve ver: `API rodando em http://localhost:3333`
+> Mantenha este terminal aberto enquanto testa.
 
 ---
 
-### 9. Testar o login no Postman
+### Testar no Postman
 
-**Método:** `POST`  
-**URL:** `http://localhost:3333/api/auth/login`  
-**Headers:** `Content-Type: application/json`  
-**Body (raw → JSON):**
+| # | Teste | Método | URL | Body (raw → JSON) |
+|---|-------|--------|-----|-------------------|
+| 1 | Health Check | `GET` | `http://localhost:3333/saude` | *(vazio)* |
+| 2 | **Login - Sucesso** | `POST` | `http://localhost:3333/api/auth/login` | `{"email":"admin@empresa.com","senha":"123456"}` |
+| 3 | Login - Senha errada | `POST` | `http://localhost:3333/api/auth/login` | `{"email":"admin@empresa.com","senha":"errada"}` |
+| 4 | Login - Usuário inexistente | `POST` | `http://localhost:3333/api/auth/login` | `{"email":"naoexiste@x.com","senha":"123456"}` |
+| 5 | Login - Dados inválidos | `POST` | `http://localhost:3333/api/auth/login` | `{"email":"invalido","senha":"123"}` |
 
-```json
-{
-  "email": "admin@dashpulse.com",
-  "senha": "123456"
-}
+**Respostas esperadas:**
+
+| Teste | Status | Resposta (resumo) |
+|-------|--------|-------------------|
+| 1 | `200` | `{ "ok": true }` |
+| 2 | `200` | `{ "ok": true, "data": { "accessToken": "...", "usuario": { "id": 1, "email": "admin@empresa.com", "perfil": "ADMIN" } } }` |
+| 3 | `401` | `{ "ok": false, "error": "E-mail ou senha inválidos" }` |
+| 4 | `401` | `{ "ok": false, "error": "E-mail ou senha inválidos" }` |
+| 5 | `400` | `{ "ok": false, "error": "Dados de entrada inválidos" }` |
+
+**Usuário de teste padrão:**
+| Campo | Valor |
+|-------|-------|
+| **Email** | `admin@empresa.com` |
+| **Senha** | `123456` |
+| **Perfil** | `ADMIN` |
+
+---
+
+### Resumo rápido (para colar no terminal)
+
+**Primeira vez:**
+```bash
+cd C:\Users\gutit\DashPulse
+docker compose up -d
+cd backend
+npm install
+copy .env.example .env
+npm run prisma:generate
+npm run prisma:migrate
+npm run prisma:seed
 ```
 
----
-
-### 10. Possíveis respostas
-
-| Status | Corpo da resposta | Significado |
-|---|---|---|
-| `200 OK` | `{ "ok": true, "data": { "accessToken": "...", "usuario": { "id": 1, "email": "...", "perfil": "ADMIN" } } }` | Login bem-sucedido |
-| `400 Bad Request` | `{ "ok": false, "error": "Dados de entrada inválidos" }` | Email ou senha não passaram na validação Zod |
-| `401 Unauthorized` | `{ "ok": false, "error": "E-mail ou senha inválidos" }` | Usuário não encontrado ou senha incorreta |
-| `401 Unauthorized` | `{ "ok": false, "error": "Usuário inativo..." }` | Usuário existe mas está inativo |
-| `500 Internal Server Error` | `{ "ok": false, "error": "Erro interno do servidor" }` | Erro inesperado |
-
----
-
-### 11. Resumo do que é necessário para testar com sucesso
-
-1. ✅ Banco de dados rodando (Docker)
-2. ✅ Migrações aplicadas (`prisma migrate dev`)
-3. ✅ Usuário cadastrado no banco com senha em hash bcrypt
-4. ✅ `.env` configurado com `DATABASE_URL` e `JWT_SECRET`
-5. ✅ Servidor iniciado (`npm run start:dev`)
-6. ✅ Requisição POST com body JSON válido no Postman
+**Todo dia:**
+```bash
+docker compose up -d
+cd backend && npm run start:dev
+```
 
 ---
 
