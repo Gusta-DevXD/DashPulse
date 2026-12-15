@@ -4,64 +4,95 @@ import type {
   ITokenProvider,
   IUsuarioRepository,
 } from "../interfaces/auth.interfaces";
-import type { LoginInput, LoginOutput } from "../dto/login.dto";
+
+import type {
+  LoginInput,
+  LoginOutput,
+} from "../dto/login.dto";
+
 import { LoginSchema } from "../dto/login.dto";
 
 /**
- * Erro de negócio de autenticação.
+ * Erro específico do processo de autenticação.
  */
 export class AuthError extends Error {
-  constructor(public codigo: string, message: string) {
+  constructor(
+    public readonly codigo: string,
+    message: string
+  ) {
     super(message);
     this.name = "AuthError";
   }
 }
 
 /**
- * Serviço de autenticação (SRP, OCP, DIP).
- * - SRP: responsável apenas pelo fluxo de autenticação.
- * - OCP: aberto para extensão via injeção de dependências, fechado para modificação.
- * - DIP: depende de interfaces (abstrações), não de implementações concretas.
+ * Serviço responsável pela autenticação dos usuários.
  */
 export class AuthService implements IAuthService {
   constructor(
     private readonly usuarioRepository: IUsuarioRepository,
     private readonly hashProvider: IHashProvider,
-    private readonly tokenProvider: ITokenProvider,
+    private readonly tokenProvider: ITokenProvider
   ) {}
 
+  /**
+   * Valida as credenciais e gera o token de acesso.
+   */
   async autenticar(dados: LoginInput): Promise<LoginOutput> {
-    // 1. Validação de entrada com Zod (SRP: validação isolada no DTO)
+
+    // 1. Validar os dados recebidos.
     const resultado = LoginSchema.safeParse(dados);
+
     if (!resultado.success) {
-      throw new AuthError("VALIDACAO_INVALIDA", "Dados de entrada inválidos");
+      throw new AuthError(
+        "VALIDACAO_INVALIDA",
+        "Dados de entrada inválidos."
+      );
     }
 
-    const { email, senha } = resultado.data;
+    // 2. Normalizar o email.
+    const email = resultado.data.email.trim().toLowerCase();
+    const senha = resultado.data.senha;
 
-    // 2. Buscar usuário no banco (repositório)
+    // 3. Buscar o usuário.
     const usuario = await this.usuarioRepository.buscarPorEmail(email);
+
     if (!usuario) {
-      throw new AuthError("CREDENCIAIS_INVALIDAS", "E-mail ou senha inválidos");
+      throw new AuthError(
+        "CREDENCIAIS_INVALIDAS",
+        "E-mail ou senha inválidos."
+      );
     }
 
+    // 4. Verificar se o usuário está ativo.
     if (!usuario.ativo) {
-      throw new AuthError("USUARIO_INATIVO", "Usuário inativo. Entre em contato com o administrador.");
+      throw new AuthError(
+        "USUARIO_INATIVO",
+        "Usuário inativo. Entre em contato com o administrador."
+      );
     }
 
-    // 3. Comparar senha (provedor de hash)
-    const senhaValida = await this.hashProvider.comparar(senha, usuario.senhaHash);
+    // 5. Validar a senha.
+    const senhaValida = await this.hashProvider.comparar(
+      senha,
+      usuario.senhaHash
+    );
+
     if (!senhaValida) {
-      throw new AuthError("CREDENCIAIS_INVALIDAS", "E-mail ou senha inválidos");
+      throw new AuthError(
+        "CREDENCIAIS_INVALIDAS",
+        "E-mail ou senha inválidos."
+      );
     }
 
-    // 4. Gerar token JWT (provedor de token)
+    // 6. Gerar o token JWT.
     const accessToken = this.tokenProvider.gerarToken({
       id: usuario.id,
       email: usuario.email,
       perfil: usuario.perfil,
     });
 
+    // 7. Retornar os dados da autenticação.
     return {
       accessToken,
       usuario: {
