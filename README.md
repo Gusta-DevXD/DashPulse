@@ -137,15 +137,14 @@ A API será executada em `http://localhost:3333`
 
 ### 3. Variáveis de Ambiente
 
-Certifique-se de ter o arquivo `backend/.env` configurado:
+Certifique-se de ter o arquivo `backend/.env` configurado (baseado no `backend/.env.example`):
 
 ```env
-DATABASE_URL="postgresql://gestao:gestao_dev@localhost:5432/gestao"
-JWT_SECRET="dashpulse_dev_secret"
+DATABASE_URL="postgresql://usuario:senha@localhost:5432/nome_do_banco"
+JWT_SECRET="sua_chave_secreta_aqui"
 ```
 
-> A senha `gestao_dev` é só para desenvolvimento. Em produção, use uma senha forte guardada fora do código.
-> O `JWT_SECRET` deve ser uma string longa e aleatória em produção.
+> A senha e o banco acima são apenas exemplos. Em desenvolvimento local, use os valores do seu `docker-compose.yml`. Em produção, use variáveis seguras fora do código.
 
 ### Scripts disponíveis no backend
 
