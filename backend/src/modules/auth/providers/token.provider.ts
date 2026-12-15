@@ -1,23 +1,22 @@
+import JWT from "jsonwebtoken";
 import type { ITokenProvider } from "../interfaces/auth.interfaces";
 
 /**
  * Provedor de token JWT (ISP).
- *
- * Implementação isolada para geração de token de acesso.
- * Em produção, substituir por jsonwebtoken.sign(). A assinatura está
- * isolada aqui para não impactar o serviço (OCP).
+ * Implementação real com jsonwebtoken para geração de token de acesso assinado.
+ * Isolada da camada de serviço para respeitar o OCP: pode ser trocada
+ * (ex: por outra biblioteca ou estratégia de token) sem alterar o AuthService.
  */
 export class TokenProvider implements ITokenProvider {
   private readonly secret: string;
   private readonly expiresIn: string;
 
-  constructor(secret: string = "dashpulse_dev_secret", expiresIn: string = "24h") {
+  constructor(secret: string = process.env.JWT_SECRET ?? "dashpulse_dev_secret", expiresIn: string = "24h") {
     this.secret = secret;
     this.expiresIn = expiresIn;
   }
 
   gerarToken(payload: { id: number; email: string; perfil: string }): string {
-    // MVP: token simples (base64 do payload). Substituir por JWT em produção.
-    return Buffer.from(JSON.stringify({ ...payload, exp: Date.now() + 86400000 })).toString("base64");
+    return JWT.sign(payload, this.secret, { expiresIn: this.expiresIn as any });
   }
 }
