@@ -17,8 +17,9 @@ declare global {
 
 // Recebe as dependências e devolve o middleware pronto (mesma injeção do AuthService)
 export function criarAutenticar(
-  tokenProvider: ITokenProvider,
-  usuarioRepository: IUsuarioRepository,
+  // Pede só o método que usa de cada interface (ISP)
+  tokenProvider: Pick<ITokenProvider, "verificarToken">,
+  usuarioRepository: Pick<IUsuarioRepository, "buscarPorId">,
 ): RequestHandler {
   return async (req, _res, next) => {
     // 1. Pega o token do header "Authorization: Bearer <token>"
