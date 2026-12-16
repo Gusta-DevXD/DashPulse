@@ -1,4 +1,6 @@
 import express from "express";
+import { env } from "./config/env.js";
+import { errorHandler } from "./shared/middlewares/error-handler.js";
 import { authRoutes } from "./modules/auth/routes/auth.routes.js";
 
 const app = express();
@@ -10,4 +12,6 @@ app.get("/saude", (_req, res) => {
 
 app.use("/api/auth", authRoutes());
 
-app.listen(3333, () => console.log("API rodando em http://localhost:3333"));
+app.use(errorHandler);
+
+app.listen(env.PORT, () => console.log(`API rodando em http://localhost:${env.PORT}`));

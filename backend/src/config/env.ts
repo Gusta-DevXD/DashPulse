@@ -1,0 +1,19 @@
+import { z } from "zod";
+
+const EnvSchema = z.object({
+  DATABASE_URL: z.url("deve ser uma URL de conexão"),
+  JWT_SECRET: z.string().min(32, "deve ter pelo menos 32 caracteres"),
+  PORT: z.coerce.number().int().positive().default(3333),
+});
+
+const resultado = EnvSchema.safeParse(process.env);
+
+if (!resultado.success) {
+  console.error("❌ Variáveis de ambiente inválidas:");
+  for (const erro of resultado.error.issues) {
+    console.error(`  - ${erro.path.join(".")}: ${erro.message}`);
+  }
+  process.exit(1);
+}
+
+export const env = resultado.data;

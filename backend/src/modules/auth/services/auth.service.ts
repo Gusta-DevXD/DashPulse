@@ -11,16 +11,14 @@ import type {
 } from "../dto/login.dto.js";
 
 import { LoginSchema } from "../dto/login.dto.js";
+import { AppError } from "../../../shared/errors/app-error.js";
 
 /**
  * Erro específico do processo de autenticação.
  */
-export class AuthError extends Error {
-  constructor(
-    public readonly codigo: string,
-    message: string
-  ) {
-    super(message);
+export class AuthError extends AppError {
+  constructor(codigo: string, message: string) {
+    super(codigo === "VALIDACAO_INVALIDA" ? 400 : 401, codigo, message);
     this.name = "AuthError";
   }
 }

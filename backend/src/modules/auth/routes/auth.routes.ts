@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
+import { env } from "../../../config/env.js";
 import type { IAuthService } from "../interfaces/auth.interfaces.js";
 import { AuthController } from "../controllers/auth.controller.js";
 import { AuthService } from "../services/auth.service.js";
@@ -19,7 +20,7 @@ export function authRoutes(authService?: IAuthService): Router {
     new AuthService(
       new UsuarioRepository(),
       new HashProvider(),
-      new TokenProvider(),
+      new TokenProvider(env.JWT_SECRET),
     );
 
   const controller = new AuthController(service);
