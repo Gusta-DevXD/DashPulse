@@ -12,7 +12,7 @@ Sistema web de gestão de **RH e financeiro** para empresas. Reúne colaboradore
 - [Solução de problemas](#solução-de-problemas)
 - [Versionamento e Contribuição](#versionamento-e-contribuição)
 - [Próximos passos](#próximos-passos)
-- [Licença](#licença)
+- [Licença](#license)
 
 ## Tecnologias
 
