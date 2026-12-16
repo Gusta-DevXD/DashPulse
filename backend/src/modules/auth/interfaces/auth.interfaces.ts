@@ -1,11 +1,29 @@
 import type { LoginInput, LoginOutput } from "../dto/login.dto.js";
 
+// Os 5 perfis do sistema (mesmos valores do enum Perfil no schema.prisma)
+export const PERFIS = ["ADMIN", "FINANCEIRO", "RH", "GESTOR", "FUNCIONARIO"] as const;
+export type Perfil = (typeof PERFIS)[number];
+
+// Usuário usado nas rotas protegidas. Não tem senhaHash de propósito
+export interface UsuarioAutenticado {
+  id: number;
+  email: string;
+  perfil: Perfil;
+  ativo: boolean;
+}
+
+// O que interessa de dentro do token. O perfil fica de fora: ele vem do banco
+export interface TokenPayload {
+  id: number;
+}
+
 /**
  * Interface de repositório de usuário (ISP - Interface Segregation Principle).
  * Apenas os métodos necessários para autenticação.
  */
 export interface IUsuarioRepository {
   buscarPorEmail(email: string): Promise<UsuarioRepositoryData | null>;
+  buscarPorId(id: number): Promise<UsuarioAutenticado | null>;
 }
 
 /**
@@ -39,4 +57,5 @@ export interface IHashProvider {
  */
 export interface ITokenProvider {
   gerarToken(payload: { id: number; email: string; perfil: string }): string;
+  verificarToken(token: string): TokenPayload;
 }

@@ -1,5 +1,13 @@
 import JWT from "jsonwebtoken";
-import type { ITokenProvider } from "../interfaces/auth.interfaces.js";
+import { z } from "zod";
+import { AppError } from "../../../shared/errors/app-error.js";
+import type { ITokenProvider, TokenPayload } from "../interfaces/auth.interfaces.js";
+
+// Formato mínimo do token. Sem "exp" ele nunca expiraria, então é obrigatório
+const PayloadSchema = z.object({
+  id: z.number().int().positive(),
+  exp: z.number(),
+});
 
 /**
  * Provedor de token JWT (ISP).
@@ -21,5 +29,20 @@ export class TokenProvider implements ITokenProvider {
 
   gerarToken(payload: { id: number; email: string; perfil: string }): string {
     return JWT.sign(payload, this.secret, { expiresIn: this.expiresIn as any });
+  }
+
+  // Confere o token e devolve o id do usuário. Qualquer problema vira 401
+  verificarToken(token: string): TokenPayload {
+    try {
+      // Checa a assinatura e a expiração. O algoritmo é fixo, o token não pode escolher outro
+      const decodificado = JWT.verify(token, this.secret, { algorithms: ["HS256"] });
+
+      // Assinatura válida não garante o formato: confere se tem id e exp
+      const { id } = PayloadSchema.parse(decodificado);
+      return { id };
+    } catch {
+      // Mesma mensagem para expirado, adulterado ou malformado, pra não dar pista
+      throw new AppError(401, "TOKEN_INVALIDO", "Token inválido ou expirado.");
+    }
   }
 }

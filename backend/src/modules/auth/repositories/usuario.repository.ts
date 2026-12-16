@@ -1,6 +1,6 @@
 import { Pool } from "pg";
 import { env } from "../../../config/env.js";
-import type { IUsuarioRepository, UsuarioRepositoryData } from "../interfaces/auth.interfaces.js";
+import type { IUsuarioRepository, UsuarioAutenticado, UsuarioRepositoryData } from "../interfaces/auth.interfaces.js";
 
 const pool = new Pool({
   connectionString: env.DATABASE_URL,
@@ -33,5 +33,16 @@ export class UsuarioRepository implements IUsuarioRepository {
       perfil: usuario.perfil,
       ativo: usuario.ativo,
     };
+  }
+
+  // Busca pelo id que veio no token. O SELECT não traz o senhaHash, aqui não precisa
+  async buscarPorId(id: number): Promise<UsuarioAutenticado | null> {
+    const result = await pool.query<UsuarioAutenticado>(
+      `SELECT id, email, perfil, ativo FROM "Usuario" WHERE id = $1`,
+      [id]
+    );
+
+    // Nenhuma linha = o usuário não existe (ex: foi apagado depois de logar)
+    return result.rows[0] ?? null;
   }
 }
