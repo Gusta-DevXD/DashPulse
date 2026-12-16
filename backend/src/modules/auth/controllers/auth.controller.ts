@@ -14,4 +14,9 @@ export class AuthController {
     const resultado = await this.authService.autenticar(req.body as LoginInput);
     return res.status(200).json({ ok: true, data: resultado });
   }
+
+  // Devolve o usuário logado. O req.usuario já foi preenchido pelo autenticar
+  me(req: Request, res: Response): Response {
+    return res.status(200).json({ ok: true, data: req.usuario });
+  }
 }
