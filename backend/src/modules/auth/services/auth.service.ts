@@ -3,14 +3,14 @@ import type {
   IHashProvider,
   ITokenProvider,
   IUsuarioRepository,
-} from "../interfaces/auth.interfaces";
+} from "../interfaces/auth.interfaces.js";
 
 import type {
   LoginInput,
   LoginOutput,
-} from "../dto/login.dto";
+} from "../dto/login.dto.js";
 
-import { LoginSchema } from "../dto/login.dto";
+import { LoginSchema } from "../dto/login.dto.js";
 
 /**
  * Erro específico do processo de autenticação.

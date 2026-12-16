@@ -1,10 +1,10 @@
 import { Router } from "express";
-import type { IAuthService } from "../interfaces/auth.interfaces";
-import { AuthController } from "../controllers/auth.controller";
-import { AuthService } from "../services/auth.service";
-import { UsuarioRepository } from "../repositories/usuario.repository";
-import { HashProvider } from "../providers/hash.provider";
-import { TokenProvider } from "../providers/token.provider";
+import type { IAuthService } from "../interfaces/auth.interfaces.js";
+import { AuthController } from "../controllers/auth.controller.js";
+import { AuthService } from "../services/auth.service.js";
+import { UsuarioRepository } from "../repositories/usuario.repository.js";
+import { HashProvider } from "../providers/hash.provider.js";
+import { TokenProvider } from "../providers/token.provider.js";
 
 /**
  * Rotas de autenticação (SRP).

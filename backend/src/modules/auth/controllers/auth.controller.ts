@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
-import type { LoginInput } from "../dto/login.dto";
-import type { IAuthService } from "../interfaces/auth.interfaces";
-import { AuthError } from "../services/auth.service";
+import type { LoginInput } from "../dto/login.dto.js";
+import type { IAuthService } from "../interfaces/auth.interfaces.js";
+import { AuthError } from "../services/auth.service.js";
 
 /**
  * Controller de autenticação (SRP).

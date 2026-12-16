@@ -1,5 +1,5 @@
 import JWT from "jsonwebtoken";
-import type { ITokenProvider } from "../interfaces/auth.interfaces";
+import type { ITokenProvider } from "../interfaces/auth.interfaces.js";
 
 /**
  * Provedor de token JWT (ISP).

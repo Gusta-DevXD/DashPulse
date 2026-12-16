@@ -1,4 +1,4 @@
-import type { LoginInput, LoginOutput } from "../dto/login.dto";
+import type { LoginInput, LoginOutput } from "../dto/login.dto.js";
 
 /**
  * Interface de repositório de usuário (ISP - Interface Segregation Principle).

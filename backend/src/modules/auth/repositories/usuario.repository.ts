@@ -1,5 +1,5 @@
 import { Pool } from "pg";
-import type { IUsuarioRepository, UsuarioRepositoryData } from "../interfaces/auth.interfaces";
+import type { IUsuarioRepository, UsuarioRepositoryData } from "../interfaces/auth.interfaces.js";
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,

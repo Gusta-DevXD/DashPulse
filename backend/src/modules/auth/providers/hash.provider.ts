@@ -1,5 +1,5 @@
 import bcrypt from "bcrypt";
-import type { IHashProvider } from "../interfaces/auth.interfaces";
+import type { IHashProvider } from "../interfaces/auth.interfaces.js";
 
 const { compare, hash } = bcrypt;
 

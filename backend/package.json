@@ -5,11 +5,11 @@
   "main": "index.js",
   "scripts": {
     "start:dev": "tsx --env-file=.env src/server.ts",
-    "start:watch": "tsx watch src/server.ts",
+    "start:watch": "tsx watch --env-file=.env src/server.ts",
     "build:dist": "tsc",
-    "start:dist": "npm run build:dist && node dist/server.js",
+    "start:dist": "npm run build:dist && node --env-file=.env dist/server.js",
     "prisma:generate": "prisma contract emit",
-    "prisma:migrate": "tsx migrations/app/20261214T1807_init/migration.ts",
+    "prisma:migrate": "prisma db migrate",
     "prisma:seed": "tsx --env-file=.env prisma/seed.ts"
   },
   "keywords": [],
