@@ -29,6 +29,8 @@ export class AuthError extends Error {
  * Serviço responsável pela autenticação dos usuários.
  */
 export class AuthService implements IAuthService {
+  private hashFicticio?: Promise<string>;
+
   constructor(
     private readonly usuarioRepository: IUsuarioRepository,
     private readonly hashProvider: IHashProvider,
@@ -57,31 +59,24 @@ export class AuthService implements IAuthService {
     // 3. Buscar o usuário.
     const usuario = await this.usuarioRepository.buscarPorEmail(email);
 
-    if (!usuario) {
+    // 4. Validar a senha. Compara mesmo sem usuário, para o tempo de
+    // resposta não revelar se o e-mail existe.
+    this.hashFicticio ??= this.hashProvider.gerarHash("senha-ficticia");
+    const hash = usuario?.senhaHash ?? (await this.hashFicticio);
+    const senhaValida = await this.hashProvider.comparar(senha, hash);
+
+    if (!usuario || !senhaValida) {
       throw new AuthError(
         "CREDENCIAIS_INVALIDAS",
         "E-mail ou senha inválidos."
       );
     }
 
-    // 4. Verificar se o usuário está ativo.
+    // 5. Verificar se o usuário está ativo (só depois da senha correta).
     if (!usuario.ativo) {
       throw new AuthError(
         "USUARIO_INATIVO",
         "Usuário inativo. Entre em contato com o administrador."
-      );
-    }
-
-    // 5. Validar a senha.
-    const senhaValida = await this.hashProvider.comparar(
-      senha,
-      usuario.senhaHash
-    );
-
-    if (!senhaValida) {
-      throw new AuthError(
-        "CREDENCIAIS_INVALIDAS",
-        "E-mail ou senha inválidos."
       );
     }
 

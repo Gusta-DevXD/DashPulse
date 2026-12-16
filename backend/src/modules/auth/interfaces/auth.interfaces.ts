@@ -31,6 +31,7 @@ export interface IAuthService {
  */
 export interface IHashProvider {
   comparar(senha: string, hash: string): Promise<boolean>;
+  gerarHash(senha: string): Promise<string>;
 }
 
 /**

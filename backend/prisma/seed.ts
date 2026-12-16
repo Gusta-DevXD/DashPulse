@@ -6,6 +6,10 @@ const pool = new Pool({
 });
 
 async function main() {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("O seed cria um admin com senha 123456 e não pode rodar em produção.");
+  }
+
   const email = "admin@empresa.com";
   const senha = "123456";
   const senhaHash = await bcrypt.hash(senha, 10);

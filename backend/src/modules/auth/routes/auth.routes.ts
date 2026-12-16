@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
 import type { IAuthService } from "../interfaces/auth.interfaces.js";
 import { AuthController } from "../controllers/auth.controller.js";
 import { AuthService } from "../services/auth.service.js";
@@ -23,7 +24,14 @@ export function authRoutes(authService?: IAuthService): Router {
 
   const controller = new AuthController(service);
 
-  router.post("/login", controller.login.bind(controller));
+  const limiteLogin = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    skipSuccessfulRequests: true,
+    message: { ok: false, error: "Muitas tentativas. Tente novamente em 15 minutos." },
+  });
+
+  router.post("/login", limiteLogin, controller.login.bind(controller));
 
   return router;
 }

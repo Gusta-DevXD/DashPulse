@@ -11,7 +11,10 @@ export class TokenProvider implements ITokenProvider {
   private readonly secret: string;
   private readonly expiresIn: string;
 
-  constructor(secret: string = process.env.JWT_SECRET ?? "dashpulse_dev_secret", expiresIn: string = "24h") {
+  constructor(secret: string | undefined = process.env.JWT_SECRET, expiresIn: string = "24h") {
+    if (!secret) {
+      throw new Error("JWT_SECRET não definido. Configure a variável no .env");
+    }
     this.secret = secret;
     this.expiresIn = expiresIn;
   }
