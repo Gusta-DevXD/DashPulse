@@ -18,8 +18,8 @@ Se algum README divergir do código, vale o código.
 ### Requisitos que afetam o backend
 
 - Perfis: `ADMIN` (tudo: configuração, usuários, permissões, relatórios), `FINANCEIRO` (pagamentos, vales, contas a pagar), `RH` (cadastro, exames, férias, faltas, ponto), `GESTOR` (consultas e aprovações), `FUNCIONARIO` (**apenas os próprios dados**, RF42).
-- RF02: sessão com expiração e logout. O logout ainda não existe.
-- RF05: registrar quem criou, editou ou excluiu dados (`LogAuditoria`).
+- RF02: sessão com expiração e logout.
+- RF05: registrar quem criou, editou ou excluiu dados (`LogAuditoria`). Edição e exclusão guardam a linha anterior em `detalhes` (`{ anterior }`); login, falha de login (só de e-mail existente) e logout também são registrados, com o IP. Leituras não são auditadas.
 - Escopo do MVP: acesso (RF01–RF05), dashboard por perfil (RF07–RF08), colaboradores (RF12–RF14), cargos (RF15), ponto (RF21, RF22, RF24).
 - A hospedagem prevista inclui a Vercel para o frontend.
 
@@ -110,7 +110,8 @@ import { autenticar } from "../../auth/autenticar.js"; // já montado
 router.post("/", autenticar, autorizar("ADMIN", "RH"), controller.criar.bind(controller));
 ```
 
-- `POST /api/auth/login` (pública, até 5 falhas por IP e 20 por conta a cada 15 min) devolve um JWT (HS256, 24h). `GET /api/auth/me` é protegida.
+- `POST /api/auth/login` (pública, até 5 falhas por IP e 20 por conta a cada 15 min) devolve um JWT (HS256, 24h). `GET /api/auth/me` e `POST /api/auth/logout` são protegidas.
+- O token leva `v`, a `versaoSessao` do usuário, e o `autenticar` recusa quando ela mudou. O logout soma 1 e derruba as sessões de todos os dispositivos; uma troca de senha futura deve fazer o mesmo (o seed já faz).
 - `autenticar` lê `Authorization: Bearer`, busca o usuário no banco e preenche `req.usuario = { id, email, perfil }`. O perfil vem do banco, não do token.
 - `ADMIN` não passa automaticamente: inclua na lista de `autorizar(...)`.
 - Checagens de dono ("o funcionário só vê os próprios registros") ficam em cada service, não no middleware.
@@ -132,7 +133,6 @@ Ainda é o modelo inicial do Vite, sem rotas nem chamadas à API. O Tailwind 4 e
 Encontrados em testes em 17/12/2026, ainda não corrigidos. Remova cada linha quando for resolvida.
 
 - O login rejeita e-mail com espaços nas pontas: o `trim()` roda depois da validação do Zod.
-- O token continua válido por até 24h depois de uma troca de senha.
 
 ## Convenções
 

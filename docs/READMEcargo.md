@@ -47,7 +47,7 @@ O `PUT` substitui o cargo inteiro: sem `descricao`, a descrição atual é apaga
 
 1. **Excluir apaga a linha**, mas só se nenhum colaborador usar o cargo. O registro da exclusão fica na auditoria.
 2. **A alteração e o registro na auditoria vão na mesma transação:** ou os dois são gravados, ou nenhum.
-3. **A auditoria guarda quem, o quê e quando** (`CRIAR`, `EDITAR`, `EXCLUIR`), não os valores antigos. O histórico de valores é o RF16, da Fase 2.
+3. **A auditoria guarda quem, o quê e quando** (`CRIAR`, `EDITAR`, `EXCLUIR`). Na edição e na exclusão, `detalhes` guarda a linha como estava (`{ anterior }`). Uma tela de histórico é o RF16, da Fase 2.
 
 ## Etapas
 

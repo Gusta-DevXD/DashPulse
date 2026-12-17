@@ -109,6 +109,14 @@ export const StatusSchema = z.object(
   "Envie o campo ativo.",
 );
 
+// Inteiro positivo vindo da URL. O regex barra "1.5", "-1", "1e3" e listas (?pagina=1&pagina=2)
+const inteiroDaUrl = (mensagem: string, maximo: number) =>
+  z
+    .string(mensagem)
+    .regex(/^\d{1,7}$/, mensagem)
+    .transform(Number)
+    .refine((n) => n >= 1 && n <= maximo, mensagem);
+
 // Filtros da listagem. Vêm da URL, então tudo chega como texto
 export const FiltroSchema = z.object({
   nome: z
@@ -121,6 +129,8 @@ export const FiltroSchema = z.object({
     .enum(["true", "false"], "O filtro ativo deve ser true ou false.")
     .transform((valor) => valor === "true")
     .optional(),
+  pagina: inteiroDaUrl("A página deve ser um número a partir de 1.", 1_000_000).default(1),
+  porPagina: inteiroDaUrl("porPagina deve ser um número de 1 a 100.", 100).default(50),
 });
 
 export type ColaboradorInput = z.infer<typeof ColaboradorSchema>;

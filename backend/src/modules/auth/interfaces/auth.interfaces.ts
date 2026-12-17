@@ -10,11 +10,13 @@ export interface UsuarioAutenticado {
   email: string;
   perfil: Perfil;
   ativo: boolean;
+  versaoSessao: number; // precisa ser igual à do token
 }
 
 // O que interessa de dentro do token. O perfil fica de fora: ele vem do banco
 export interface TokenPayload {
   id: number;
+  versao: number; // versaoSessao do usuário quando o token foi emitido
 }
 
 /**
@@ -24,6 +26,9 @@ export interface TokenPayload {
 export interface IUsuarioRepository {
   buscarPorEmail(email: string): Promise<UsuarioRepositoryData | null>;
   buscarPorId(id: number): Promise<UsuarioAutenticado | null>;
+  encerrarSessoes(id: number, ip: string | undefined): Promise<void>; // invalida todos os tokens do usuário
+  // Auditoria do login. Só para e-mail que existe: não há usuário a quem ligar os outros
+  registrarAcesso(usuarioId: number, acao: "LOGIN" | "LOGIN_FALHOU", detalhes: Record<string, unknown>): Promise<void>;
 }
 
 /**
@@ -35,13 +40,15 @@ export interface UsuarioRepositoryData {
   senhaHash: string;
   perfil: string;
   ativo: boolean;
+  versaoSessao: number;
 }
 
 /**
  * Interface de serviço de autenticação (DIP - Dependency Inversion Principle).
  */
 export interface IAuthService {
-  autenticar(dados: LoginInput): Promise<LoginOutput>;
+  autenticar(dados: LoginInput, ip: string | undefined): Promise<LoginOutput>;
+  logout(usuarioId: number, ip: string | undefined): Promise<void>;
 }
 
 /**
@@ -56,6 +63,6 @@ export interface IHashProvider {
  * Interface de provedor de token JWT (ISP).
  */
 export interface ITokenProvider {
-  gerarToken(payload: { id: number; email: string; perfil: string }): string;
+  gerarToken(payload: { id: number; email: string; perfil: string; versao: number }): string;
   verificarToken(token: string): TokenPayload;
 }

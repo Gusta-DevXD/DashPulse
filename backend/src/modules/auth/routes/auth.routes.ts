@@ -38,6 +38,7 @@ export function authRoutes(authService?: IAuthService): Router {
 
   // Protegida: só chega no controller se o autenticar deixar passar
   router.get("/me", autenticar, controller.me.bind(controller));
+  router.post("/logout", autenticar, controller.logout.bind(controller));
 
   return router;
 }

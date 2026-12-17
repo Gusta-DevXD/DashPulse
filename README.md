@@ -167,6 +167,15 @@ Rota protegida. Envie o token do login no cabeçalho `Authorization: Bearer <acc
 | 200 | Retorna `{ ok: true, data: { id, email, perfil } }` |
 | 401 | Sem token, token inválido ou expirado, ou usuário desativado |
 
+### `POST /api/auth/logout`
+
+Rota protegida, sem corpo. Invalida o token enviado e todos os outros do mesmo usuário, em qualquer dispositivo.
+
+| Status | Significado |
+|---|---|
+| 204 | Sessões encerradas; faça login de novo |
+| 401 | Sem token, token inválido ou expirado |
+
 ### Cargos
 
 Rotas protegidas: envie `Authorization: Bearer <accessToken>`.
@@ -188,6 +197,8 @@ Rotas protegidas: envie `Authorization: Bearer <accessToken>`.
 | `GET /api/colaboradores` e `GET /api/colaboradores/:id` | Admin, RH, Financeiro, Gestor (sem CPF, e-mail, telefone e salário) | 200 |
 | `POST /api/colaboradores` | Admin, RH | 201 |
 | `PUT /api/colaboradores/:id` e `PATCH /api/colaboradores/:id/status` | Admin, RH | 200 |
+
+A listagem é paginada (`?pagina=1&porPagina=50`, no máximo 100 por página) e responde `{ itens, pagina, porPagina, total }`.
 
 Erros: 400 (dados ou id inválidos), 401 (sem token válido), 403 (perfil sem permissão), 404 (colaborador não encontrado) e 409 (CPF repetido ou estagiário em cargo acima de 30 horas). Campos e regras em [docs/READMEcolaborador.md](docs/READMEcolaborador.md).
 
@@ -220,7 +231,7 @@ Erros: 400 (dados ou id inválidos), 401 (sem token válido), 403 (perfil sem pe
 ## Próximos passos
 
 1. Ajuste: aceitar e-mail com espaços nas pontas no login.
-2. Logout e sessão com refresh token.
+2. Sessão com refresh token (token curto e renovação).
 3. Front-end: login, menu lateral por perfil e tela de colaboradores.
 
 ## Versionamento e Contribuição 🤝

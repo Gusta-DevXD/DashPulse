@@ -31,7 +31,7 @@ async function main() {
   if (existing.rows.length > 0) {
     // Atualiza
     const result = await pool.query(
-      `UPDATE "Usuario" SET "senhaHash" = $1, perfil = $2, ativo = $3 WHERE email = $4 RETURNING id, email, perfil, ativo`,
+      `UPDATE "Usuario" SET "senhaHash" = $1, perfil = $2, ativo = $3, "versaoSessao" = "versaoSessao" + 1 WHERE email = $4 RETURNING id, email, perfil, ativo`,
       [senhaHash, "ADMIN", true, email]
     );
     usuario = result.rows[0];

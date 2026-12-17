@@ -22,6 +22,14 @@ type CampoRestrito = "salario" | "cpf" | "email" | "telefone";
 // Nas consultas os dados restritos podem não vir: o GESTOR não vê
 export type ColaboradorConsulta = Omit<Colaborador, CampoRestrito> & Partial<Pick<Colaborador, CampoRestrito>>;
 
+// Uma página da listagem; total conta todos os que passam no filtro
+export interface Pagina<T> {
+  itens: T[];
+  pagina: number;
+  porPagina: number;
+  total: number;
+}
+
 // O repository lê a carga horária do cargo dentro da transação e entrega para
 // o service decidir, junto de como o colaborador vai ficar.
 // null = o cargo não existe. Se lançar erro, nada é gravado
@@ -32,7 +40,7 @@ export type ValidarCargo = (
 
 // Acesso ao banco. O usuarioId vai nas alterações para a auditoria
 export interface IColaboradorRepository {
-  listar(filtro: FiltroColaborador): Promise<Colaborador[]>;
+  listar(filtro: FiltroColaborador): Promise<{ itens: Colaborador[]; total: number }>;
   buscarPorId(id: number): Promise<Colaborador | null>;
   criar(dados: ColaboradorInput, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador>;
   editar(id: number, dados: ColaboradorInput, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador | null>; // null = não existe
@@ -42,7 +50,7 @@ export interface IColaboradorRepository {
 
 // Regras de negócio. O perfil decide se os dados restritos aparecem
 export interface IColaboradorService {
-  listar(filtro: unknown, perfil: Perfil): Promise<ColaboradorConsulta[]>;
+  listar(filtro: unknown, perfil: Perfil): Promise<Pagina<ColaboradorConsulta>>;
   buscarPorId(id: unknown, perfil: Perfil): Promise<ColaboradorConsulta>;
   criar(dados: unknown, usuarioId: number): Promise<Colaborador>;
   editar(id: unknown, dados: unknown, usuarioId: number): Promise<Colaborador>;

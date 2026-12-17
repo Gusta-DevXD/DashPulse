@@ -38,7 +38,8 @@ export class AuthService implements IAuthService {
   /**
    * Valida as credenciais e gera o token de acesso.
    */
-  async autenticar(dados: LoginInput): Promise<LoginOutput> {
+  // O ip vai para a auditoria
+  async autenticar(dados: LoginInput, ip: string | undefined): Promise<LoginOutput> {
 
     // 1. Validar os dados recebidos.
     const resultado = LoginSchema.safeParse(dados);
@@ -63,6 +64,9 @@ export class AuthService implements IAuthService {
     const hash = usuario?.senhaHash ?? (await this.hashFicticio);
     const senhaValida = await this.hashProvider.comparar(senha, hash);
 
+    if (usuario && !senhaValida) {
+      await this.usuarioRepository.registrarAcesso(usuario.id, "LOGIN_FALHOU", { ip, motivo: "SENHA" });
+    }
     if (!usuario || !senhaValida) {
       throw new AuthError(
         "CREDENCIAIS_INVALIDAS",
@@ -72,6 +76,7 @@ export class AuthService implements IAuthService {
 
     // 5. Verificar se o usuário está ativo (só depois da senha correta).
     if (!usuario.ativo) {
+      await this.usuarioRepository.registrarAcesso(usuario.id, "LOGIN_FALHOU", { ip, motivo: "INATIVO" });
       throw new AuthError(
         "USUARIO_INATIVO",
         "Usuário inativo. Entre em contato com o administrador."
@@ -83,7 +88,10 @@ export class AuthService implements IAuthService {
       id: usuario.id,
       email: usuario.email,
       perfil: usuario.perfil,
+      versao: usuario.versaoSessao,
     });
+
+    await this.usuarioRepository.registrarAcesso(usuario.id, "LOGIN", { ip });
 
     // 7. Retornar os dados da autenticação.
     return {
@@ -94,5 +102,10 @@ export class AuthService implements IAuthService {
         perfil: usuario.perfil,
       },
     };
+  }
+
+  // Encerra todas as sessões do usuário logado
+  async logout(usuarioId: number, ip: string | undefined): Promise<void> {
+    await this.usuarioRepository.encerrarSessoes(usuarioId, ip);
   }
 }

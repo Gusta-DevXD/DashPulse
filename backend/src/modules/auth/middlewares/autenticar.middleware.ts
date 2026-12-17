@@ -10,7 +10,7 @@ import type {
 declare global {
   namespace Express {
     interface Request {
-      usuario?: Omit<UsuarioAutenticado, "ativo">;
+      usuario?: Omit<UsuarioAutenticado, "ativo" | "versaoSessao">;
     }
   }
 }
@@ -29,11 +29,12 @@ export function criarAutenticar(
     }
 
     // 2. Confere assinatura e expiração (se falhar, ele mesmo lança o 401)
-    const { id } = tokenProvider.verificarToken(token);
+    const { id, versao } = tokenProvider.verificarToken(token);
 
-    // 3. Vai no banco: o token pode ser válido, mas o usuário ter sido apagado ou desativado
+    // 3. Vai no banco: o token pode ser válido, mas o usuário ter sido apagado ou desativado,
+    //    ou ter saído (logout) depois que o token foi emitido
     const usuario = await usuarioRepository.buscarPorId(id);
-    if (!usuario || !usuario.ativo) {
+    if (!usuario || !usuario.ativo || usuario.versaoSessao !== versao) {
       throw new AppError(401, "TOKEN_INVALIDO", "Token inválido ou expirado.");
     }
 

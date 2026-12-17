@@ -23,6 +23,11 @@ async function lerCargaHoraria(client: PoolClient, cargoId: number): Promise<num
   return rows[0]?.cargaHorariaSemanal ?? null;
 }
 
+// Filtro não informado vira null, e a condição dele é ignorada.
+// O strpos procura o trecho sem tratar % e _ como curinga
+const FILTRO = `WHERE ($1::text IS NULL OR strpos(lower(nome), lower($1)) > 0)
+  AND ($2::boolean IS NULL OR ativo = $2)`;
+
 // Os valores na ordem de $1 a $9, usada no INSERT e no UPDATE
 function valores(dados: ColaboradorInput) {
   return [
@@ -33,17 +38,18 @@ function valores(dados: ColaboradorInput) {
 
 // Erros do banco (CPF repetido) sobem para o service tratar
 export class ColaboradorRepository implements IColaboradorRepository {
-  // Filtro não informado vira null, e a condição dele é ignorada.
-  // O strpos procura o trecho sem tratar % e _ como curinga
-  async listar(filtro: FiltroColaborador): Promise<Colaborador[]> {
-    const { rows } = await pool.query<Colaborador>(
-      `SELECT ${COLUNAS} FROM "Colaborador"
-       WHERE ($1::text IS NULL OR strpos(lower(nome), lower($1)) > 0)
-         AND ($2::boolean IS NULL OR ativo = $2)
-       ORDER BY nome, id`,
-      [filtro.nome ?? null, filtro.ativo ?? null],
-    );
-    return rows;
+  // Devolve uma página e o total. Contar à parte dá o total mesmo numa página vazia
+  async listar(filtro: FiltroColaborador): Promise<{ itens: Colaborador[]; total: number }> {
+    const parametros = [filtro.nome ?? null, filtro.ativo ?? null];
+    const [itens, contagem] = await Promise.all([
+      pool.query<Colaborador>(
+        `SELECT ${COLUNAS} FROM "Colaborador" ${FILTRO}
+         ORDER BY nome, id LIMIT $3 OFFSET $4`,
+        [...parametros, filtro.porPagina, (filtro.pagina - 1) * filtro.porPagina],
+      ),
+      pool.query<{ total: number }>(`SELECT count(*)::int AS total FROM "Colaborador" ${FILTRO}`, parametros),
+    ]);
+    return { itens: itens.rows, total: contagem.rows[0]!.total };
   }
 
   async buscarPorId(id: number): Promise<Colaborador | null> {
@@ -72,17 +78,19 @@ export class ColaboradorRepository implements IColaboradorRepository {
 
   async editar(id: number, dados: ColaboradorInput, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador | null> {
     return emTransacao(async (client) => {
-      // Primeiro vê se existe, para responder 404 antes de reclamar do cargo.
+      // Primeiro vê se existe, para responder 404 antes de reclamar do cargo,
+      // e guarda como estava, para a auditoria.
       // NO KEY UPDATE: não bloqueia a conferência da chave estrangeira feita ao
       // excluir um cargo, o que causaria deadlock
-      const atual = await client.query<{ ativo: boolean }>(
-        `SELECT ativo FROM "Colaborador" WHERE id = $1 FOR NO KEY UPDATE`,
+      const atual = await client.query<Colaborador>(
+        `SELECT ${COLUNAS} FROM "Colaborador" WHERE id = $1 FOR NO KEY UPDATE`,
         [id],
       );
-      if (!atual.rows[0]) return null;
+      const anterior = atual.rows[0];
+      if (!anterior) return null;
 
       const carga = await lerCargaHoraria(client, dados.cargoId);
-      validarCargo(carga, { tipoContrato: dados.tipoContrato, ativo: atual.rows[0].ativo });
+      validarCargo(carga, { tipoContrato: dados.tipoContrato, ativo: anterior.ativo });
 
       const { rows } = await client.query<Colaborador>(
         `UPDATE "Colaborador"
@@ -93,7 +101,7 @@ export class ColaboradorRepository implements IColaboradorRepository {
         [...valores(dados), id],
       );
 
-      await registrarAuditoria(client, { usuarioId, acao: "EDITAR", entidade: "Colaborador", entidadeId: id });
+      await registrarAuditoria(client, { usuarioId, acao: "EDITAR", entidade: "Colaborador", entidadeId: id, detalhes: { anterior } });
       return rows[0]!; // a linha está travada, então o UPDATE sempre a encontra
     });
   }

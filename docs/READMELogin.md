@@ -223,9 +223,9 @@ Arquivos modificados:
 | Item | Status | Observação |
 |---|---|---|
 | Middleware de perfil/permissão | ✅ **Feito** | Veja [READMEmiddleware.md](READMEmiddleware.md) |
-| Rota `/logout` | ❌ Pendente | Não implementada nesta etapa |
+| Rota `/logout` | ✅ **Feito** | `POST /api/auth/logout`; veja [READMEmiddleware.md](READMEmiddleware.md) |
 | Criação do usuário Admin (seed) | ✅ **Feito** | `npm run prisma:seed` cria usuário automaticamente |
-| Registro de LogAuditoria no login | ❌ Pendente | Planejado para próxima fase |
+| Registro de LogAuditoria no login | ✅ **Feito** | `LOGIN`, `LOGIN_FALHOU` (só e-mail existente) e `LOGOUT`, com o IP |
 | Trocar `pg` por `@prisma/client` v8 | ⏳ Aguardando | Prisma 8 RC não publica client v8; migração quando estiver estável |
 
 ---

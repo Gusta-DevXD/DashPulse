@@ -8,7 +8,7 @@ Segundo módulo de negócio do DashPulse (RF12 e RF13), protegido por login e pe
 
 | Rota | Perfis | Respostas |
 |---|---|---|
-| `GET /api/colaboradores?nome=&ativo=` | ADMIN, RH, FINANCEIRO, GESTOR | 200, 400 |
+| `GET /api/colaboradores?nome=&ativo=&pagina=&porPagina=` | ADMIN, RH, FINANCEIRO, GESTOR | 200, 400 |
 | `GET /api/colaboradores/:id` | ADMIN, RH, FINANCEIRO, GESTOR | 200, 400, 404 |
 | `POST /api/colaboradores` | ADMIN, RH | 201, 400, 409 |
 | `PUT /api/colaboradores/:id` | ADMIN, RH | 200, 400, 404, 409 |
@@ -18,6 +18,7 @@ Sem token a resposta é `401`. `FUNCIONARIO` não acessa nenhuma rota (`403`).
 
 - O `GESTOR` recebe os colaboradores **sem `cpf`, `email`, `telefone` e `salario`** (LGPD).
 - `nome` busca um trecho, sem diferenciar maiúsculas. `ativo` aceita `true` ou `false`.
+- A listagem é paginada: `pagina` começa em 1 e `porPagina` vai de 1 a 100 (padrão 50). A resposta é `{ itens, pagina, porPagina, total }`, com `total` contando todos os que passam no filtro.
 - O `PATCH` recebe `{ "ativo": false }` para desativar e `{ "ativo": true }` para reativar.
 - Não há `DELETE`: colaborador é só desativado (RF13).
 
@@ -65,7 +66,6 @@ Estagiários desativados não contam.
 ## Limitações conhecidas
 
 - O limite de 2 anos de estágio não é verificado, porque há exceção (pessoa com deficiência) que o sistema não registra.
-- A listagem não tem paginação.
 - O e-mail pode se repetir entre colaboradores.
 
 ## Decisões
@@ -73,7 +73,7 @@ Estagiários desativados não contam.
 1. **O service tira CPF, contatos e salário da resposta**, conforme o perfil. A lista é de quem pode ver, então um perfil novo começa sem ver.
 2. **A linha do cargo é travada** durante a gravação, para uma edição simultânea não furar a regra das 30 horas.
 3. **As datas são gravadas e lidas em UTC**, para o dia não mudar com o fuso.
-4. **A alteração e a auditoria vão na mesma transação.** A auditoria não guarda os valores antigos.
+4. **A alteração e a auditoria vão na mesma transação.** Na edição, `detalhes` guarda o colaborador como estava (`{ anterior }`).
 
 ## Fora do escopo
 

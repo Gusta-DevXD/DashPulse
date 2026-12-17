@@ -7,10 +7,10 @@ import type { IColaboradorService } from "../interfaces/colaborador.interfaces.j
 export class ColaboradorController {
   constructor(private readonly colaboradorService: IColaboradorService) {}
 
-  // Os filtros vêm da URL: ?nome=ana&ativo=true
+  // Os filtros vêm da URL: ?nome=ana&ativo=true&pagina=2&porPagina=20
   async listar(req: Request, res: Response): Promise<Response> {
-    const colaboradores = await this.colaboradorService.listar(req.query, req.usuario!.perfil);
-    return res.status(200).json({ ok: true, data: colaboradores });
+    const pagina = await this.colaboradorService.listar(req.query, req.usuario!.perfil);
+    return res.status(200).json({ ok: true, data: pagina });
   }
 
   async buscarPorId(req: Request, res: Response): Promise<Response> {

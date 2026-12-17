@@ -10,6 +10,7 @@ import type {
   ColaboradorConsulta,
   IColaboradorRepository,
   IColaboradorService,
+  Pagina,
   ValidarCargo,
 } from "../interfaces/colaborador.interfaces.js";
 
@@ -20,9 +21,15 @@ export class ColaboradorService implements IColaboradorService {
   // Depende só da interface, não do SQL
   constructor(private readonly colaboradorRepository: IColaboradorRepository) {}
 
-  async listar(filtro: unknown, perfil: Perfil): Promise<ColaboradorConsulta[]> {
-    const colaboradores = await this.colaboradorRepository.listar(this.validar(FiltroSchema, filtro));
-    return colaboradores.map((c) => this.ocultarDadosRestritos(c, perfil));
+  async listar(filtro: unknown, perfil: Perfil): Promise<Pagina<ColaboradorConsulta>> {
+    const valido = this.validar(FiltroSchema, filtro);
+    const { itens, total } = await this.colaboradorRepository.listar(valido);
+    return {
+      itens: itens.map((c) => this.ocultarDadosRestritos(c, perfil)),
+      pagina: valido.pagina,
+      porPagina: valido.porPagina,
+      total,
+    };
   }
 
   async buscarPorId(id: unknown, perfil: Perfil): Promise<ColaboradorConsulta> {
