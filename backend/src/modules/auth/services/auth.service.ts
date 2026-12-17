@@ -51,9 +51,8 @@ export class AuthService implements IAuthService {
       );
     }
 
-    // 2. Normalizar o email.
-    const email = resultado.data.email.trim().toLowerCase();
-    const senha = resultado.data.senha;
+    // 2. O e-mail já chega normalizado pelo schema.
+    const { email, senha } = resultado.data;
 
     // 3. Buscar o usuário.
     const usuario = await this.usuarioRepository.buscarPorEmail(email);

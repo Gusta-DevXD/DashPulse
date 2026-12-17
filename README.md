@@ -230,9 +230,8 @@ Erros: 400 (dados ou id inválidos), 401 (sem token válido), 403 (perfil sem pe
 
 ## Próximos passos
 
-1. Ajuste: aceitar e-mail com espaços nas pontas no login.
-2. Sessão com refresh token (token curto e renovação).
-3. Front-end: login, menu lateral por perfil e tela de colaboradores.
+1. Sessão com refresh token (token curto e renovação).
+2. Front-end: login, menu lateral por perfil e tela de colaboradores.
 
 ## Versionamento e Contribuição 🤝
 
