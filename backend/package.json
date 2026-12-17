@@ -10,7 +10,9 @@
     "start:dist": "npm run build:dist && node --env-file=.env dist/server.js",
     "prisma:generate": "prisma contract emit",
     "prisma:migrate": "prisma db migrate",
-    "prisma:seed": "tsx --env-file=.env prisma/seed.ts"
+    "prisma:seed": "tsx --env-file=.env prisma/seed.ts",
+    "test": "npm run test:unit",
+    "test:unit": "node --import tsx --test \"test/unit/**/*.test.ts\""
   },
   "keywords": [],
   "author": "",
