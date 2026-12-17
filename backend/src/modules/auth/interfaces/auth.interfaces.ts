@@ -26,7 +26,8 @@ export interface TokenPayload {
 export interface IUsuarioRepository {
   buscarPorEmail(email: string): Promise<UsuarioRepositoryData | null>;
   buscarPorId(id: number): Promise<UsuarioAutenticado | null>;
-  encerrarSessoes(id: number, ip: string | undefined): Promise<void>; // invalida todos os tokens do usuário
+  // Invalida todos os tokens do usuário. A ação vai para a auditoria
+  encerrarSessoes(id: number, ip: string | undefined, acao?: "LOGOUT" | "TOKEN_REUTILIZADO"): Promise<void>;
   // Auditoria do login. Só para e-mail que existe: não há usuário a quem ligar os outros
   registrarAcesso(usuarioId: number, acao: "LOGIN" | "LOGIN_FALHOU", detalhes: Record<string, unknown>): Promise<void>;
 }
@@ -47,7 +48,8 @@ export interface UsuarioRepositoryData {
  * Interface de serviço de autenticação (DIP - Dependency Inversion Principle).
  */
 export interface IAuthService {
-  autenticar(dados: LoginInput, ip: string | undefined): Promise<LoginOutput>;
+  autenticar(dados: LoginInput, ip: string | undefined): Promise<SessaoAberta>;
+  renovar(refreshToken: string | undefined, ip: string | undefined): Promise<SessaoAberta>;
   logout(usuarioId: number, ip: string | undefined): Promise<void>;
 }
 
@@ -65,4 +67,39 @@ export interface IHashProvider {
 export interface ITokenProvider {
   gerarToken(payload: { id: number; email: string; perfil: string; versao: number }): string;
   verificarToken(token: string): TokenPayload;
+}
+
+// Resultado do login e da renovação. O refreshToken vai no cookie, não no corpo
+export type SessaoAberta = LoginOutput & { refreshToken: string };
+
+// Sessão de refresh a gravar
+export interface NovaSessao {
+  usuarioId: number;
+  tokenHash: string;
+  versaoSessao: number;
+  expiraEm: Date;
+}
+
+// Sessão encontrada, com os dados atuais do dono
+export interface SessaoComUsuario {
+  id: number;
+  usuarioId: number;
+  versaoSessao: number; // versão na emissão do token
+  expiraEm: Date;
+  usadoEm: Date | null;
+  email: string;
+  perfil: Perfil;
+  ativo: boolean;
+  versaoAtual: number; // versão do usuário agora
+}
+
+export interface ISessaoRepository {
+  criar(sessao: NovaSessao): Promise<void>;
+  buscarPorHash(tokenHash: string): Promise<SessaoComUsuario | null>;
+  rotacionar(idAntigo: number, nova: NovaSessao): Promise<boolean>;
+}
+
+export interface IRefreshTokenProvider {
+  gerar(): string;
+  gerarHash(token: string): string;
 }

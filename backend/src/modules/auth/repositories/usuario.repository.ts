@@ -46,10 +46,14 @@ export class UsuarioRepository implements IUsuarioRepository {
   }
 
   // Soma 1 na versão: os tokens emitidos antes deixam de valer, em todos os dispositivos
-  async encerrarSessoes(id: number, ip: string | undefined): Promise<void> {
+  async encerrarSessoes(
+    id: number,
+    ip: string | undefined,
+    acao: "LOGOUT" | "TOKEN_REUTILIZADO" = "LOGOUT",
+  ): Promise<void> {
     await emTransacao(async (client) => {
       await client.query(`UPDATE "Usuario" SET "versaoSessao" = "versaoSessao" + 1 WHERE id = $1`, [id]);
-      await registrarAuditoria(client, { usuarioId: id, acao: "LOGOUT", entidade: "Usuario", entidadeId: id, detalhes: { ip } });
+      await registrarAuditoria(client, { usuarioId: id, acao, entidade: "Usuario", entidadeId: id, detalhes: { ip } });
     });
   }
 
