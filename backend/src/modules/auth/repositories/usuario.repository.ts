@@ -6,6 +6,13 @@ const pool = new Pool({
   connectionString: env.DATABASE_URL,
 });
 
+// Uma conexão parada no pool pode cair (ex: o banco reiniciou) e emitir "error".
+// Sem alguém ouvindo, o Node encerra o processo. O pool já descarta essa
+// conexão e abre outra na próxima consulta, então aqui basta registrar
+pool.on("error", (erro) => {
+  console.error("Conexão com o banco perdida:", erro.message);
+});
+
 /**
  * Repositório de usuário (SRP - Single Responsibility Principle).
  * Responsável por acessar dados de usuário no banco via pg (node-postgres).
