@@ -72,8 +72,13 @@ export class ColaboradorRepository implements IColaboradorRepository {
 
   async editar(id: number, dados: ColaboradorInput, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador | null> {
     return emTransacao(async (client) => {
-      // Primeiro vê se existe, para responder 404 antes de reclamar do cargo
-      const atual = await client.query<{ ativo: boolean }>(`SELECT ativo FROM "Colaborador" WHERE id = $1 FOR UPDATE`, [id]);
+      // Primeiro vê se existe, para responder 404 antes de reclamar do cargo.
+      // NO KEY UPDATE: não bloqueia a conferência da chave estrangeira feita ao
+      // excluir um cargo, o que causaria deadlock
+      const atual = await client.query<{ ativo: boolean }>(
+        `SELECT ativo FROM "Colaborador" WHERE id = $1 FOR NO KEY UPDATE`,
+        [id],
+      );
       if (!atual.rows[0]) return null;
 
       const carga = await lerCargaHoraria(client, dados.cargoId);
@@ -98,7 +103,7 @@ export class ColaboradorRepository implements IColaboradorRepository {
       // Ao reativar, o cargo pode ter passado do limite enquanto a pessoa estava fora
       if (ativo) {
         const atual = await client.query<Pick<Colaborador, "tipoContrato" | "cargoId">>(
-          `SELECT "tipoContrato", "cargoId" FROM "Colaborador" WHERE id = $1 FOR UPDATE`,
+          `SELECT "tipoContrato", "cargoId" FROM "Colaborador" WHERE id = $1 FOR NO KEY UPDATE`,
           [id],
         );
         const pessoa = atual.rows[0];

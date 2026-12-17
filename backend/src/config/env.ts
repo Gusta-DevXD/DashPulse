@@ -4,6 +4,9 @@ const EnvSchema = z.object({
   DATABASE_URL: z.url("deve ser uma URL de conexão"),
   JWT_SECRET: z.string().min(32, "deve ter pelo menos 32 caracteres"),
   PORT: z.coerce.number().int().positive().default(3333),
+  // Por padrão a API só atende o próprio computador.
+  // Em produção, use 0.0.0.0 para atender a rede
+  HOST: z.string().default("127.0.0.1"),
 });
 
 const resultado = EnvSchema.safeParse(process.env);

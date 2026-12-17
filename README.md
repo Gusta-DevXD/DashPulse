@@ -111,6 +111,7 @@ cd backend && npm run start:dev
 DATABASE_URL="postgresql://gestao:gestao_dev@localhost:5432/gestao"
 JWT_SECRET="cole_aqui_a_chave_gerada"   # mínimo de 32 caracteres
 PORT=3333                               # opcional
+HOST=127.0.0.1                          # opcional; 0.0.0.0 atende a rede
 ```
 
 A API valida essas variáveis ao iniciar e não sobe se alguma estiver errada. Para gerar o `JWT_SECRET`:

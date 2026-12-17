@@ -19,6 +19,13 @@ export const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
     return res.status(413).json({ ok: false, error: "Requisição muito grande." });
   }
 
+  // Outros erros de entrada detectados pelo Express (URL malformada, charset ou
+  // compressão não aceitos) já trazem um status 4xx, ou vêm da descompressão (Z_)
+  const status = error?.status ?? (String(error?.code).startsWith("Z_") ? 400 : undefined);
+  if (status >= 400 && status < 500) {
+    return res.status(status).json({ ok: false, error: "Requisição inválida." });
+  }
+
   // Erro inesperado: detalhe no terminal, mensagem genérica para o cliente.
   console.error(`[${req.method} ${req.originalUrl}]`, error);
   return res.status(500).json({ ok: false, error: "Erro interno do servidor" });

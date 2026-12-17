@@ -5,7 +5,8 @@ services:
       POSTGRES_USER: gestao
       POSTGRES_PASSWORD: gestao_dev
       POSTGRES_DB: gestao
-    ports: ["5432:5432"]
+    # Só o próprio computador alcança o banco
+    ports: ["127.0.0.1:5432:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
 volumes:
   pgdata:

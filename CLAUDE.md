@@ -56,6 +56,7 @@ Nenhum dos projetos tem framework de testes. A API é testada manualmente (casos
 | `DATABASE_URL` | URL de conexão. Local: `postgresql://gestao:gestao_dev@localhost:5432/gestao` |
 | `JWT_SECRET` | Pelo menos 32 caracteres; sem valor reserva |
 | `PORT` | Opcional, padrão 3333 |
+| `HOST` | Opcional, padrão `127.0.0.1`; use `0.0.0.0` para atender a rede |
 
 Os valores de exemplo do `.env.example` precisam ser trocados: o secret de amostra é curto demais para passar na validação.
 
