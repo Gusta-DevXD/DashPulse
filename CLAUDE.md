@@ -1,68 +1,136 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar neste repositório.
 
-DashPulse is an HR and finance management system (RH e financeiro). Only login is implemented; the other modules are planned. `docs/readmeDashPulse.md` holds the functional requirements (RF01–RF44, tagged MVP / Fase 2 / 2ª etapa), and `docs/READMELogin.md` describes the login module and what is still pending in it.
+O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token e autorização por perfil; os módulos de negócio ainda não foram implementados e o frontend é o modelo inicial do Vite.
 
-## Commands
+## Documentação
 
-`backend/` and `frontend/` are independent npm projects; there is no root `package.json`.
+- `README.md`: instalação, API e solução de problemas, para quem usa o projeto.
+- `docs/readmeDashPulse.md`: requisitos funcionais (RF01–RF44, marcados como MVP / Fase 2 / 2ª etapa) e acesso por perfil. **É a fonte do que construir.**
+- `docs/READMELogin.md`: como o login foi implementado, passo a passo, com os casos de teste manual.
+- `docs/READMEmiddleware.md`: `autenticar` / `autorizar`, as decisões deles e como proteger uma rota.
+
+Se algum README divergir do código, vale o código.
+
+### Requisitos que afetam o backend
+
+- Perfis: `ADMIN` (tudo: configuração, usuários, permissões, relatórios), `FINANCEIRO` (pagamentos, vales, contas a pagar), `RH` (cadastro, exames, férias, faltas, ponto), `GESTOR` (consultas e aprovações), `FUNCIONARIO` (**apenas os próprios dados**, RF42).
+- RF02: sessão com expiração e logout. O logout ainda não existe.
+- RF05: registrar quem criou, editou ou excluiu dados (`LogAuditoria`).
+- Escopo do MVP: acesso (RF01–RF05), dashboard por perfil (RF07–RF08), colaboradores (RF12–RF14), cargos (RF15), ponto (RF21, RF22, RF24).
+- A hospedagem prevista inclui a Vercel para o frontend.
+
+## Comandos
+
+`backend/` e `frontend/` são projetos npm independentes; não há `package.json` na raiz.
 
 ```bash
-docker compose up -d          # PostgreSQL 16 on :5432 (from the repo root)
+docker compose up -d          # PostgreSQL 16 na porta 5432 (na raiz do repositório)
 
-# backend/ (first run: npm install, then copy .env.example to .env)
-npm run prisma:generate       # prisma contract emit: regenerates prisma/schema.json and schema.d.ts
-npm run prisma:migrate        # runs the init migration file
-npm run prisma:seed           # upserts admin@empresa.com / 123456 (ADMIN)
-npm run start:dev             # API on http://localhost:3333, no hot reload
-npx tsc --noEmit              # type-check
+# backend/ (primeira vez: npm install e copiar .env.example para .env)
+npm run prisma:generate       # prisma contract emit: regenera prisma/schema.json e schema.d.ts
+npm run prisma:migrate        # prisma db migrate
+npm run prisma:seed           # cria/atualiza admin@empresa.com / 123456 (ADMIN); recusa NODE_ENV=production
+npm run start:dev             # API em http://localhost:3333
+npm run start:watch           # o mesmo, reiniciando a cada alteração
+npm run start:dist            # tsc para dist/ e depois node dist/server.js
+npx tsc --noEmit              # checagem de tipos
 
 # frontend/
 npm run dev                   # http://localhost:5173
 npm run build                 # tsc -b && vite build
-npm run lint                  # eslint; the backend has no linter
+npm run lint                  # eslint; o backend não tem linter
 ```
 
-No test framework is configured in either project. Login is checked manually with `POST /api/auth/login` (cases in `docs/READMELogin.md`); `GET /saude` is the health check.
+Nenhum dos projetos tem framework de testes. A API é testada manualmente (casos em `docs/READMELogin.md` e `docs/READMEmiddleware.md`).
 
-### Script pitfalls
+### Variáveis de ambiente
 
-- `.env.example` contains placeholders. For local development, `DATABASE_URL` must match `docker-compose.yml`: `postgresql://gestao:gestao_dev@localhost:5432/gestao`.
-- `start:watch` does not load `.env`, so `DATABASE_URL` is empty and `JWT_SECRET` silently falls back to a hardcoded dev secret in `token.provider.ts`. Use `start:dev`.
-- `prisma:migrate` hardcodes the path of the `20261214T1807_init` migration. A new migration will not run until the script is updated.
-- `start:dist` does not match `tsconfig.json`: with `rootDir: "."` the output lands in `dist/src/server.js`, not `dist/server.js`, and it is emitted as CommonJS while `package.json` sets `"type": "module"`. Development runs through `tsx`.
-- If login returns 401 unexpectedly, check for another PostgreSQL on port 5432 (common on Windows): the seed and API may be using a different database than the container.
+`src/config/env.ts` valida o ambiente com Zod e encerra o processo se algo estiver errado. Leia as variáveis pelo `env` exportado, não por `process.env`.
 
-## Architecture
+| Variável | Regra |
+|---|---|
+| `DATABASE_URL` | URL de conexão. Local: `postgresql://gestao:gestao_dev@localhost:5432/gestao` |
+| `JWT_SECRET` | Pelo menos 32 caracteres; sem valor reserva |
+| `PORT` | Opcional, padrão 3333 |
 
-### Backend (Express 5, TypeScript)
+Os valores de exemplo do `.env.example` precisam ser trocados: o secret de amostra é curto demais para passar na validação.
 
-Features live in `backend/src/modules/<module>/` and are mounted in `src/server.ts`. `modules/auth` is the only one so far:
+Se o login responder 401 sem motivo, veja se não há outro PostgreSQL na porta 5432 (comum no Windows): o seed e a API podem estar usando um banco diferente do container.
 
-- `routes/` is the composition root. `authRoutes(authService?)` builds the concrete repository and providers, injects them through constructors, and accepts a replacement service.
-- `services/` depends only on the contracts in `interfaces/`, not on concrete classes. It also does the Zod validation (schemas in `dto/`); the controller passes `req.body` through unvalidated.
-- The service throws `AuthError(codigo, message)`, and the controller maps it to HTTP: `VALIDACAO_INVALIDA` is 400, any other `AuthError` is 401, anything else is 500.
-- Responses use the envelope `{ ok: true, data }` or `{ ok: false, error }`.
+## Arquitetura
 
-The service lowercases the email before an exact-match lookup, so emails must be stored in lowercase or that user cannot log in.
+### Backend (Express 5, TypeScript, ESM)
 
-The JWT carries `{ id, email, perfil }` and expires in 24h. Nothing verifies it yet: there is no auth or per-profile middleware, so any new route is public until that exists. Profiles are `ADMIN`, `FINANCEIRO`, `RH`, `GESTOR` and `FUNCIONARIO` (access per profile is in the README).
+O `package.json` tem `"type": "module"` e o `tsconfig.json` usa `module: nodenext`, então **imports relativos precisam da extensão `.js`**, mesmo em arquivos `.ts`. O desenvolvimento roda com `tsx`.
 
-### Database: Prisma for schema, `pg` for queries
+```
+src/
+├── config/env.ts
+├── shared/
+│   ├── errors/app-error.ts
+│   └── middlewares/error-handler.ts
+├── modules/<modulo>/
+│   ├── routes/          # composition root
+│   ├── controllers/     # entrada e saída HTTP
+│   ├── services/        # regras de negócio e validação Zod
+│   ├── repositories/    # SQL
+│   ├── providers/       # bcrypt, JWT
+│   ├── middlewares/
+│   ├── interfaces/      # contratos
+│   └── dto/             # schemas Zod
+└── server.ts            # monta os módulos; o errorHandler vem por último
+```
 
-Prisma 8 (RC) is used only for the contract and migrations. Runtime queries, including the seed, are parameterized SQL through a `pg` `Pool`, because `@prisma/client` v8 is not published. Don't import a Prisma client.
+`modules/auth` é o único módulo por enquanto e é o modelo para os próximos:
 
-- `prisma/schema.prisma` is the source of truth; `prisma/schema.json` and `schema.d.ts` are generated, so don't edit them.
-- Tables and columns keep Prisma's casing and need double quotes in SQL: `"Usuario"`, `"senhaHash"`.
-- `LogAuditoria` exists in the schema but nothing writes to it yet. It is meant for the upcoming Cargo and Colaborador CRUD.
+- `authRoutes(authService?)` cria o repository e os providers concretos, injeta pelos construtores e aceita um service substituto.
+- Services dependem apenas de `interfaces/`, não de classes concretas. Peça só os métodos usados (`Pick<...>`, como em `criarAutenticar`).
+- Controllers repassam o `req.body`; o service valida. Não têm `try/catch`.
+- Respostas usam o envelope `{ ok: true, data }` ou `{ ok: false, error }`.
+- Erros: lance `AppError(status, codigo, mensagem)`; a mensagem chega ao cliente. O Express 5 encaminha rejeições assíncronas ao `errorHandler`, que transforma qualquer outro erro em um 500 genérico.
+
+O service converte o e-mail para minúsculas antes de uma busca exata, então os e-mails precisam ser gravados em minúsculas, senão o usuário não consegue entrar.
+
+### Autenticação e autorização
+
+**Uma rota nova é pública até receber o `autenticar`.**
+
+```ts
+const autenticar = criarAutenticar(tokenProvider, usuarioRepository);
+router.post("/", autenticar, autorizar("ADMIN", "RH"), controller.criar);
+```
+
+- `POST /api/auth/login` (pública, 5 tentativas falhas a cada 15 min por IP) devolve um JWT (HS256, 24h). `GET /api/auth/me` é protegida.
+- `autenticar` lê `Authorization: Bearer`, busca o usuário no banco e preenche `req.usuario = { id, email, perfil }`. O perfil vem do banco, não do token.
+- `ADMIN` não passa automaticamente: inclua na lista de `autorizar(...)`.
+- Checagens de dono ("o funcionário só vê os próprios registros") ficam em cada service, não no middleware.
+
+### Banco de dados: Prisma para o schema, `pg` para as consultas
+
+O Prisma 8 (RC) é usado só para o contrato e as migrações. As consultas em execução, inclusive o seed, são SQL parametrizado em um `Pool` do `pg`, porque o `@prisma/client` v8 não foi publicado. Não importe um client do Prisma.
+
+- `prisma/schema.prisma` é a fonte da verdade; `prisma/schema.json` e `schema.d.ts` são gerados, não edite.
+- Tabelas e colunas mantêm as maiúsculas do Prisma e precisam de aspas duplas no SQL: `"Usuario"`, `"senhaHash"`.
+- `Cargo`, `Colaborador` e `LogAuditoria` existem no schema, mas nenhum código usa ainda.
 
 ### Frontend (React 19, Vite)
 
-Still the Vite starter template, with no routing or API calls. Tailwind 4 is installed but not enabled: `@tailwindcss/vite` is missing from `vite.config.ts` and the CSS doesn't import `tailwindcss`. The API has no CORS setup and Vite has no proxy, so one of them is needed before the frontend can call the backend.
+Ainda é o modelo inicial do Vite, sem rotas nem chamadas à API. O Tailwind 4 está instalado mas não habilitado: falta o `@tailwindcss/vite` no `vite.config.ts` e o CSS não importa `tailwindcss`. A API não tem CORS configurado e o Vite não tem proxy, então um dos dois é necessário antes de o frontend chamar o backend.
 
-## Conventions
+## Problemas conhecidos
 
-- Domain names, comments, API messages and docs are in Portuguese (`buscarPorEmail`, `senhaHash`, `perfil`).
-- One branch per task (`feat/...`, `fix/...`), keeping `main` working. Small commits prefixed with `chore:`, `feat:` or `fix:`; tags mark deliveries.
-- Prisma commands recreate `.agents/`, `.claude/`, `.cursor/` and `.devin/`. They are gitignored on purpose and must not be committed, so anything placed in `.claude/` is not shared through git.
+Encontrados em testes em 17/12/2026, ainda não corrigidos. Remova cada linha quando for resolvida.
+
+- Porta ocupada passa despercebida: o `app.listen` do Express 5 entrega o erro ao callback, que o ignora.
+- O login rejeita e-mail com espaços nas pontas: o `trim()` roda depois da validação do Zod.
+- Rotas inexistentes devolvem o 404 em HTML do Express, fora do envelope JSON.
+- `GET /saude` responde ok mesmo com o banco fora.
+- O token continua válido por até 24h depois de uma troca de senha.
+
+## Convenções
+
+- Nomes do domínio, comentários, mensagens da API e documentação são em português (`buscarPorEmail`, `senhaHash`, `perfil`). Comentários são breves e explicam o funcionamento do código.
+- Uma branch por tarefa (`feat/...`, `fix/...`), mantendo a `main` funcionando. Commits pequenos com os prefixos `chore:`, `feat:`, `fix:`, `refactor:` ou `docs:`; tags marcam as entregas.
+- Comandos do Prisma recriam `.agents/`, `.claude/`, `.cursor/` e `.devin/`. Elas estão no `.gitignore` de propósito e não devem ser commitadas, então o que for colocado em `.claude/` não é compartilhado pelo git.
