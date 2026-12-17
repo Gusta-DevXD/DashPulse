@@ -2,7 +2,7 @@ import type { PoolClient } from "pg";
 
 interface RegistroAuditoria {
   usuarioId: number; // quem fez
-  acao: "CRIAR" | "EDITAR" | "EXCLUIR";
+  acao: "CRIAR" | "EDITAR" | "EXCLUIR" | "ATIVAR" | "DESATIVAR";
   entidade: string; // ex: "Cargo"
   entidadeId: number; // qual registro foi alterado
 }
