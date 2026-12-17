@@ -1,0 +1,199 @@
+[
+  {
+    "id": "table.SessaoRefresh",
+    "label": "Create table \"SessaoRefresh\"",
+    "summary": "Creates table \"SessaoRefresh\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SessaoRefresh"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SessaoRefresh\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SessaoRefresh\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SessaoRefresh\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SessaoRefresh\"",
+        "sql": "CREATE TABLE \"public\".\"SessaoRefresh\" (\n  \"criadoEm\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"expiraEm\" timestamptz(3) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"tokenHash\" text NOT NULL,\n  \"usadoEm\" timestamptz(3),\n  \"usuarioId\" int4 NOT NULL,\n  \"versaoSessao\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SessaoRefresh\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SessaoRefresh\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SessaoRefresh\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.SessaoRefresh.SessaoRefresh_tokenHash_key",
+    "label": "Add unique constraint on \"SessaoRefresh\" (tokenHash)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "SessaoRefresh_tokenHash_key",
+        "table": "SessaoRefresh"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"SessaoRefresh_tokenHash_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SessaoRefresh_tokenHash_key",
+          "public",
+          "\"public\".\"SessaoRefresh\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"SessaoRefresh_tokenHash_key\" on \"SessaoRefresh\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"SessaoRefresh_tokenHash_key\"",
+        "sql": "ALTER TABLE \"public\".\"SessaoRefresh\" ADD CONSTRAINT \"SessaoRefresh_tokenHash_key\" UNIQUE (\"tokenHash\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"SessaoRefresh_tokenHash_key\" exists on (tokenHash)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "SessaoRefresh_tokenHash_key",
+          "public",
+          "\"public\".\"SessaoRefresh\"",
+          "u",
+          "[\"tokenHash\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SessaoRefresh.SessaoRefresh_usuarioId_idx_5f01c7d6",
+    "label": "Create index \"SessaoRefresh_usuarioId_idx_5f01c7d6\" on \"SessaoRefresh\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SessaoRefresh_usuarioId_idx_5f01c7d6",
+        "table": "SessaoRefresh"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SessaoRefresh_usuarioId_idx_5f01c7d6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SessaoRefresh_usuarioId_idx_5f01c7d6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SessaoRefresh_usuarioId_idx_5f01c7d6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SessaoRefresh_usuarioId_idx_5f01c7d6\"",
+        "sql": "CREATE INDEX \"SessaoRefresh_usuarioId_idx_5f01c7d6\" ON \"public\".\"SessaoRefresh\" (\"usuarioId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SessaoRefresh_usuarioId_idx_5f01c7d6\" exists on \"SessaoRefresh\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SessaoRefresh_usuarioId_idx_5f01c7d6\"",
+          "i",
+          "I",
+          "\"public\".\"SessaoRefresh\"",
+          "btree",
+          "[\"usuarioId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SessaoRefresh.SessaoRefresh_usuarioId_fkey",
+    "label": "Add foreign key \"SessaoRefresh_usuarioId_fkey\" on \"SessaoRefresh\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SessaoRefresh_usuarioId_fkey",
+        "table": "SessaoRefresh"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SessaoRefresh_usuarioId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SessaoRefresh_usuarioId_fkey",
+          "public",
+          "\"public\".\"SessaoRefresh\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SessaoRefresh_usuarioId_fkey\" on \"SessaoRefresh\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SessaoRefresh_usuarioId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SessaoRefresh\"\nADD CONSTRAINT \"SessaoRefresh_usuarioId_fkey\"\nFOREIGN KEY (\"usuarioId\")\nREFERENCES \"public\".\"Usuario\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SessaoRefresh_usuarioId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SessaoRefresh_usuarioId_fkey",
+          "public",
+          "\"public\".\"SessaoRefresh\"",
+          "f",
+          "[\"usuarioId\"]",
+          "\"public\".\"Usuario\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]
