@@ -5,7 +5,8 @@ import { z } from "zod";
  * Validação de entrada isolada seguindo SRP e ISP.
  */
 export const LoginSchema = z.object({
-  email: z.string().email({ message: "E-mail inválido" }),
+  // Tira os espaços e passa para minúsculas antes de validar o formato
+  email: z.string().trim().toLowerCase().email({ message: "E-mail inválido" }),
   senha: z.string().min(6, { message: "Senha deve ter no mínimo 6 caracteres" }),
 });
 

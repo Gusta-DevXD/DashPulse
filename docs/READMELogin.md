@@ -183,7 +183,7 @@ Arquivos modificados:
    └── Email válido? Senha >= 6 caracteres?
 
 3. Busca usuário por email (UsuarioRepository)
-   └── E-mail convertido para minúsculas
+   └── E-mail sem espaços nas pontas e em minúsculas
 
 4. Compara senha (HashProvider + bcrypt)
    └── bcrypt.compare(senhaDigitada, senhaHashArmazenado)

@@ -98,7 +98,7 @@ Há três módulos: `auth`, `cargo` e `colaborador`. Use `cargo` como modelo par
 - Respostas usam o envelope `{ ok: true, data }` ou `{ ok: false, error }`.
 - Erros: lance `AppError(status, codigo, mensagem)`; a mensagem chega ao cliente. O Express 5 encaminha rejeições assíncronas ao `errorHandler`, que transforma qualquer outro erro em um 500 genérico.
 
-O service converte o e-mail para minúsculas antes de uma busca exata, então os e-mails precisam ser gravados em minúsculas, senão o usuário não consegue entrar.
+O `LoginSchema` tira os espaços das pontas e converte o e-mail para minúsculas antes de uma busca exata, então os e-mails precisam ser gravados em minúsculas, senão o usuário não consegue entrar.
 
 ### Autenticação e autorização
 
@@ -127,12 +127,6 @@ O Prisma 8 (RC) é usado só para o contrato e as migrações. As consultas em e
 ### Frontend (React 19, Vite)
 
 Ainda é o modelo inicial do Vite, sem rotas nem chamadas à API. O Tailwind 4 está instalado mas não habilitado: falta o `@tailwindcss/vite` no `vite.config.ts` e o CSS não importa `tailwindcss`. A API não tem CORS configurado e o Vite não tem proxy, então um dos dois é necessário antes de o frontend chamar o backend.
-
-## Problemas conhecidos
-
-Encontrados em testes em 17/12/2026, ainda não corrigidos. Remova cada linha quando for resolvida.
-
-- O login rejeita e-mail com espaços nas pontas: o `trim()` roda depois da validação do Zod.
 
 ## Convenções
 
