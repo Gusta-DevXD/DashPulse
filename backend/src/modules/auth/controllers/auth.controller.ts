@@ -11,12 +11,18 @@ export class AuthController {
 
   async login(req: Request, res: Response): Promise<Response> {
     // Erros sobem para o errorHandler global (o Express 5 encaminha rejeições).
-    const resultado = await this.authService.autenticar(req.body as LoginInput);
+    const resultado = await this.authService.autenticar(req.body as LoginInput, req.ip);
     return res.status(200).json({ ok: true, data: resultado });
   }
 
   // Devolve o usuário logado. O req.usuario já foi preenchido pelo autenticar
   me(req: Request, res: Response): Response {
     return res.status(200).json({ ok: true, data: req.usuario });
+  }
+
+  // Invalida o token usado e qualquer outro do mesmo usuário. 204: sem corpo
+  async logout(req: Request, res: Response): Promise<Response> {
+    await this.authService.logout(req.usuario!.id, req.ip);
+    return res.status(204).end();
   }
 }

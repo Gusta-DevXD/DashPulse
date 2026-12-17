@@ -3,9 +3,11 @@ import { z } from "zod";
 import { AppError } from "../../../shared/errors/app-error.js";
 import type { ITokenProvider, TokenPayload } from "../interfaces/auth.interfaces.js";
 
-// Formato mínimo do token. Sem "exp" ele nunca expiraria, então é obrigatório
+// Formato mínimo do token. Sem "exp" ele nunca expiraria, então é obrigatório.
+// Sem "v" é um token anterior ao logout, e não é aceito
 const PayloadSchema = z.object({
   id: z.number().int().positive(),
+  v: z.number().int().min(0),
   exp: z.number(),
 });
 
@@ -27,8 +29,8 @@ export class TokenProvider implements ITokenProvider {
     this.expiresIn = expiresIn;
   }
 
-  gerarToken(payload: { id: number; email: string; perfil: string }): string {
-    return JWT.sign(payload, this.secret, { expiresIn: this.expiresIn as any });
+  gerarToken({ versao, ...payload }: { id: number; email: string; perfil: string; versao: number }): string {
+    return JWT.sign({ ...payload, v: versao }, this.secret, { expiresIn: this.expiresIn as any });
   }
 
   // Confere o token e devolve o id do usuário. Qualquer problema vira 401
@@ -38,8 +40,8 @@ export class TokenProvider implements ITokenProvider {
       const decodificado = JWT.verify(token, this.secret, { algorithms: ["HS256"] });
 
       // Assinatura válida não garante o formato: confere se tem id e exp
-      const { id } = PayloadSchema.parse(decodificado);
-      return { id };
+      const { id, v } = PayloadSchema.parse(decodificado);
+      return { id, versao: v };
     } catch {
       // Mesma mensagem para expirado, adulterado ou malformado, pra não dar pista
       throw new AppError(401, "TOKEN_INVALIDO", "Token inválido ou expirado.");

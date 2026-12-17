@@ -1,6 +1,8 @@
 import type { IUsuarioRepository, UsuarioAutenticado, UsuarioRepositoryData } from "../interfaces/auth.interfaces.js";
 // Pool compartilhado, já com tempo limite e tratamento de queda
 import { pool } from "../../../shared/database/pool.js";
+import { registrarAuditoria } from "../../../shared/database/auditoria.js";
+import { emTransacao } from "../../../shared/database/transacao.js";
 
 /**
  * Repositório de usuário (SRP - Single Responsibility Principle).
@@ -15,7 +17,7 @@ export class UsuarioRepository implements IUsuarioRepository {
    */
   async buscarPorEmail(email: string): Promise<UsuarioRepositoryData | null> {
     const result = await pool.query(
-      `SELECT id, email, "senhaHash", perfil, ativo FROM "Usuario" WHERE email = $1`,
+      `SELECT id, email, "senhaHash", perfil, ativo, "versaoSessao" FROM "Usuario" WHERE email = $1`,
       [email]
     );
 
@@ -28,17 +30,30 @@ export class UsuarioRepository implements IUsuarioRepository {
       senhaHash: usuario.senhaHash,
       perfil: usuario.perfil,
       ativo: usuario.ativo,
+      versaoSessao: usuario.versaoSessao,
     };
   }
 
   // Busca pelo id que veio no token. O SELECT não traz o senhaHash, aqui não precisa
   async buscarPorId(id: number): Promise<UsuarioAutenticado | null> {
     const result = await pool.query<UsuarioAutenticado>(
-      `SELECT id, email, perfil, ativo FROM "Usuario" WHERE id = $1`,
+      `SELECT id, email, perfil, ativo, "versaoSessao" FROM "Usuario" WHERE id = $1`,
       [id]
     );
 
     // Nenhuma linha = o usuário não existe (ex: foi apagado depois de logar)
     return result.rows[0] ?? null;
+  }
+
+  // Soma 1 na versão: os tokens emitidos antes deixam de valer, em todos os dispositivos
+  async encerrarSessoes(id: number, ip: string | undefined): Promise<void> {
+    await emTransacao(async (client) => {
+      await client.query(`UPDATE "Usuario" SET "versaoSessao" = "versaoSessao" + 1 WHERE id = $1`, [id]);
+      await registrarAuditoria(client, { usuarioId: id, acao: "LOGOUT", entidade: "Usuario", entidadeId: id, detalhes: { ip } });
+    });
+  }
+
+  async registrarAcesso(usuarioId: number, acao: "LOGIN" | "LOGIN_FALHOU", detalhes: Record<string, unknown>): Promise<void> {
+    await registrarAuditoria(pool, { usuarioId, acao, entidade: "Usuario", entidadeId: usuarioId, detalhes });
   }
 }

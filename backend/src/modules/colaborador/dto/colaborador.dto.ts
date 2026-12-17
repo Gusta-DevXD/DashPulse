@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { semCaractereNulo, TEM_CARACTERE_VISIVEL } from "../../../shared/validation/texto.js";
+import { semCaractereDeControle, semCaractereNulo, TEM_CARACTERE_VISIVEL } from "../../../shared/validation/texto.js";
 
 // Aceita "12345678909" ou "123.456.789-09"
 const FORMATO_CPF = /^(\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$/;
@@ -23,6 +23,13 @@ const data = (campo: string) =>
     .date(`Informe ${campo} no formato AAAA-MM-DD.`)
     .refine((valor) => valor >= "1900-01-01", `Informe ${campo} a partir de 1900.`);
 
+// Hoje mais um ano, em AAAA-MM-DD: limite da data de admissão
+function daquiAUmAno(): string {
+  const data = new Date();
+  data.setUTCFullYear(data.getUTCFullYear() + 1);
+  return data.toISOString().slice(0, 10);
+}
+
 // O que o cliente envia para criar ou editar um colaborador
 export const ColaboradorSchema = z
   .object(
@@ -33,7 +40,8 @@ export const ColaboradorSchema = z
         .min(1, "Informe o nome do colaborador.")
         .max(100, "O nome deve ter no máximo 100 caracteres.")
         .regex(TEM_CARACTERE_VISIVEL, "Informe o nome do colaborador.")
-        .refine(semCaractereNulo, "O nome tem um caractere inválido."),
+        .refine(semCaractereNulo, "O nome tem um caractere inválido.")
+        .refine(semCaractereDeControle, "O nome tem um caractere inválido."),
 
       // Gravado só com números, para o mesmo CPF não entrar duas vezes
       cpf: z
@@ -53,16 +61,21 @@ export const ColaboradorSchema = z
         .nullish()
         .transform((valor) => valor || null),
 
-      // Só números e os símbolos usados em telefone
+      // Só números e os símbolos usados em telefone, com ao menos um número
       telefone: z
         .string("O telefone deve ser um texto.")
         .trim()
         .max(20, "O telefone deve ter no máximo 20 caracteres.")
         .regex(/^[\d ()+-]*$/, "Telefone inválido.")
+        .refine((valor) => valor === "" || /\d/.test(valor), "Telefone inválido.")
         .nullish()
         .transform((valor) => valor || null),
 
-      dataAdmissao: data("a data de admissão"),
+      // Calculado a cada validação, para o limite andar com o calendário
+      dataAdmissao: data("a data de admissão").refine(
+        (valor) => valor <= daquiAUmAno(),
+        "A data de admissão não pode passar de um ano à frente.",
+      ),
 
       tipoContrato: z.enum(["CLT", "ESTAGIO"], "O tipo de contrato deve ser CLT ou ESTAGIO."),
 
@@ -96,6 +109,14 @@ export const StatusSchema = z.object(
   "Envie o campo ativo.",
 );
 
+// Inteiro positivo vindo da URL. O regex barra "1.5", "-1", "1e3" e listas (?pagina=1&pagina=2)
+const inteiroDaUrl = (mensagem: string, maximo: number) =>
+  z
+    .string(mensagem)
+    .regex(/^\d{1,7}$/, mensagem)
+    .transform(Number)
+    .refine((n) => n >= 1 && n <= maximo, mensagem);
+
 // Filtros da listagem. Vêm da URL, então tudo chega como texto
 export const FiltroSchema = z.object({
   nome: z
@@ -108,6 +129,8 @@ export const FiltroSchema = z.object({
     .enum(["true", "false"], "O filtro ativo deve ser true ou false.")
     .transform((valor) => valor === "true")
     .optional(),
+  pagina: inteiroDaUrl("A página deve ser um número a partir de 1.", 1_000_000).default(1),
+  porPagina: inteiroDaUrl("porPagina deve ser um número de 1 a 100.", 100).default(50),
 });
 
 export type ColaboradorInput = z.infer<typeof ColaboradorSchema>;

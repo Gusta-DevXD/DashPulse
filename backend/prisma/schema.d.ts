@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'2d973beb7fed11fe96af113b36c207ef62280e588b41f619c8d678c79b7e1a65'>;
+  StorageHashBase<'2948465520a8e126eda6f2a92ad3b7236d6310dd98530793c720d3b9597ff6b1'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -364,6 +364,7 @@ export namespace Models {
   export type public_LogAuditoria = {
     acao: FieldOutputTypes['public']['LogAuditoria']['acao'];
     criadoEm: FieldOutputTypes['public']['LogAuditoria']['criadoEm'];
+    detalhes: FieldOutputTypes['public']['LogAuditoria']['detalhes'];
     entidade: FieldOutputTypes['public']['LogAuditoria']['entidade'];
     entidadeId: FieldOutputTypes['public']['LogAuditoria']['entidadeId'];
     id: FieldOutputTypes['public']['LogAuditoria']['id'];
@@ -377,6 +378,7 @@ export namespace Models {
     id: FieldOutputTypes['public']['Usuario']['id'];
     perfil: FieldOutputTypes['public']['Usuario']['perfil'];
     senhaHash: FieldOutputTypes['public']['Usuario']['senhaHash'];
+    versaoSessao: FieldOutputTypes['public']['Usuario']['versaoSessao'];
     colaborador: public_Colaborador | null;
     readonly [RelationKeys]?: 'colaborador';
   };
@@ -594,6 +596,12 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly detalhes: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly entidade: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -674,6 +682,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly versaoSessao: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
               };
@@ -892,6 +910,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly detalhes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
               readonly entidade: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -916,6 +938,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly acao: { readonly column: 'acao' };
                 readonly criadoEm: { readonly column: 'criadoEm' };
+                readonly detalhes: { readonly column: 'detalhes' };
                 readonly entidade: { readonly column: 'entidade' };
                 readonly entidadeId: { readonly column: 'entidadeId' };
                 readonly id: { readonly column: 'id' };
@@ -953,6 +976,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly versaoSessao: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
             };
             readonly relations: {
               readonly colaborador: {
@@ -978,6 +1005,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly perfil: { readonly column: 'perfil' };
                 readonly senhaHash: { readonly column: 'senhaHash' };
+                readonly versaoSessao: { readonly column: 'versaoSessao' };
               };
             };
           };

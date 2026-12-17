@@ -18,8 +18,8 @@ Se algum README divergir do código, vale o código.
 ### Requisitos que afetam o backend
 
 - Perfis: `ADMIN` (tudo: configuração, usuários, permissões, relatórios), `FINANCEIRO` (pagamentos, vales, contas a pagar), `RH` (cadastro, exames, férias, faltas, ponto), `GESTOR` (consultas e aprovações), `FUNCIONARIO` (**apenas os próprios dados**, RF42).
-- RF02: sessão com expiração e logout. O logout ainda não existe.
-- RF05: registrar quem criou, editou ou excluiu dados (`LogAuditoria`).
+- RF02: sessão com expiração e logout.
+- RF05: registrar quem criou, editou ou excluiu dados (`LogAuditoria`). Edição e exclusão guardam a linha anterior em `detalhes` (`{ anterior }`); login, falha de login (só de e-mail existente) e logout também são registrados, com o IP. Leituras não são auditadas.
 - Escopo do MVP: acesso (RF01–RF05), dashboard por perfil (RF07–RF08), colaboradores (RF12–RF14), cargos (RF15), ponto (RF21, RF22, RF24).
 - A hospedagem prevista inclui a Vercel para o frontend.
 
@@ -33,7 +33,7 @@ docker compose up -d          # PostgreSQL 16 na porta 5432 (na raiz do reposit�
 # backend/ (primeira vez: npm install e copiar .env.example para .env)
 npm run prisma:generate       # prisma contract emit: regenera prisma/schema.json e schema.d.ts
 npm run prisma:migrate        # prisma db migrate
-npm run prisma:seed           # cria/atualiza admin@empresa.com / 123456 (ADMIN); recusa NODE_ENV=production
+npm run prisma:seed           # cria/atualiza admin@empresa.com / 123456 (ADMIN); só em banco local e fora de NODE_ENV=production
 npm run start:dev             # API em http://localhost:3333
 npm run start:watch           # o mesmo, reiniciando a cada alteração
 npm run start:dist            # tsc para dist/ e depois node dist/server.js
@@ -56,6 +56,8 @@ Nenhum dos projetos tem framework de testes. A API é testada manualmente (casos
 | `DATABASE_URL` | URL de conexão. Local: `postgresql://gestao:gestao_dev@localhost:5432/gestao` |
 | `JWT_SECRET` | Pelo menos 32 caracteres; sem valor reserva |
 | `PORT` | Opcional, padrão 3333 |
+| `HOST` | Opcional, padrão `127.0.0.1`; use `0.0.0.0` para atender a rede |
+| `TRUST_PROXY` | Opcional, padrão 0: quantos proxies há na frente da API |
 
 Os valores de exemplo do `.env.example` precisam ser trocados: o secret de amostra é curto demais para passar na validação.
 
@@ -108,7 +110,8 @@ import { autenticar } from "../../auth/autenticar.js"; // já montado
 router.post("/", autenticar, autorizar("ADMIN", "RH"), controller.criar.bind(controller));
 ```
 
-- `POST /api/auth/login` (pública, 5 tentativas falhas a cada 15 min por IP) devolve um JWT (HS256, 24h). `GET /api/auth/me` é protegida.
+- `POST /api/auth/login` (pública, até 5 falhas por IP e 20 por conta a cada 15 min) devolve um JWT (HS256, 24h). `GET /api/auth/me` e `POST /api/auth/logout` são protegidas.
+- O token leva `v`, a `versaoSessao` do usuário, e o `autenticar` recusa quando ela mudou. O logout soma 1 e derruba as sessões de todos os dispositivos; uma troca de senha futura deve fazer o mesmo (o seed já faz).
 - `autenticar` lê `Authorization: Bearer`, busca o usuário no banco e preenche `req.usuario = { id, email, perfil }`. O perfil vem do banco, não do token.
 - `ADMIN` não passa automaticamente: inclua na lista de `autorizar(...)`.
 - Checagens de dono ("o funcionário só vê os próprios registros") ficam em cada service, não no middleware.
@@ -129,11 +132,7 @@ Ainda é o modelo inicial do Vite, sem rotas nem chamadas à API. O Tailwind 4 e
 
 Encontrados em testes em 17/12/2026, ainda não corrigidos. Remova cada linha quando for resolvida.
 
-- Porta ocupada passa despercebida: o `app.listen` do Express 5 entrega o erro ao callback, que o ignora.
 - O login rejeita e-mail com espaços nas pontas: o `trim()` roda depois da validação do Zod.
-- Rotas inexistentes devolvem o 404 em HTML do Express, fora do envelope JSON.
-- `GET /saude` responde ok mesmo com o banco fora.
-- O token continua válido por até 24h depois de uma troca de senha.
 
 ## Convenções
 

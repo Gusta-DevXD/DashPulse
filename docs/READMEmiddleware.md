@@ -129,6 +129,7 @@ Erros que não são `AppError`, como o banco fora do ar, viram `500 Erro interno
 |---|---|---|
 | `POST /api/auth/login` | Pública, com limite de 5 tentativas falhas a cada 15 min | Devolve o token |
 | `GET /api/auth/me` | `autenticar` (qualquer perfil) | Devolve `id`, `email` e `perfil` do usuário logado |
+| `POST /api/auth/logout` | `autenticar` (qualquer perfil) | Encerra as sessões do usuário (204) |
 
 ## Como usar em uma rota nova
 
@@ -157,6 +158,7 @@ Os perfis disponíveis são `ADMIN`, `FINANCEIRO`, `RH`, `GESTOR` e `FUNCIONARIO
 3. **"Funcionário só vê os próprios dados" não fica no middleware.** Ele não sabe de quem é cada registro. Essa checagem pertence ao service de cada módulo (RF42), senão um usuário pode trocar o id na URL e ver dados de outro.
 4. **Mesma mensagem para token inválido, usuário apagado e usuário desativado**, para não revelar o estado da conta.
 5. **Dependências por injeção e só com o necessário.** O `autenticar` recebe `verificarToken` e `buscarPorId` via `Pick` das interfaces (DIP e ISP).
+6.**Logout por versão.** O token leva `v`, a `versaoSessao` do usuário. O logout soma 1, e todo token com a versão antiga recebe 401, inclusive cópias roubadas. Como a versão é do usuário, sair encerra a sessão em todos os dispositivos. Tokens sem `v` (anteriores a esta regra) são recusados.
 
 ## Como testar
 
@@ -178,6 +180,5 @@ O `403` ainda não tem rota para testar manualmente: nenhuma rota atual usa o `a
 
 ## Fora do escopo por enquanto
 
-- Logout e invalidação do token (inclusive após troca de senha)
+- Troca de senha (quando existir, deve somar 1 em `versaoSessao`)
 - Sessão com refresh token
-- Registro do login em `LogAuditoria`

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { semCaractereNulo, TEM_CARACTERE_VISIVEL } from "../../../shared/validation/texto.js";
+import { semCaractereDeControle, semCaractereNulo, semControleExcetoQuebra, TEM_CARACTERE_VISIVEL } from "../../../shared/validation/texto.js";
 
 // O que o cliente envia para criar ou editar um cargo.
 // As mensagens vão para a resposta da API, por isso estão em português
@@ -11,7 +11,8 @@ export const CargoSchema = z.object({
     .min(1, "Informe o nome do cargo.")
     .max(100, "O nome deve ter no máximo 100 caracteres.")
     .regex(TEM_CARACTERE_VISIVEL, "Informe o nome do cargo.")
-    .refine(semCaractereNulo, "O nome tem um caractere inválido."),
+    .refine(semCaractereNulo, "O nome tem um caractere inválido.")
+    .refine(semCaractereDeControle, "O nome tem um caractere inválido."),
 
   // Opcional: se não vier ou vier vazia, grava null
   descricao: z
@@ -19,6 +20,7 @@ export const CargoSchema = z.object({
     .trim()
     .max(500, "A descrição deve ter no máximo 500 caracteres.")
     .refine(semCaractereNulo, "A descrição tem um caractere inválido.")
+    .refine(semControleExcetoQuebra, "A descrição tem um caractere inválido.")
     .nullish()
     .transform((valor) => valor || null),
 

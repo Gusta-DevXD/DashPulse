@@ -21,6 +21,7 @@ model Usuario {
   perfil      Perfil
   ativo       Boolean      @default(true)
   criadoEm    DateTime     @default(now())
+  versaoSessao Int         @default(0) // o token leva este número; somar 1 derruba as sessões abertas
   colaborador Colaborador?
 }
 
@@ -56,5 +57,6 @@ model LogAuditoria {
   acao       String
   entidade   String
   entidadeId Int?
+  detalhes   Json(storage: jsonb)? // ex: { anterior: {...} } na edição, { ip } no login
   criadoEm   DateTime @default(now())
 }

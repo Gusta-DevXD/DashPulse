@@ -41,14 +41,18 @@ export class CargoRepository implements ICargoRepository {
     validarEstagiarios: ValidarEstagiarios,
   ): Promise<Cargo | null> {
     return emTransacao(async (client) => {
+      // Guarda como estava, para a auditoria. Trava a linha até o UPDATE
+      const atual = await client.query<Cargo>(`SELECT ${COLUNAS} FROM "Cargo" WHERE id = $1 FOR NO KEY UPDATE`, [id]);
+      const anterior = atual.rows[0];
+      if (!anterior) return null; // não existe: nada mudou, então nada a registrar
+
       const { rows } = await client.query<Cargo>(
         `UPDATE "Cargo"
          SET nome = $1, descricao = $2, "salarioReferencia" = $3, "cargaHorariaSemanal" = $4
          WHERE id = $5 RETURNING ${COLUNAS}`,
         [dados.nome, dados.descricao, dados.salarioReferencia, dados.cargaHorariaSemanal, id],
       );
-      const cargo = rows[0];
-      if (!cargo) return null; // não existe: nada mudou, então nada a registrar
+      const cargo = rows[0]!; // a linha está travada, então o UPDATE sempre a encontra
 
       // A checagem vem depois do UPDATE, que já travou o cargo: um estagiário
       // sendo cadastrado ao mesmo tempo termina antes e aparece aqui
@@ -58,17 +62,19 @@ export class CargoRepository implements ICargoRepository {
       );
       validarEstagiarios(estagiarios.rows.length > 0);
 
-      await registrarAuditoria(client, { usuarioId, acao: "EDITAR", entidade: "Cargo", entidadeId: id });
+      await registrarAuditoria(client, { usuarioId, acao: "EDITAR", entidade: "Cargo", entidadeId: id, detalhes: { anterior } });
       return cargo;
     });
   }
 
   async excluir(id: number, usuarioId: number): Promise<boolean> {
     return emTransacao(async (client) => {
-      const { rowCount } = await client.query(`DELETE FROM "Cargo" WHERE id = $1`, [id]);
-      if (!rowCount) return false;
+      // O RETURNING devolve a linha apagada, que fica guardada na auditoria
+      const { rows } = await client.query<Cargo>(`DELETE FROM "Cargo" WHERE id = $1 RETURNING ${COLUNAS}`, [id]);
+      const anterior = rows[0];
+      if (!anterior) return false;
 
-      await registrarAuditoria(client, { usuarioId, acao: "EXCLUIR", entidade: "Cargo", entidadeId: id });
+      await registrarAuditoria(client, { usuarioId, acao: "EXCLUIR", entidade: "Cargo", entidadeId: id, detalhes: { anterior } });
       return true;
     });
   }

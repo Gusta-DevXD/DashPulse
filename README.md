@@ -111,6 +111,8 @@ cd backend && npm run start:dev
 DATABASE_URL="postgresql://gestao:gestao_dev@localhost:5432/gestao"
 JWT_SECRET="cole_aqui_a_chave_gerada"   # mínimo de 32 caracteres
 PORT=3333                               # opcional
+HOST=127.0.0.1                          # opcional; 0.0.0.0 atende a rede
+TRUST_PROXY=0                           # opcional; quantos proxies há na frente da API
 ```
 
 A API valida essas variáveis ao iniciar e não sobe se alguma estiver errada. Para gerar o `JWT_SECRET`:
@@ -136,7 +138,7 @@ Os valores de usuário, senha e banco devem ser os mesmos do `docker-compose.yml
 ## API
 
 ### `GET /saude`
-Retorna `{ "ok": true }`. Serve para conferir se a API está no ar.
+Retorna `{ "ok": true }`. Serve para conferir se a API e o banco estão no ar; com o banco fora, responde 503.
 
 ### `POST /api/auth/login`
 
@@ -151,7 +153,7 @@ Corpo (JSON, com o cabeçalho `Content-Type: application/json`):
 | 200 | Login válido. Retorna `{ ok: true, data: { accessToken, usuario } }` |
 | 400 | Corpo inválido (e-mail mal formado ou senha com menos de 6 caracteres) |
 | 401 | E-mail ou senha inválidos, ou usuário inativo |
-| 429 | Muitas tentativas falhas (5 a cada 15 minutos por IP) |
+| 429 | Muitas tentativas falhas em 15 minutos (5 por IP ou 20 por conta) |
 | 500 | Erro interno (por exemplo, banco indisponível) |
 
 **Usuário de teste criado pelo seed (só para desenvolvimento):** `admin@empresa.com` / `123456`.
@@ -165,13 +167,22 @@ Rota protegida. Envie o token do login no cabeçalho `Authorization: Bearer <acc
 | 200 | Retorna `{ ok: true, data: { id, email, perfil } }` |
 | 401 | Sem token, token inválido ou expirado, ou usuário desativado |
 
+### `POST /api/auth/logout`
+
+Rota protegida, sem corpo. Invalida o token enviado e todos os outros do mesmo usuário, em qualquer dispositivo.
+
+| Status | Significado |
+|---|---|
+| 204 | Sessões encerradas; faça login de novo |
+| 401 | Sem token, token inválido ou expirado |
+
 ### Cargos
 
 Rotas protegidas: envie `Authorization: Bearer <accessToken>`.
 
 | Rota | Perfis | Sucesso |
 |---|---|---|
-| `GET /api/cargos` e `GET /api/cargos/:id` | Admin, RH, Financeiro, Gestor | 200 |
+| `GET /api/cargos` e `GET /api/cargos/:id` | Admin, RH, Financeiro, Gestor (sem salário de referência) | 200 |
 | `POST /api/cargos` | Admin, RH | 201 |
 | `PUT /api/cargos/:id` e `DELETE /api/cargos/:id` | Admin, RH | 200 |
 
@@ -183,9 +194,11 @@ Rotas protegidas: envie `Authorization: Bearer <accessToken>`.
 
 | Rota | Perfis | Sucesso |
 |---|---|---|
-| `GET /api/colaboradores` e `GET /api/colaboradores/:id` | Admin, RH, Financeiro, Gestor (sem salário) | 200 |
+| `GET /api/colaboradores` e `GET /api/colaboradores/:id` | Admin, RH, Financeiro, Gestor (sem CPF, e-mail, telefone e salário) | 200 |
 | `POST /api/colaboradores` | Admin, RH | 201 |
 | `PUT /api/colaboradores/:id` e `PATCH /api/colaboradores/:id/status` | Admin, RH | 200 |
+
+A listagem é paginada (`?pagina=1&porPagina=50`, no máximo 100 por página) e responde `{ itens, pagina, porPagina, total }`.
 
 Erros: 400 (dados ou id inválidos), 401 (sem token válido), 403 (perfil sem permissão), 404 (colaborador não encontrado) e 409 (CPF repetido ou estagiário em cargo acima de 30 horas). Campos e regras em [docs/READMEcolaborador.md](docs/READMEcolaborador.md).
 
@@ -217,8 +230,8 @@ Erros: 400 (dados ou id inválidos), 401 (sem token válido), 403 (perfil sem pe
 
 ## Próximos passos
 
-1. Ajustes: aviso de porta ocupada, e-mail com espaços no login, 404 em JSON e `/saude` conferindo o banco.
-2. Logout e sessão com refresh token.
+1. Ajuste: aceitar e-mail com espaços nas pontas no login.
+2. Sessão com refresh token (token curto e renovação).
 3. Front-end: login, menu lateral por perfil e tela de colaboradores.
 
 ## Versionamento e Contribuição 🤝

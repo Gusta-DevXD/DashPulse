@@ -1,3 +1,4 @@
+import type { Perfil } from "../../auth/interfaces/auth.interfaces.js";
 import type { CargoInput } from "../dto/cargo.dto.js";
 
 // Cargo como a API devolve
@@ -8,6 +9,9 @@ export interface Cargo {
   salarioReferencia: string; // texto ("3500.00") para não perder precisão
   cargaHorariaSemanal: number;
 }
+
+// Nas consultas o salário de referência pode não vir: o GESTOR não vê
+export type CargoConsulta = Omit<Cargo, "salarioReferencia"> & { salarioReferencia?: string };
 
 // O repository descobre se há estagiário ativo no cargo e o service decide.
 // Se lançar erro, a edição é desfeita
@@ -23,10 +27,10 @@ export interface ICargoRepository {
 }
 
 // Regras de negócio. id e dados são "unknown" porque vêm da requisição
-// e ainda não foram validados
+// e ainda não foram validados. O perfil decide se o salário aparece
 export interface ICargoService {
-  listar(): Promise<Cargo[]>;
-  buscarPorId(id: unknown): Promise<Cargo>;
+  listar(perfil: Perfil): Promise<CargoConsulta[]>;
+  buscarPorId(id: unknown, perfil: Perfil): Promise<CargoConsulta>;
   criar(dados: unknown, usuarioId: number): Promise<Cargo>;
   editar(id: unknown, dados: unknown, usuarioId: number): Promise<Cargo>;
   excluir(id: unknown, usuarioId: number): Promise<void>;
