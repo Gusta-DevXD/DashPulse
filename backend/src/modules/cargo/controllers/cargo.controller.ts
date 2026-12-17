@@ -6,17 +6,17 @@ import type { ICargoService } from "../interfaces/cargo.interfaces.js";
 export class CargoController {
   constructor(private readonly cargoService: ICargoService) {}
 
-  async listar(_req: Request, res: Response): Promise<Response> {
-    const cargos = await this.cargoService.listar();
+  // O req.usuario! é seguro: toda rota passa pelo autenticar antes de chegar aqui
+  async listar(req: Request, res: Response): Promise<Response> {
+    const cargos = await this.cargoService.listar(req.usuario!.perfil);
     return res.status(200).json({ ok: true, data: cargos });
   }
 
   async buscarPorId(req: Request, res: Response): Promise<Response> {
-    const cargo = await this.cargoService.buscarPorId(req.params.id);
+    const cargo = await this.cargoService.buscarPorId(req.params.id, req.usuario!.perfil);
     return res.status(200).json({ ok: true, data: cargo });
   }
 
-  // O req.usuario! é seguro: a rota passa pelo autenticar antes de chegar aqui
   async criar(req: Request, res: Response): Promise<Response> {
     const cargo = await this.cargoService.criar(req.body, req.usuario!.id);
     return res.status(201).json({ ok: true, data: cargo });

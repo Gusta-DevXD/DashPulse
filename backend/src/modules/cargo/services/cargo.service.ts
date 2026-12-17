@@ -1,8 +1,10 @@
 import { AppError } from "../../../shared/errors/app-error.js";
+import { VE_DADOS_RESTRITOS } from "../../../shared/regras/acesso.js";
 import { CARGA_MAXIMA_ESTAGIO } from "../../../shared/regras/estagio.js";
 import { IdSchema } from "../../../shared/validation/id.js";
 import { CargoSchema, type CargoInput } from "../dto/cargo.dto.js";
-import type { Cargo, ICargoRepository, ICargoService, ValidarEstagiarios } from "../interfaces/cargo.interfaces.js";
+import type { Perfil } from "../../auth/interfaces/auth.interfaces.js";
+import type { Cargo, CargoConsulta, ICargoRepository, ICargoService, ValidarEstagiarios } from "../interfaces/cargo.interfaces.js";
 
 // Códigos de erro do Postgres que viram 409
 const NOME_REPETIDO = "23505"; // violação de UNIQUE
@@ -13,14 +15,15 @@ export class CargoService implements ICargoService {
   // Depende só da interface, não do SQL
   constructor(private readonly cargoRepository: ICargoRepository) {}
 
-  async listar(): Promise<Cargo[]> {
-    return this.cargoRepository.listar();
+  async listar(perfil: Perfil): Promise<CargoConsulta[]> {
+    const cargos = await this.cargoRepository.listar();
+    return cargos.map((cargo) => this.ocultarSalario(cargo, perfil));
   }
 
-  async buscarPorId(id: unknown): Promise<Cargo> {
+  async buscarPorId(id: unknown, perfil: Perfil): Promise<CargoConsulta> {
     const cargo = await this.cargoRepository.buscarPorId(this.validarId(id));
     if (!cargo) throw this.naoEncontrado();
-    return cargo;
+    return this.ocultarSalario(cargo, perfil);
   }
 
   async criar(dados: unknown, usuarioId: number): Promise<Cargo> {
@@ -89,6 +92,13 @@ export class CargoService implements ICargoService {
         throw new AppError(409, "CARGA_DE_ESTAGIO", "Há estagiários neste cargo: a carga horária não pode passar de 30 horas.");
       }
     };
+  }
+
+  // Num cargo com uma pessoa só, o salário de referência revela o salário dela
+  private ocultarSalario(cargo: Cargo, perfil: Perfil): CargoConsulta {
+    if (VE_DADOS_RESTRITOS.includes(perfil)) return cargo;
+    const { salarioReferencia: _, ...publico } = cargo;
+    return publico;
   }
 
   private naoEncontrado(): AppError {

@@ -173,7 +173,7 @@ Rotas protegidas: envie `Authorization: Bearer <accessToken>`.
 
 | Rota | Perfis | Sucesso |
 |---|---|---|
-| `GET /api/cargos` e `GET /api/cargos/:id` | Admin, RH, Financeiro, Gestor | 200 |
+| `GET /api/cargos` e `GET /api/cargos/:id` | Admin, RH, Financeiro, Gestor (sem salário de referência) | 200 |
 | `POST /api/cargos` | Admin, RH | 201 |
 | `PUT /api/cargos/:id` e `DELETE /api/cargos/:id` | Admin, RH | 200 |
 
@@ -185,7 +185,7 @@ Rotas protegidas: envie `Authorization: Bearer <accessToken>`.
 
 | Rota | Perfis | Sucesso |
 |---|---|---|
-| `GET /api/colaboradores` e `GET /api/colaboradores/:id` | Admin, RH, Financeiro, Gestor (sem salário) | 200 |
+| `GET /api/colaboradores` e `GET /api/colaboradores/:id` | Admin, RH, Financeiro, Gestor (sem CPF, e-mail, telefone e salário) | 200 |
 | `POST /api/colaboradores` | Admin, RH | 201 |
 | `PUT /api/colaboradores/:id` e `PATCH /api/colaboradores/:id/status` | Admin, RH | 200 |
 

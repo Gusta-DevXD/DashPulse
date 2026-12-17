@@ -5,9 +5,19 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
+// Só aceita banco no próprio computador. URL inválida conta como não local
+function bancoLocal(url: string | undefined): boolean {
+  try {
+    return ["localhost", "127.0.0.1", "[::1]"].includes(new URL(url ?? "").hostname);
+  } catch {
+    return false;
+  }
+}
+
 async function main() {
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("O seed cria um admin com senha 123456 e não pode rodar em produção.");
+  // Este seed redefine a senha do admin para 123456
+  if (process.env.NODE_ENV === "production" || !bancoLocal(process.env.DATABASE_URL)) {
+    throw new Error("O seed cria um admin com senha 123456 e só pode rodar em banco local.");
   }
 
   const email = "admin@empresa.com";

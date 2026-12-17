@@ -14,20 +14,20 @@ Primeiro módulo de negócio do DashPulse (RF15), protegido por login e perfil, 
 | `PUT /api/cargos/:id` | ADMIN, RH | 200, 400, 404, 409 (nome repetido ou carga acima de 30h com estagiário ativo) |
 | `DELETE /api/cargos/:id` | ADMIN, RH | 200, 404, 409 (há colaborador no cargo, ativo ou não) |
 
-Sem token a resposta é `401`. `FUNCIONARIO` não acessa nenhuma rota (`403`), porque o cargo tem salário de referência.
+Sem token a resposta é `401`. `FUNCIONARIO` não acessa nenhuma rota (`403`), porque o cargo tem salário de referência. O `GESTOR` recebe os cargos sem o `salarioReferencia`, que revelaria o salário de quem ocupa sozinho um cargo.
 
 ## Campos
 
 | Campo | Regra |
 |---|---|
-| `nome` | Obrigatório, até 100 caracteres, sem espaços nas pontas, único. Precisa ter um caractere visível |
+| `nome` | Obrigatório, até 100 caracteres, sem espaços nas pontas, único. Precisa ter um caractere visível e não aceita caracteres de controle |
 | `descricao` | Opcional, até 500 caracteres. Vazia vira `null` |
 | `salarioReferencia` | Positivo, até 2 casas decimais. Devolvido como texto (ex.: `"3500.00"`) |
 | `cargaHorariaSemanal` | Inteiro de 1 a 44 |
 
 Com estagiário ativo no cargo, a carga não pode passar de 30 horas. Veja [READMEcolaborador.md](READMEcolaborador.md).
 
-O caractere nulo (`\u0000`) é recusado nos dois campos de texto.
+O caractere nulo (`\u0000`), os caracteres de controle e os que invertem a direção do texto são recusados nos dois campos de texto. A descrição aceita quebra de linha e tabulação.
 
 Exemplo de corpo para `POST` e `PUT`:
 

@@ -33,7 +33,7 @@ docker compose up -d          # PostgreSQL 16 na porta 5432 (na raiz do reposit�
 # backend/ (primeira vez: npm install e copiar .env.example para .env)
 npm run prisma:generate       # prisma contract emit: regenera prisma/schema.json e schema.d.ts
 npm run prisma:migrate        # prisma db migrate
-npm run prisma:seed           # cria/atualiza admin@empresa.com / 123456 (ADMIN); recusa NODE_ENV=production
+npm run prisma:seed           # cria/atualiza admin@empresa.com / 123456 (ADMIN); só em banco local e fora de NODE_ENV=production
 npm run start:dev             # API em http://localhost:3333
 npm run start:watch           # o mesmo, reiniciando a cada alteração
 npm run start:dist            # tsc para dist/ e depois node dist/server.js

@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import { AppError } from "../../../shared/errors/app-error.js";
+import { VE_DADOS_RESTRITOS } from "../../../shared/regras/acesso.js";
 import { CARGA_MAXIMA_ESTAGIO } from "../../../shared/regras/estagio.js";
 import { IdSchema } from "../../../shared/validation/id.js";
 import type { Perfil } from "../../auth/interfaces/auth.interfaces.js";
@@ -12,10 +13,6 @@ import type {
   ValidarCargo,
 } from "../interfaces/colaborador.interfaces.js";
 
-// Só estes perfis veem o salário. A lista é de quem pode, e não de quem não pode:
-// um perfil novo começa sem ver
-const VE_SALARIO: Perfil[] = ["ADMIN", "RH", "FINANCEIRO"];
-
 const CPF_REPETIDO = "23505"; // código do Postgres para violação de UNIQUE
 
 // Regras de negócio dos colaboradores
@@ -25,13 +22,13 @@ export class ColaboradorService implements IColaboradorService {
 
   async listar(filtro: unknown, perfil: Perfil): Promise<ColaboradorConsulta[]> {
     const colaboradores = await this.colaboradorRepository.listar(this.validar(FiltroSchema, filtro));
-    return colaboradores.map((c) => this.ocultarSalario(c, perfil));
+    return colaboradores.map((c) => this.ocultarDadosRestritos(c, perfil));
   }
 
   async buscarPorId(id: unknown, perfil: Perfil): Promise<ColaboradorConsulta> {
     const colaborador = await this.colaboradorRepository.buscarPorId(this.validar(IdSchema, id));
     if (!colaborador) throw this.naoEncontrado();
-    return this.ocultarSalario(colaborador, perfil);
+    return this.ocultarDadosRestritos(colaborador, perfil);
   }
 
   async criar(dados: unknown, usuarioId: number): Promise<Colaborador> {
@@ -87,10 +84,11 @@ export class ColaboradorService implements IColaboradorService {
     }
   };
 
-  private ocultarSalario(colaborador: Colaborador, perfil: Perfil): ColaboradorConsulta {
-    if (VE_SALARIO.includes(perfil)) return colaborador;
-    const { salario: _, ...semSalario } = colaborador; // tira o campo da resposta
-    return semSalario;
+  // Tira da resposta CPF, contatos e salário de quem não pode ver
+  private ocultarDadosRestritos(colaborador: Colaborador, perfil: Perfil): ColaboradorConsulta {
+    if (VE_DADOS_RESTRITOS.includes(perfil)) return colaborador;
+    const { salario: _s, cpf: _c, email: _e, telefone: _t, ...publico } = colaborador;
+    return publico;
   }
 
   private naoEncontrado(): AppError {
