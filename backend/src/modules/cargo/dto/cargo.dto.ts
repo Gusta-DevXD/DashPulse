@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+// O Postgres não grava o caractere nulo em texto: sem esta checagem vira erro 500
+const semCaractereNulo = (texto: string) => !texto.includes("\u0000");
+
+// Pelo menos um caractere que apareça na tela: não basta espaço, controle
+// ou caractere invisível (como o U+200B)
+const TEM_CARACTERE_VISIVEL = /[^\s\p{C}\p{Default_Ignorable_Code_Point}]/u;
+
 // O que o cliente envia para criar ou editar um cargo.
 // As mensagens vão para a resposta da API, por isso estão em português
 export const CargoSchema = z.object({
@@ -8,13 +15,16 @@ export const CargoSchema = z.object({
     .string("Informe o nome do cargo.")
     .trim()
     .min(1, "Informe o nome do cargo.")
-    .max(100, "O nome deve ter no máximo 100 caracteres."),
+    .max(100, "O nome deve ter no máximo 100 caracteres.")
+    .regex(TEM_CARACTERE_VISIVEL, "Informe o nome do cargo.")
+    .refine(semCaractereNulo, "O nome tem um caractere inválido."),
 
   // Opcional: se não vier ou vier vazia, grava null
   descricao: z
     .string("A descrição deve ser um texto.")
     .trim()
     .max(500, "A descrição deve ter no máximo 500 caracteres.")
+    .refine(semCaractereNulo, "A descrição tem um caractere inválido.")
     .nullish()
     .transform((valor) => valor || null),
 
