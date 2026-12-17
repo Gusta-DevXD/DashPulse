@@ -8,6 +8,12 @@ enum Perfil {
     GESTOR
 }
 
+// Só estágio não obrigatório: por isso não há um valor separado para cada tipo de estágio
+enum TipoContrato {
+    CLT
+    ESTAGIO
+}
+
 model Usuario {
   id          Int          @id @default(autoincrement())
   email       String       @unique
@@ -34,6 +40,9 @@ model Colaborador {
   email        String?
   telefone     String?
   dataAdmissao DateTime
+  tipoContrato TipoContrato
+  salario      NumericString(10, 2) // no estágio, é o valor da bolsa
+  dataFim      DateTime?            // obrigatória só no estágio (a API é quem exige)
   ativo        Boolean  @default(true)
   cargoId      Int
   cargo        Cargo    @relation(fields: [cargoId], references: [id])

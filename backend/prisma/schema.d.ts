@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'8ce8b74399f96b712935864e4cb555cbca94c18db6f6cc2ada6dd301d7d10ece'>;
+  StorageHashBase<'2d973beb7fed11fe96af113b36c207ef62280e588b41f619c8d678c79b7e1a65'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -272,6 +272,12 @@ type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 type FieldTypeOverrides = {
   readonly public: {
     readonly models: {
+      readonly Colaborador: {
+        readonly tipoContrato: {
+          readonly output: 'CLT' | 'ESTAGIO';
+          readonly input: 'CLT' | 'ESTAGIO';
+        };
+      };
       readonly Usuario: {
         readonly perfil: {
           readonly output: 'ADMIN' | 'FINANCEIRO' | 'RH' | 'FUNCIONARIO' | 'GESTOR';
@@ -299,6 +305,12 @@ export type FieldInputTypes = FieldTypesFromDomain<
 >;
 type ColumnTypeOverrides = {
   readonly public: {
+    readonly Colaborador: {
+      readonly tipoContrato: {
+        readonly output: 'CLT' | 'ESTAGIO';
+        readonly input: 'CLT' | 'ESTAGIO';
+      };
+    };
     readonly Usuario: {
       readonly perfil: {
         readonly output: 'ADMIN' | 'FINANCEIRO' | 'RH' | 'FUNCIONARIO' | 'GESTOR';
@@ -337,10 +349,13 @@ export namespace Models {
     cargoId: FieldOutputTypes['public']['Colaborador']['cargoId'];
     cpf: FieldOutputTypes['public']['Colaborador']['cpf'];
     dataAdmissao: FieldOutputTypes['public']['Colaborador']['dataAdmissao'];
+    dataFim: FieldOutputTypes['public']['Colaborador']['dataFim'];
     email: FieldOutputTypes['public']['Colaborador']['email'];
     id: FieldOutputTypes['public']['Colaborador']['id'];
     nome: FieldOutputTypes['public']['Colaborador']['nome'];
+    salario: FieldOutputTypes['public']['Colaborador']['salario'];
     telefone: FieldOutputTypes['public']['Colaborador']['telefone'];
+    tipoContrato: FieldOutputTypes['public']['Colaborador']['tipoContrato'];
     usuarioId: FieldOutputTypes['public']['Colaborador']['usuarioId'];
     cargo: public_Cargo;
     usuario: public_Usuario | null;
@@ -468,6 +483,13 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly dataFim: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly email: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -490,10 +512,23 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly salario: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                  readonly many: false;
+                };
                 readonly telefone: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly tipoContrato: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly usuarioId: {
@@ -653,6 +688,10 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['ADMIN', 'FINANCEIRO', 'RH', 'FUNCIONARIO', 'GESTOR'];
             };
+            readonly TipoContrato: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['CLT', 'ESTAGIO'];
+            };
           };
         };
       };
@@ -753,6 +792,14 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly dataFim: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly email: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -765,8 +812,20 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly salario: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                };
+              };
               readonly telefone: {
                 readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tipoContrato: {
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly usuarioId: {
@@ -808,10 +867,13 @@ type ContractBase = Omit<
                 readonly cargoId: { readonly column: 'cargoId' };
                 readonly cpf: { readonly column: 'cpf' };
                 readonly dataAdmissao: { readonly column: 'dataAdmissao' };
+                readonly dataFim: { readonly column: 'dataFim' };
                 readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };
                 readonly nome: { readonly column: 'nome' };
+                readonly salario: { readonly column: 'salario' };
                 readonly telefone: { readonly column: 'telefone' };
+                readonly tipoContrato: { readonly column: 'tipoContrato' };
                 readonly usuarioId: { readonly column: 'usuarioId' };
               };
             };
@@ -931,6 +993,13 @@ type ContractBase = Omit<
               { readonly name: 'GESTOR'; readonly value: 'GESTOR' },
             ];
           };
+          readonly TipoContrato: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'CLT'; readonly value: 'CLT' },
+              { readonly name: 'ESTAGIO'; readonly value: 'ESTAGIO' },
+            ];
+          };
         };
         readonly enumMemberTypes?: {
           readonly Perfil: readonly [
@@ -939,6 +1008,10 @@ type ContractBase = Omit<
             { readonly name: 'RH'; readonly value: 'RH' },
             { readonly name: 'FUNCIONARIO'; readonly value: 'FUNCIONARIO' },
             { readonly name: 'GESTOR'; readonly value: 'GESTOR' },
+          ];
+          readonly TipoContrato: readonly [
+            { readonly name: 'CLT'; readonly value: 'CLT' },
+            { readonly name: 'ESTAGIO'; readonly value: 'ESTAGIO' },
           ];
         };
       };
