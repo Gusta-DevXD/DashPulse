@@ -295,7 +295,7 @@ Nas próximas vezes, basta `git push`.
 
 1. ✅ **Login** — concluído: usuário Admin com senha em hash, validação Zod, token JWT, seed automatizado, repositório conectado ao PostgreSQL via `pg`
 2. ✅ **Middleware de perfil/permissão** — concluído: rotas protegidas por token e perfil, veja [READMEmiddleware.md](READMEmiddleware.md)
-3. **Correções de estabilidade** — a API encerra se o banco derrubar a conexão
+3. **Ajustes de estabilidade** — queda da API corrigida; faltam porta ocupada, e-mail com espaços, 404 em JSON e `/saude` conferindo o banco
 4. **CRUD de Cargos e Colaboradores**, com registro na tabela `LogAuditoria`
 5. **Logout e sessão** com refresh token (RF02)
 6. **Front-end**: layout com menu lateral por perfil, login e tela de colaboradores

@@ -180,7 +180,7 @@ Rota protegida. Envie o token do login no cabeçalho `Authorization: Bearer <acc
 
 **A API não sobe e mostra "Variáveis de ambiente inválidas":** a mensagem diz qual variável corrigir no `backend/.env`. O `JWT_SECRET` precisa ter pelo menos 32 caracteres.
 
-**A API encerrou sozinha depois que o banco reiniciou:** é uma falha conhecida, ainda não corrigida. Suba a API de novo.
+**O terminal mostra "Conexão com o banco perdida":** o banco reiniciou ou parou. A API continua no ar e reconecta sozinha quando o banco voltar.
 
 **As pastas `.agents`, `.claude`, `.cursor` e `.devin` reaparecem:** o Prisma as recria a cada comando. Elas já estão no `.gitignore` e não devem ser enviadas ao GitHub.
 
@@ -193,7 +193,7 @@ Rota protegida. Envie o token do login no cabeçalho `Authorization: Bearer <acc
 
 ## Próximos passos
 
-1. Correções de estabilidade (queda da API quando o banco reinicia).
+1. Ajustes: aviso de porta ocupada, e-mail com espaços no login, 404 em JSON e `/saude` conferindo o banco.
 2. CRUD de cargos e colaboradores, com registro de auditoria.
 3. Logout e sessão com refresh token.
 4. Front-end: login, menu lateral por perfil e tela de colaboradores.
