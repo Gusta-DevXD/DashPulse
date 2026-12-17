@@ -2,7 +2,7 @@
 
 Sistema web de gestão de **RH e financeiro** para empresas. Reúne colaboradores, cargos, ponto, férias, exames, pagamentos, vales, contas a pagar e calendário, com acesso por perfil de usuário.
 
-> **Status:** em desenvolvimento. O login já funciona (e-mail e senha, token JWT). Os demais módulos estão planejados.
+> **Status:** em desenvolvimento. O login (e-mail e senha, token JWT) e a proteção de rotas por token e perfil já funcionam. Os demais módulos estão planejados.
 
 ## Sumário
 - [Tecnologias](#tecnologias)
@@ -34,6 +34,8 @@ Usuário → Front-end (React) → API REST (Express) → PostgreSQL
                                       → compara a senha (bcrypt) → gera o token (JWT)
 ```
 
+Nas rotas protegidas, o middleware `autenticar` confere o token e o `autorizar` confere o perfil. Veja [docs/READMEmiddleware.md](docs/READMEmiddleware.md).
+
 **Perfis de acesso**
 
 | Perfil | Acesso |
@@ -46,11 +48,13 @@ Usuário → Front-end (React) → API REST (Express) → PostgreSQL
 
 **Módulos planejados:** colaboradores, cargos, férias e afastamentos, exames e ASO, ponto e banco de horas, faltas e atestados, pagamentos, vales e benefícios, contas a pagar, comprovantes, calendário e relatórios.
 
-**Estrutura do módulo de login** (`backend/src/modules/auth/`)
+**Estrutura do módulo de autenticação** (`backend/src/modules/auth/`)
 
 | Pasta | Função |
 |---|---|
-| `routes/` | Define a rota e monta as dependências |
+| `routes/` | Define as rotas e monta as dependências |
+| `middlewares/` | `autenticar` (token) e `autorizar` (perfil) |
+| `interfaces/` | Contratos usados entre as camadas |
 | `controllers/` | Recebe a requisição HTTP e devolve a resposta |
 | `services/` | Regra do login (valida, busca, compara senha, gera token) |
 | `repositories/` | Consulta o usuário no banco |
@@ -105,7 +109,14 @@ cd backend && npm run start:dev
 
 ```env
 DATABASE_URL="postgresql://gestao:gestao_dev@localhost:5432/gestao"
-JWT_SECRET="troque_por_uma_chave_forte"
+JWT_SECRET="cole_aqui_a_chave_gerada"   # mínimo de 32 caracteres
+PORT=3333                               # opcional
+```
+
+A API valida essas variáveis ao iniciar e não sobe se alguma estiver errada. Para gerar o `JWT_SECRET`:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
 
 Os valores de usuário, senha e banco devem ser os mesmos do `docker-compose.yml`. Em produção, use senhas e chaves fortes guardadas fora do código.
@@ -115,7 +126,7 @@ Os valores de usuário, senha e banco devem ser os mesmos do `docker-compose.yml
 | Script | O que faz |
 |---|---|
 | `npm run start:dev` | Inicia a API carregando o `.env` |
-| `npm run start:watch` | Inicia em modo watch (**não carrega o `.env`**, veja abaixo) |
+| `npm run start:watch` | Inicia a API e reinicia a cada alteração nos arquivos |
 | `npm run build:dist` | Compila o TypeScript para `dist/` |
 | `npm run start:dist` | Compila e inicia a versão compilada |
 | `npm run prisma:generate` | Gera o contrato do Prisma 8 |
@@ -140,9 +151,19 @@ Corpo (JSON, com o cabeçalho `Content-Type: application/json`):
 | 200 | Login válido. Retorna `{ ok: true, data: { accessToken, usuario } }` |
 | 400 | Corpo inválido (e-mail mal formado ou senha com menos de 6 caracteres) |
 | 401 | E-mail ou senha inválidos, ou usuário inativo |
+| 429 | Muitas tentativas falhas (5 a cada 15 minutos por IP) |
 | 500 | Erro interno (por exemplo, banco indisponível) |
 
 **Usuário de teste criado pelo seed (só para desenvolvimento):** `admin@empresa.com` / `123456`.
+
+### `GET /api/auth/me`
+
+Rota protegida. Envie o token do login no cabeçalho `Authorization: Bearer <accessToken>`.
+
+| Status | Significado |
+|---|---|
+| 200 | Retorna `{ ok: true, data: { id, email, perfil } }` |
+| 401 | Sem token, token inválido ou expirado, ou usuário desativado |
 
 ## Solução de problemas
 
@@ -152,11 +173,14 @@ Corpo (JSON, com o cabeçalho `Content-Type: application/json`):
    ```bash
    docker compose exec db psql -U gestao -d gestao -c "SELECT email, ativo FROM \"Usuario\";"
    ```
-   Se não aparecer `admin@empresa.com`, o seed rodou em outro banco ou não rodou. A comparação do e-mail diferencia maiúsculas de minúsculas.
+   Se não aparecer `admin@empresa.com`, o seed rodou em outro banco ou não rodou. O e-mail precisa estar gravado em minúsculas.
 2. **Confira o corpo no Postman:** use `Body > raw > JSON` com os campos `email` e `senha` (não `password`).
 3. **Confira se não há outro PostgreSQL na porta 5432.** Um Postgres instalado no Windows pode responder no lugar do container, e o seed e a API acabam falando com um banco diferente do esperado.
 4. **Banco criado com outra senha:** o Docker só aplica `POSTGRES_USER` e `POSTGRES_PASSWORD` na primeira criação do volume. Para recriar do zero (apaga os dados): `docker compose down -v` e suba de novo.
-5. **`start:watch` não lê o `.env`**, então `DATABASE_URL` e `JWT_SECRET` ficam vazios. Use `npm run start:dev`.
+
+**A API não sobe e mostra "Variáveis de ambiente inválidas":** a mensagem diz qual variável corrigir no `backend/.env`. O `JWT_SECRET` precisa ter pelo menos 32 caracteres.
+
+**A API encerrou sozinha depois que o banco reiniciou:** é uma falha conhecida, ainda não corrigida. Suba a API de novo.
 
 **As pastas `.agents`, `.claude`, `.cursor` e `.devin` reaparecem:** o Prisma as recria a cada comando. Elas já estão no `.gitignore` e não devem ser enviadas ao GitHub.
 
@@ -169,13 +193,14 @@ Corpo (JSON, com o cabeçalho `Content-Type: application/json`):
 
 ## Próximos passos
 
-1. Middleware de permissão por perfil.
+1. Correções de estabilidade (queda da API quando o banco reinicia).
 2. CRUD de cargos e colaboradores, com registro de auditoria.
-3. Front-end: login, menu lateral por perfil e tela de colaboradores.
+3. Logout e sessão com refresh token.
+4. Front-end: login, menu lateral por perfil e tela de colaboradores.
 
 ## Versionamento e Contribuição 🤝
 
-Contribuições são bem-vindas! Para manter o histórico limpo e a main estável
+Contribuições são bem-vindas! Para manter o histórico limpo e a `main` estável, siga as regras de versionamento acima.
 
 ---
 
@@ -203,3 +228,4 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```

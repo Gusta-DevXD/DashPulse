@@ -1,4 +1,4 @@
-# Passo 1: Login — Etapas Implementadas na Branch `feat/login`
+# Passo 1: Login — Etapas Implementadas
 
 ## Objetivo
 Documentar, passo a passo, o que foi implementado no módulo de login até o momento:
@@ -10,7 +10,7 @@ Documentar, passo a passo, o que foi implementado no módulo de login até o mom
 
 Este documento serve para análise prévia do que já está pronto e como testar o login completo.
 
-> **Status:** ✅ **Login funcional com banco de dados real**. O repositório está conectado ao PostgreSQL via `pg`, as migrações Prisma 8 criaram as tabelas, e o seed cria o usuário admin automaticamente.
+> **Status:** ✅ **Login funcional com banco de dados real**. O repositório está conectado ao PostgreSQL via `pg`, as migrações Prisma 8 criaram as tabelas, e o seed cria o usuário admin automaticamente. O token já é verificado nas rotas protegidas, veja [READMEmiddleware.md](READMEmiddleware.md).
 
 > **⚠️ O Prisma 8 RC não publica `@prisma/client` v8 no npm** (só até v7). Por isso, o repositório usa `pg` (node-postgres) diretamente para operações de leitura/escrita, enquanto o Prisma 8 é usado apenas para contrato e migrações (`prisma contract emit`, `prisma db migrate`).
 
@@ -95,7 +95,8 @@ Arquivo: `backend/src/modules/auth/providers/token.provider.ts`
 Foi instalada a dependência `jsonwebtoken` (já estava no package.json) e o `TokenProvider` foi reescrito para usar JWT de verdade:
 
 - Usa `jsonwebtoken.sign(payload, secret, { expiresIn })`
-- O `secret` vem da variável de ambiente `JWT_SECRET` (com fallback para desenvolvimento)
+- O `secret` vem da variável de ambiente `JWT_SECRET`, obrigatória e com pelo menos 32 caracteres (não há valor reserva)
+- `verificarToken` confere assinatura (HS256), expiração e formato do payload
 - O `expiresIn` padrão é `24h`
 - O payload contém: `id`, `email`, `perfil` do usuário
 
@@ -105,11 +106,17 @@ Adicionada ao `backend/.env.example`:
 JWT_SECRET="sua_chave_secreta_aqui"
 ```
 
+O valor de exemplo precisa ser trocado, porque é curto demais para passar na validação. Para gerar:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```
+
 > Em produção, essa chave deve ser forte e armazenada fora do código (variável de ambiente do servidor).
 
 ---
 
-## Estrutura de Pastas (Branch `feat/login`)
+## Estrutura de Pastas
 
 ```
 backend/src/modules/auth/
@@ -120,7 +127,13 @@ backend/src/modules/auth/
 ├── repositories/usuario.repository.ts  # Acesso a dados via pg (Etapa 5)
 ├── services/auth.service.ts   # Orquestração do fluxo de login
 ├── controllers/auth.controller.ts  # Camada HTTP
-└── routes/auth.routes.ts      # Rota POST /api/auth/login
+├── middlewares/               # autenticar e autorizar
+└── routes/auth.routes.ts      # POST /api/auth/login e GET /api/auth/me
+
+backend/src/
+├── config/env.ts                       # Validação das variáveis de ambiente
+├── shared/errors/app-error.ts          # Erro com status HTTP
+└── shared/middlewares/error-handler.ts # Tratamento global de erros
 ```
 
 Arquivos modificados:
@@ -155,12 +168,12 @@ Arquivos modificados:
 | **SRP** | Cada classe tem uma única responsabilidade: `UsuarioRepository` (dados), `AuthService` (fluxo de auth), `AuthController` (HTTP), `HashProvider` (bcrypt), `TokenProvider` (JWT) |
 | **OCP** | `HashProvider` e `TokenProvider` estão isolados — podem ser trocados (ex: argon2, outra estratégia de token) sem alterar o `AuthService` |
 | **LSP** | Qualquer implementação de `IUsuarioRepository`, `IHashProvider` ou `ITokenProvider` pode substituir a atual sem quebrar o serviço |
-| **ISP** | Interfaces enxutas: `IUsuarioRepository` expõe apenas `buscarPorEmail`; `IHashProvider` expõe `comparar`; `ITokenProvider` expõe apenas `gerarToken` |
+| **ISP** | Interfaces enxutas: `IUsuarioRepository` (`buscarPorEmail`, `buscarPorId`), `IHashProvider` (`comparar`, `gerarHash`), `ITokenProvider` (`gerarToken`, `verificarToken`). O middleware pede só o método que usa, com `Pick` |
 | **DIP** | `AuthService` depende de interfaces (abstrações), injetadas pelo construtor, não de implementações concretas |
 
 ---
 
-## Fluxo Completo do Login (4 etapas)
+## Fluxo Completo do Login
 
 ```
 1. Requisição HTTP POST /api/auth/login
@@ -170,15 +183,19 @@ Arquivos modificados:
    └── Email válido? Senha >= 6 caracteres?
 
 3. Busca usuário por email (UsuarioRepository)
-   └── Usuário existe? Está ativo?
+   └── E-mail convertido para minúsculas
 
 4. Compara senha (HashProvider + bcrypt)
    └── bcrypt.compare(senhaDigitada, senhaHashArmazenado)
+   └── Compara mesmo sem usuário, para o tempo de resposta não revelar se o e-mail existe
 
-5. Gera token JWT (TokenProvider + jsonwebtoken)
+5. Verifica se o usuário está ativo
+   └── Só depois da senha correta
+
+6. Gera token JWT (TokenProvider + jsonwebtoken)
    └── sign({ id, email, perfil }, JWT_SECRET, { expiresIn: "24h" })
 
-6. Resposta HTTP 200
+7. Resposta HTTP 200
    └── { ok: true, data: { accessToken, usuario: { id, email, perfil } } }
 ```
 
@@ -195,6 +212,9 @@ Arquivos modificados:
 - **Migrações Prisma 8 aplicadas** — tabelas `Usuario`, `Cargo`, `Colaborador`, `LogAuditoria` criadas
 - **Seed automatizado** — `npm run prisma:seed` cria usuário `admin@empresa.com` / `123456` (perfil ADMIN)
 - **Contrato Prisma 8 emitido** — `prisma/schema.json` e `prisma/schema.d.ts` gerados
+- Limite de 5 tentativas falhas de login a cada 15 minutos por IP
+- Validação das variáveis de ambiente e tratamento global de erros
+- Middlewares `autenticar` e `autorizar`, e a rota protegida `GET /api/auth/me`
 
 ---
 
@@ -202,7 +222,7 @@ Arquivos modificados:
 
 | Item | Status | Observação |
 |---|---|---|
-| Middleware de perfil/permissão | ❌ Pendente | Ainda não foi criado |
+| Middleware de perfil/permissão | ✅ **Feito** | Veja [READMEmiddleware.md](READMEmiddleware.md) |
 | Rota `/logout` | ❌ Pendente | Não implementada nesta etapa |
 | Criação do usuário Admin (seed) | ✅ **Feito** | `npm run prisma:seed` cria usuário automaticamente |
 | Registro de LogAuditoria no login | ❌ Pendente | Planejado para próxima fase |
@@ -287,6 +307,7 @@ npm run start:dev
 | 3 | Login - Senha errada | `POST` | `http://localhost:3333/api/auth/login` | `{"email":"admin@empresa.com","senha":"errada"}` |
 | 4 | Login - Usuário inexistente | `POST` | `http://localhost:3333/api/auth/login` | `{"email":"naoexiste@x.com","senha":"123456"}` |
 | 5 | Login - Dados inválidos | `POST` | `http://localhost:3333/api/auth/login` | `{"email":"invalido","senha":"123"}` |
+| 6 | Usuário logado | `GET` | `http://localhost:3333/api/auth/me` | *(vazio, com `Authorization: Bearer <accessToken>`)* |
 
 **Respostas esperadas:**
 
@@ -294,9 +315,12 @@ npm run start:dev
 |-------|--------|-------------------|
 | 1 | `200` | `{ "ok": true }` |
 | 2 | `200` | `{ "ok": true, "data": { "accessToken": "...", "usuario": { "id": 1, "email": "admin@empresa.com", "perfil": "ADMIN" } } }` |
-| 3 | `401` | `{ "ok": false, "error": "E-mail ou senha inválidos" }` |
-| 4 | `401` | `{ "ok": false, "error": "E-mail ou senha inválidos" }` |
-| 5 | `400` | `{ "ok": false, "error": "Dados de entrada inválidos" }` |
+| 3 | `401` | `{ "ok": false, "error": "E-mail ou senha inválidos." }` |
+| 4 | `401` | `{ "ok": false, "error": "E-mail ou senha inválidos." }` |
+| 5 | `400` | `{ "ok": false, "error": "Dados de entrada inválidos." }` |
+| 6 | `200` | `{ "ok": true, "data": { "id": 1, "email": "admin@empresa.com", "perfil": "ADMIN" } }` |
+
+Depois de 5 tentativas falhas em 15 minutos, o login responde `429`. Usuário desativado com a senha correta recebe `401` "Usuário inativo. Entre em contato com o administrador.".
 
 **Usuário de teste padrão:**
 | Campo | Valor |

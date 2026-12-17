@@ -142,6 +142,13 @@ Certifique-se de ter o arquivo `backend/.env` configurado (baseado no `backend/.
 ```env
 DATABASE_URL="postgresql://usuario:senha@localhost:5432/nome_do_banco"
 JWT_SECRET="sua_chave_secreta_aqui"
+PORT=3333   # opcional
+```
+
+O `JWT_SECRET` precisa ter pelo menos 32 caracteres, senão a API não sobe. Para gerar:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
 
 > A senha e o banco acima são apenas exemplos. Em desenvolvimento local, use os valores do seu `docker-compose.yml`. Em produção, use variáveis seguras fora do código.
@@ -150,23 +157,19 @@ JWT_SECRET="sua_chave_secreta_aqui"
 
 | Script | Comando | Descrição |
 |---|---|---|
-| `npm run start:dev` | `tsx --env-file=.env src/server.ts` | Inicia API em modo dev (hot reload via `start:watch`) |
-| `npm run start:watch` | `tsx watch src/server.ts` | Inicia com watch automático |
+| `npm run start:dev` | `tsx --env-file=.env src/server.ts` | Inicia API em modo dev |
+| `npm run start:watch` | `tsx watch --env-file=.env src/server.ts` | Inicia com watch automático |
 | `npm run build:dist` | `tsc` | Compila TypeScript para `dist/` |
-| `npm run start:dist` | `npm run build:dist && node dist/server.js` | Build + inicia versão compilada |
+| `npm run start:dist` | `npm run build:dist && node --env-file=.env dist/server.js` | Build + inicia versão compilada |
 | `npm run prisma:generate` | `prisma contract emit` | Gera contract Prisma 8 (`schema.json`, `schema.d.ts`) |
-| `npm run prisma:migrate` | `tsx migrations/app/.../migration.ts` | Aplica migrações no banco |
+| `npm run prisma:migrate` | `prisma db migrate` | Aplica migrações no banco |
 | `npm run prisma:seed` | `tsx --env-file=.env prisma/seed.ts` | Cria/atualiza usuário admin no banco |
 
 ### 4. Front-end
 
+O front-end ainda é o modelo inicial do Vite: não há tela de login.
+
 ```bash
-# Na raiz do projeto
-npm install
-
-# Instalar Tailwind CSS (seguir guia oficial para Vite)
-# ou
-
 cd frontend
 npm install
 npm run dev
@@ -188,7 +191,7 @@ O front-end será executado em `http://localhost:5173`
    ```
 3. Inicie a API: `npm run start:dev`
 4. Em outro terminal, inicie o front-end: `npm run dev`
-5. Acesse `http://localhost:5173` e teste o login
+5. Teste o login pela API (`POST http://localhost:3333/api/auth/login`), como em [READMELogin.md](READMELogin.md)
 
 ### Execuções posteriores (dia a dia)
 
@@ -198,7 +201,7 @@ docker compose up -d
 cd backend && npm run start:dev
 
 # Terminal 2 - Front-end
-npm run dev
+cd frontend && npm run dev
 ```
 
 ---
@@ -209,9 +212,19 @@ npm run dev
 DashPulse/
 ├── backend/      # API Node.js + TypeScript + Express
 ├── frontend/     # React + Vite + Tailwind CSS
+├── docs/         # Requisitos, login e middlewares
 ├── docker-compose.yml
 ├── .gitignore
 └── README.md
+```
+
+Dentro de `backend/src/`:
+
+```
+├── config/       # Variáveis de ambiente
+├── shared/       # Erros e tratamento global
+├── modules/      # Um módulo por assunto (hoje: auth)
+└── server.ts
 ```
 
 ---
@@ -281,9 +294,11 @@ Nas próximas vezes, basta `git push`.
 ## 🛠️ Próximos Passos
 
 1. ✅ **Login** — concluído: usuário Admin com senha em hash, validação Zod, token JWT, seed automatizado, repositório conectado ao PostgreSQL via `pg`
-2. **Middleware de perfil/permissão** — proteger rotas por perfil (ADMIN, FINANCEIRO, RH, GESTOR, FUNCIONARIO)
-3. **CRUD de Cargos e Colaboradores**, com registro na tabela `LogAuditoria`
-4. **Front-end**: layout com menu lateral por perfil, login e tela de colaboradores
+2. ✅ **Middleware de perfil/permissão** — concluído: rotas protegidas por token e perfil, veja [READMEmiddleware.md](READMEmiddleware.md)
+3. **Correções de estabilidade** — a API encerra se o banco derrubar a conexão
+4. **CRUD de Cargos e Colaboradores**, com registro na tabela `LogAuditoria`
+5. **Logout e sessão** com refresh token (RF02)
+6. **Front-end**: layout com menu lateral por perfil, login e tela de colaboradores
 
 ---
 
