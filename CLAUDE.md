@@ -57,6 +57,7 @@ Nenhum dos projetos tem framework de testes. A API é testada manualmente (casos
 | `JWT_SECRET` | Pelo menos 32 caracteres; sem valor reserva |
 | `PORT` | Opcional, padrão 3333 |
 | `HOST` | Opcional, padrão `127.0.0.1`; use `0.0.0.0` para atender a rede |
+| `TRUST_PROXY` | Opcional, padrão 0: quantos proxies há na frente da API |
 
 Os valores de exemplo do `.env.example` precisam ser trocados: o secret de amostra é curto demais para passar na validação.
 
@@ -109,7 +110,7 @@ import { autenticar } from "../../auth/autenticar.js"; // já montado
 router.post("/", autenticar, autorizar("ADMIN", "RH"), controller.criar.bind(controller));
 ```
 
-- `POST /api/auth/login` (pública, 5 tentativas falhas a cada 15 min por IP) devolve um JWT (HS256, 24h). `GET /api/auth/me` é protegida.
+- `POST /api/auth/login` (pública, até 5 falhas por IP e 20 por conta a cada 15 min) devolve um JWT (HS256, 24h). `GET /api/auth/me` é protegida.
 - `autenticar` lê `Authorization: Bearer`, busca o usuário no banco e preenche `req.usuario = { id, email, perfil }`. O perfil vem do banco, não do token.
 - `ADMIN` não passa automaticamente: inclua na lista de `autorizar(...)`.
 - Checagens de dono ("o funcionário só vê os próprios registros") ficam em cada service, não no middleware.
@@ -130,10 +131,7 @@ Ainda é o modelo inicial do Vite, sem rotas nem chamadas à API. O Tailwind 4 e
 
 Encontrados em testes em 17/12/2026, ainda não corrigidos. Remova cada linha quando for resolvida.
 
-- Porta ocupada passa despercebida: o `app.listen` do Express 5 entrega o erro ao callback, que o ignora.
 - O login rejeita e-mail com espaços nas pontas: o `trim()` roda depois da validação do Zod.
-- Rotas inexistentes devolvem o 404 em HTML do Express, fora do envelope JSON.
-- `GET /saude` responde ok mesmo com o banco fora.
 - O token continua válido por até 24h depois de uma troca de senha.
 
 ## Convenções

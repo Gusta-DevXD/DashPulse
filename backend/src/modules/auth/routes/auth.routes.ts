@@ -19,15 +19,22 @@ export function authRoutes(authService?: IAuthService): Router {
 
   const controller = new AuthController(service);
 
-  const limiteLogin = rateLimit({
+  // Só as tentativas que falham contam
+  const opcoes = {
     windowMs: 15 * 60 * 1000,
-    limit: 5,
     skipSuccessfulRequests: true,
     message: { ok: false, error: "Muitas tentativas. Tente novamente em 15 minutos." },
+  };
+  const limitePorIp = rateLimit({ ...opcoes, limit: 5 });
+  // Freia quem tenta a senha de uma mesma conta a partir de vários IPs
+  const limitePorConta = rateLimit({
+    ...opcoes,
+    limit: 20,
+    keyGenerator: (req) => String(req.body?.email ?? "").trim().toLowerCase(),
   });
 
   // Pública: é aqui que o usuário consegue o token
-  router.post("/login", limiteLogin, controller.login.bind(controller));
+  router.post("/login", limitePorIp, limitePorConta, controller.login.bind(controller));
 
   // Protegida: só chega no controller se o autenticar deixar passar
   router.get("/me", autenticar, controller.me.bind(controller));

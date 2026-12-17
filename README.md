@@ -112,6 +112,7 @@ DATABASE_URL="postgresql://gestao:gestao_dev@localhost:5432/gestao"
 JWT_SECRET="cole_aqui_a_chave_gerada"   # mínimo de 32 caracteres
 PORT=3333                               # opcional
 HOST=127.0.0.1                          # opcional; 0.0.0.0 atende a rede
+TRUST_PROXY=0                           # opcional; quantos proxies há na frente da API
 ```
 
 A API valida essas variáveis ao iniciar e não sobe se alguma estiver errada. Para gerar o `JWT_SECRET`:
@@ -137,7 +138,7 @@ Os valores de usuário, senha e banco devem ser os mesmos do `docker-compose.yml
 ## API
 
 ### `GET /saude`
-Retorna `{ "ok": true }`. Serve para conferir se a API está no ar.
+Retorna `{ "ok": true }`. Serve para conferir se a API e o banco estão no ar; com o banco fora, responde 503.
 
 ### `POST /api/auth/login`
 
@@ -152,7 +153,7 @@ Corpo (JSON, com o cabeçalho `Content-Type: application/json`):
 | 200 | Login válido. Retorna `{ ok: true, data: { accessToken, usuario } }` |
 | 400 | Corpo inválido (e-mail mal formado ou senha com menos de 6 caracteres) |
 | 401 | E-mail ou senha inválidos, ou usuário inativo |
-| 429 | Muitas tentativas falhas (5 a cada 15 minutos por IP) |
+| 429 | Muitas tentativas falhas em 15 minutos (5 por IP ou 20 por conta) |
 | 500 | Erro interno (por exemplo, banco indisponível) |
 
 **Usuário de teste criado pelo seed (só para desenvolvimento):** `admin@empresa.com` / `123456`.
@@ -218,7 +219,7 @@ Erros: 400 (dados ou id inválidos), 401 (sem token válido), 403 (perfil sem pe
 
 ## Próximos passos
 
-1. Ajustes: aviso de porta ocupada, e-mail com espaços no login, 404 em JSON e `/saude` conferindo o banco.
+1. Ajuste: aceitar e-mail com espaços nas pontas no login.
 2. Logout e sessão com refresh token.
 3. Front-end: login, menu lateral por perfil e tela de colaboradores.
 
