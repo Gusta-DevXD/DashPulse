@@ -1,0 +1,97 @@
+import { AppError } from "../../../shared/errors/app-error.js";
+import { CargoIdSchema, CargoSchema, type CargoInput } from "../dto/cargo.dto.js";
+import type { Cargo, ICargoRepository, ICargoService } from "../interfaces/cargo.interfaces.js";
+
+// Códigos de erro do Postgres que viram 409
+const NOME_REPETIDO = "23505"; // violação de UNIQUE
+const CARGO_EM_USO = "23503"; // violação de chave estrangeira
+
+// Regras de negócio dos cargos: valida a entrada e traduz os erros do banco
+export class CargoService implements ICargoService {
+  // Depende só da interface, não do SQL
+  constructor(private readonly cargoRepository: ICargoRepository) {}
+
+  async listar(): Promise<Cargo[]> {
+    return this.cargoRepository.listar();
+  }
+
+  async buscarPorId(id: unknown): Promise<Cargo> {
+    const cargo = await this.cargoRepository.buscarPorId(this.validarId(id));
+    if (!cargo) throw this.naoEncontrado();
+    return cargo;
+  }
+
+  async criar(dados: unknown, usuarioId: number): Promise<Cargo> {
+    const cargo = this.validarDados(dados);
+    try {
+      return await this.cargoRepository.criar(cargo, usuarioId);
+    } catch (erro) {
+      throw this.traduzirNomeRepetido(erro);
+    }
+  }
+
+  async editar(id: unknown, dados: unknown, usuarioId: number): Promise<Cargo> {
+    const cargoId = this.validarId(id);
+    const novosDados = this.validarDados(dados);
+
+    let cargo: Cargo | null;
+    try {
+      cargo = await this.cargoRepository.editar(cargoId, novosDados, usuarioId);
+    } catch (erro) {
+      throw this.traduzirNomeRepetido(erro);
+    }
+
+    if (!cargo) throw this.naoEncontrado();
+    return cargo;
+  }
+
+  async excluir(id: unknown, usuarioId: number): Promise<void> {
+    const cargoId = this.validarId(id);
+
+    let excluiu: boolean;
+    try {
+      excluiu = await this.cargoRepository.excluir(cargoId, usuarioId);
+    } catch (erro) {
+      // O banco recusa o DELETE se algum colaborador usar o cargo
+      if (this.codigoDoBanco(erro) === CARGO_EM_USO) {
+        throw new AppError(409, "CARGO_EM_USO", "Há colaboradores neste cargo.");
+      }
+      throw erro;
+    }
+
+    if (!excluiu) throw this.naoEncontrado();
+  }
+
+  // Converte o texto da URL em número, ou responde 400
+  private validarId(id: unknown): number {
+    const resultado = CargoIdSchema.safeParse(id);
+    if (!resultado.success) {
+      throw new AppError(400, "VALIDACAO_INVALIDA", resultado.error.issues[0]!.message);
+    }
+    return resultado.data;
+  }
+
+  // Devolve ao cliente a mensagem do primeiro campo inválido
+  private validarDados(dados: unknown): CargoInput {
+    const resultado = CargoSchema.safeParse(dados);
+    if (!resultado.success) {
+      throw new AppError(400, "VALIDACAO_INVALIDA", resultado.error.issues[0]!.message);
+    }
+    return resultado.data;
+  }
+
+  private naoEncontrado(): AppError {
+    return new AppError(404, "CARGO_NAO_ENCONTRADO", "Cargo não encontrado.");
+  }
+
+  // Outros erros seguem como estão e viram 500 no errorHandler
+  private traduzirNomeRepetido(erro: unknown): unknown {
+    if (this.codigoDoBanco(erro) !== NOME_REPETIDO) return erro;
+    return new AppError(409, "NOME_REPETIDO", "Já existe um cargo com esse nome.");
+  }
+
+  // O pg coloca o código do Postgres na propriedade "code" do erro
+  private codigoDoBanco(erro: unknown): unknown {
+    return (erro as { code?: unknown } | null)?.code;
+  }
+}
