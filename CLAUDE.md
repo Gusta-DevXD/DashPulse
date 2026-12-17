@@ -2,7 +2,7 @@
 
 Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar neste repositório.
 
-O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil e o CRUD de cargos; os demais módulos de negócio ainda não foram implementados e o frontend é o modelo inicial do Vite.
+O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil e os CRUDs de cargos e colaboradores; os demais módulos de negócio ainda não foram implementados e o frontend é o modelo inicial do Vite.
 
 ## Documentação
 
@@ -11,6 +11,7 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 - `docs/READMELogin.md`: como o login foi implementado, passo a passo, com os casos de teste manual.
 - `docs/READMEmiddleware.md`: `autenticar` / `autorizar`, as decisões deles e como proteger uma rota.
 - `docs/READMEcargo.md`: rotas, campos e limitações do CRUD de cargos.
+- `docs/READMEcolaborador.md`: rotas, campos, regra do estágio e limitações do CRUD de colaboradores.
 
 Se algum README divergir do código, vale o código.
 
@@ -72,6 +73,8 @@ src/
 ├── shared/
 │   ├── database/           # pool.ts, transacao.ts, auditoria.ts
 │   ├── errors/app-error.ts
+│   ├── regras/             # regras usadas por mais de um módulo
+│   ├── validation/         # checagens Zod compartilhadas
 │   └── middlewares/error-handler.ts
 ├── modules/<modulo>/
 │   ├── routes/          # composition root
@@ -85,7 +88,7 @@ src/
 └── server.ts            # monta os módulos; o errorHandler vem por último
 ```
 
-Há dois módulos: `auth` e `cargo`. Use `cargo` como modelo para um CRUD:
+Há três módulos: `auth`, `cargo` e `colaborador`. Use `cargo` como modelo para um CRUD:
 
 - `cargoRoutes(cargoService?)` cria o repository e o service, injeta pelos construtores e aceita um service substituto.
 - Services dependem apenas de `interfaces/`, não de classes concretas. Peça só os métodos usados (`Pick<...>`, como em `criarAutenticar`).
@@ -117,7 +120,6 @@ O Prisma 8 (RC) é usado só para o contrato e as migrações. As consultas em e
 - `prisma/schema.prisma` é a fonte da verdade; `prisma/schema.json` e `schema.d.ts` são gerados, não edite.
 - Tabelas e colunas mantêm as maiúsculas do Prisma e precisam de aspas duplas no SQL: `"Usuario"`, `"senhaHash"`.
 - Todos os módulos usam o `pool` de `shared/database/pool.ts`. Alterações com auditoria (RF05) rodam em `emTransacao` e chamam `registrarAuditoria` com o mesmo `client`.
-- `Colaborador` existe no schema, mas nenhum código usa ainda.
 
 ### Frontend (React 19, Vite)
 

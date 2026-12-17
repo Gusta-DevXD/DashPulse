@@ -1,77 +1,85 @@
 # CRUD de Colaboradores
 
-Segundo módulo de negócio do DashPulse (RF12 e RF13), com auditoria (RF05). O RH registra quem trabalha na empresa, com o **tipo de contrato** (CLT ou estágio não obrigatório) e o **salário de cada pessoa**.
+Segundo módulo de negócio do DashPulse (RF12 e RF13), protegido por login e perfil, com registro de quem criou, editou, ativou ou desativou (RF05). Guarda o tipo de contrato (CLT ou estágio não obrigatório) e o salário de cada pessoa.
 
-> **Status:** planejado. A tabela `Colaborador` já existe, mas falta migrar os campos de contrato.
-
-## Decisões
-
-- GESTOR consulta colaboradores **sem ver o salário**.
-- Colaborador não é apagado, só ativado ou desativado (RF13). Não há rota `DELETE`.
-- Estágio exige data de término, posterior à admissão. Em CLT ela é opcional. O limite de 2 anos não é bloqueado, porque há exceção (pessoa com deficiência) que o sistema não registra.
-- Estagiário não entra em cargo com mais de 30 horas semanais. A regra vale também ao editar o cargo: subir a carga acima de 30h com estagiário nele responde 409.
-- CPF validado pelos dígitos, gravado só com números e único.
-- Fora do escopo: anexos (RF14, plano próprio), vínculo com usuário de login (`usuarioId`), acesso do FUNCIONARIO (RF42), histórico de salário, paginação e frontend.
+> **Status:** implementado.
 
 ## Rotas e permissões
 
 | Rota | Perfis | Respostas |
 |---|---|---|
 | `GET /api/colaboradores?nome=&ativo=` | ADMIN, RH, FINANCEIRO, GESTOR | 200, 400 |
-| `GET /api/colaboradores/:id` | os mesmos | 200, 404 |
+| `GET /api/colaboradores/:id` | ADMIN, RH, FINANCEIRO, GESTOR | 200, 400, 404 |
 | `POST /api/colaboradores` | ADMIN, RH | 201, 400, 409 |
 | `PUT /api/colaboradores/:id` | ADMIN, RH | 200, 400, 404, 409 |
-| `PATCH /api/colaboradores/:id/status` (`{ "ativo": false }`) | ADMIN, RH | 200, 400, 404 |
+| `PATCH /api/colaboradores/:id/status` | ADMIN, RH | 200, 400, 404, 409 |
 
-A busca por nome é parcial e não diferencia maiúsculas. A resposta para GESTOR não tem o campo `salario`.
+Sem token a resposta é `401`. `FUNCIONARIO` não acessa nenhuma rota (`403`).
+
+- O `GESTOR` recebe os colaboradores **sem o campo `salario`**.
+- `nome` busca um trecho, sem diferenciar maiúsculas. `ativo` aceita `true` ou `false`.
+- O `PATCH` recebe `{ "ativo": false }` para desativar e `{ "ativo": true }` para reativar.
+- Não há `DELETE`: colaborador é só desativado (RF13).
 
 ## Campos
 
 | Campo | Regra |
 |---|---|
-| `nome` | Obrigatório, mesmas regras do nome do cargo |
-| `cpf` | Obrigatório, válido, único |
-| `email`, `telefone` | Opcionais |
-| `dataAdmissao` | Obrigatória, `AAAA-MM-DD` |
+| `nome` | Obrigatório, até 100 caracteres, com ao menos um caractere visível |
+| `cpf` | Obrigatório, válido e único. Aceita com ou sem pontuação; é gravado só com números |
+| `email` | Opcional, até 254 caracteres, gravado em minúsculas |
+| `telefone` | Opcional, até 20 caracteres: números, espaço, `(`, `)`, `+` e `-` |
+| `dataAdmissao` | Obrigatória, `AAAA-MM-DD`, a partir de 1900 |
 | `tipoContrato` | `CLT` ou `ESTAGIO` |
-| `salario` | Positivo, até 2 casas; devolvido como texto |
-| `dataFim` | Obrigatória no estágio |
-| `cargoId` | Precisa existir |
+| `salario` | Positivo, até 2 casas. No estágio é a bolsa. Devolvido como texto |
+| `dataFim` | Obrigatória no estágio; sempre posterior à admissão |
+| `cargoId` | Cargo existente |
 
-## Como construir
+Exemplo de corpo para `POST` e `PUT`:
 
-Mesmas camadas do módulo `cargo` (`backend/src/modules/colaborador/`: dto, interfaces, repository, service, controller, routes).
+```json
+{
+  "nome": "Ana Souza",
+  "cpf": "529.982.247-25",
+  "email": "ana@empresa.com",
+  "dataAdmissao": "2026-03-02",
+  "tipoContrato": "ESTAGIO",
+  "salario": 1200,
+  "dataFim": "2027-03-01",
+  "cargoId": 1
+}
+```
 
-Para esconder o salário: **o service recebe o perfil e remove o campo**. É a opção escolhida porque fica junto das demais regras. Alternativas descartadas: filtrar no controller (regra fora do lugar) e usar consultas SQL separadas por perfil (duplicação).
+O `PUT` substitui o cadastro inteiro: sem `email`, `telefone` ou `dataFim`, o valor atual é apagado. Ele não muda o `ativo`.
 
-Reaproveitar:
+## Regra do estágio
 
-- `backend/src/shared/database/`: `pool.ts`, `transacao.ts` (`emTransacao`), `auditoria.ts` (`registrarAuditoria`, ganhando as ações `ATIVAR` e `DESATIVAR`)
-- `backend/src/modules/auth/autenticar.ts` e `middlewares/autorizar.middleware.ts`
-- `backend/src/shared/errors/app-error.ts`
-- As checagens de caractere nulo e visível de `modules/cargo/dto/cargo.dto.ts`, movidas para `shared/`
-- O `CargoIdSchema` como base do id, também movido para `shared/`
+Um estagiário **ativo** não pode ocupar cargo com mais de 30 horas semanais (Lei 11.788/2008). A resposta é `409` ao:
 
-Cuidados:
+- cadastrar ou editar o colaborador;
+- reativar um estagiário cujo cargo passou de 30 horas;
+- aumentar a carga de um cargo que tem estagiário ativo.
 
-- `dataAdmissao` é `timestamptz`: gravar e ler em UTC, para o dia não mudar com o fuso.
-- A checagem das 30 horas trava a linha do cargo na transação (`SELECT ... FOR SHARE`), para uma edição simultânea não furar a regra.
+Estagiários desativados não contam.
 
-## Etapas
+## Limitações conhecidas
 
-Cada etapa é um commit.
+- O `GESTOR` não vê o salário, mas vê o CPF.
+- O limite de 2 anos de estágio não é verificado, porque há exceção (pessoa com deficiência) que o sistema não registra.
+- A listagem não tem paginação.
+- O e-mail pode se repetir entre colaboradores.
 
-- [ ] **Etapa 1:** `docs/READMEcolaborador.md` com este plano. `docs: plano do CRUD de colaboradores`
-- [ ] **Etapa 2:** Schema: enum `TipoContrato`, `salario NumericString(10, 2)`, `dataFim DateTime?` em `backend/prisma/schema.prisma`; `prisma contract emit` e `prisma migration plan`. Antes, confirmar que a tabela `Colaborador` está vazia (as colunas novas são obrigatórias). `feat: adiciona dados de contrato ao colaborador`
-- [ ] **Etapa 3:** Validações compartilhadas em `shared/`. `refactor: compartilha validações de texto e id`
-- [ ] **Etapa 4:** DTO e interfaces. `feat: adiciona validação e contratos de colaboradores`
-- [ ] **Etapa 5:** Repository. `feat: adiciona repositório de colaboradores`
-- [ ] **Etapa 6:** Service (409, 30 horas, salário por perfil). `feat: adiciona regras de negócio de colaboradores`
-- [ ] **Etapa 7:** Controller, rotas e `server.ts`. `feat: adiciona rotas de colaboradores`
-- [ ] **Etapa 8:** Regra das 30 horas na edição de cargo (`cargo.repository.ts`, `cargo.service.ts`). `feat: impede estagiário em cargo acima de 30 horas`
-- [ ] **Etapa 9:** Documentação: `README.md`, `CLAUDE.md`, `docs/READMEcargo.md`. `docs: documenta o CRUD de colaboradores`
+## Decisões
 
-## Verificação
+1. **O service tira o salário da resposta**, conforme o perfil. A lista é de quem pode ver, então um perfil novo começa sem ver.
+2. **A linha do cargo é travada** durante a gravação, para uma edição simultânea não furar a regra das 30 horas.
+3. **As datas são gravadas e lidas em UTC**, para o dia não mudar com o fuso.
+4. **A alteração e a auditoria vão na mesma transação.** A auditoria não guarda os valores antigos.
 
-- A cada etapa: `npx tsc --noEmit` em `backend/`.
-- Depois das etapas 7 e 8: testes HTTP contra um PostgreSQL descartável (perfis por rota, salário ausente para GESTOR, CPF inválido e repetido, regras de estágio, ativar e desativar, auditoria, concorrência) e a regressão de cargos e login.
+## Fora do escopo
+
+- Anexos (RF14)
+- Vínculo com o usuário de login
+- Acesso do funcionário aos próprios dados (RF42)
+- Histórico de salário
+- Front-end

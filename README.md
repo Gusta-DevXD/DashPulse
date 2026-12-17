@@ -2,7 +2,7 @@
 
 Sistema web de gestão de **RH e financeiro** para empresas. Reúne colaboradores, cargos, ponto, férias, exames, pagamentos, vales, contas a pagar e calendário, com acesso por perfil de usuário.
 
-> **Status:** em desenvolvimento. O login, a proteção de rotas por token e perfil e o cadastro de cargos já funcionam. Os demais módulos estão planejados.
+> **Status:** em desenvolvimento. O login, a proteção de rotas por token e perfil e os cadastros de cargos e colaboradores já funcionam. Os demais módulos estão planejados.
 
 ## Sumário
 - [Tecnologias](#tecnologias)
@@ -46,7 +46,7 @@ Nas rotas protegidas, o middleware `autenticar` confere o token e o `autorizar` 
 | Gestor | Consultas e aprovações de colaboradores |
 | Funcionário | Apenas os próprios dados |
 
-**Módulos planejados:** colaboradores, férias e afastamentos, exames e ASO, ponto e banco de horas, faltas e atestados, pagamentos, vales e benefícios, contas a pagar, comprovantes, calendário e relatórios.
+**Módulos planejados:** férias e afastamentos, exames e ASO, ponto e banco de horas, faltas e atestados, pagamentos, vales e benefícios, contas a pagar, comprovantes, calendário e relatórios.
 
 **Estrutura do módulo de autenticação** (`backend/src/modules/auth/`)
 
@@ -175,7 +175,19 @@ Rotas protegidas: envie `Authorization: Bearer <accessToken>`.
 | `POST /api/cargos` | Admin, RH | 201 |
 | `PUT /api/cargos/:id` e `DELETE /api/cargos/:id` | Admin, RH | 200 |
 
-Erros: 400 (dados ou id inválidos), 401 (sem token válido), 403 (perfil sem permissão), 404 (cargo não encontrado) e 409 (nome repetido ou cargo com colaboradores). Campos e regras em [docs/READMEcargo.md](docs/READMEcargo.md).
+Erros: 400 (dados ou id inválidos), 401 (sem token válido), 403 (perfil sem permissão), 404 (cargo não encontrado) e 409 (nome repetido, cargo com colaboradores ou carga acima de 30 horas com estagiário). Campos e regras em [docs/READMEcargo.md](docs/READMEcargo.md).
+
+### Colaboradores
+
+Rotas protegidas: envie `Authorization: Bearer <accessToken>`.
+
+| Rota | Perfis | Sucesso |
+|---|---|---|
+| `GET /api/colaboradores` e `GET /api/colaboradores/:id` | Admin, RH, Financeiro, Gestor (sem salário) | 200 |
+| `POST /api/colaboradores` | Admin, RH | 201 |
+| `PUT /api/colaboradores/:id` e `PATCH /api/colaboradores/:id/status` | Admin, RH | 200 |
+
+Erros: 400 (dados ou id inválidos), 401 (sem token válido), 403 (perfil sem permissão), 404 (colaborador não encontrado) e 409 (CPF repetido ou estagiário em cargo acima de 30 horas). Campos e regras em [docs/READMEcolaborador.md](docs/READMEcolaborador.md).
 
 ## Solução de problemas
 
@@ -206,9 +218,8 @@ Erros: 400 (dados ou id inválidos), 401 (sem token válido), 403 (perfil sem pe
 ## Próximos passos
 
 1. Ajustes: aviso de porta ocupada, e-mail com espaços no login, 404 em JSON e `/saude` conferindo o banco.
-2. CRUD de colaboradores, com registro de auditoria.
-3. Logout e sessão com refresh token.
-4. Front-end: login, menu lateral por perfil e tela de colaboradores.
+2. Logout e sessão com refresh token.
+3. Front-end: login, menu lateral por perfil e tela de colaboradores.
 
 ## Versionamento e Contribuição 🤝
 
