@@ -97,7 +97,7 @@ Foi instalada a dependência `jsonwebtoken` (já estava no package.json) e o `To
 - Usa `jsonwebtoken.sign(payload, secret, { expiresIn })`
 - O `secret` vem da variável de ambiente `JWT_SECRET`, obrigatória e com pelo menos 32 caracteres (não há valor reserva)
 - `verificarToken` confere assinatura (HS256), expiração e formato do payload
-- O `expiresIn` padrão é `24h`
+- O `expiresIn` padrão é `15m`; a sessão continua pelo refresh token (Etapa 6)
 - O payload contém: `id`, `email`, `perfil` do usuário
 
 **Variável de ambiente necessária:**
@@ -116,6 +116,41 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 
 ---
 
+### Etapa 6 — Sessão com refresh token
+
+O login entrega dois tokens:
+
+| Token | Formato | Validade | Onde vai |
+|---|---|---|---|
+| Acesso | JWT | 15 minutos | Corpo da resposta; depois, header `Authorization` |
+| Refresh | 32 bytes aleatórios | 7 dias, renovados a cada uso | Cookie `refreshToken` (`HttpOnly; Secure; SameSite=Strict; Path=/api/auth`) |
+
+O banco guarda só o hash SHA-256 do refresh token, na tabela `SessaoRefresh` (`usuarioId`, `tokenHash`, `versaoSessao`, `expiraEm`, `usadoEm`, `criadoEm`). Cada login cria uma linha, então vários dispositivos ficam logados ao mesmo tempo. As linhas vencidas do usuário são apagadas no login seguinte.
+
+**Renovação (`POST /api/auth/refresh`).** O `AuthService.renovar` confere, nesta ordem, e qualquer falha responde o mesmo `401`:
+
+1. Há cookie e o hash existe no banco.
+2. O usuário está ativo e a `versaoSessao` é a mesma da emissão. Logout, seed e uma futura troca de senha revogam os refresh tokens por aqui.
+3. A sessão não expirou.
+4. O token ainda não foi usado. Se foi há **mais de 10s**, alguém tem uma cópia: todas as sessões do usuário são encerradas e a auditoria grava `TOKEN_REUTILIZADO` com o IP. Se foi há menos de 10s (duas abas renovando juntas), só o `401`.
+5. O token é marcado como usado e o novo é criado, na mesma transação.
+
+A falha não apaga o cookie: numa renovação simultânea, o `401` de uma aba apagaria o cookie que a outra acabou de receber.
+
+**Para o front-end:**
+
+- Faça uma renovação por vez, e repita a requisição que deu `401` depois dela.
+- Chame a API pela mesma origem (proxy do Vite em desenvolvimento, rewrite na Vercel), senão o cookie não é enviado.
+
+**Limitações:**
+
+- Não há prazo máximo: quem renova antes de 7 dias continua logado.
+- Se a resposta da renovação se perder na rede e o cliente tentar de novo depois de 10s com o cookie antigo, isso conta como reutilização e encerra as sessões.
+- O logout encerra todos os dispositivos; não há como sair de um só.
+- O cookie é `Secure`: o navegador não o guarda em `http://` fora do `localhost` (o Safari, nem no `localhost`).
+
+---
+
 ## Estrutura de Pastas
 
 ```
@@ -124,11 +159,13 @@ backend/src/modules/auth/
 ├── interfaces/auth.interfaces.ts  # Contratos (ISP/DIP)
 ├── providers/hash.provider.ts     # Hash real com bcrypt (Etapa 3)
 ├── providers/token.provider.ts    # Token JWT assinado (Etapa 4)
+├── providers/refresh-token.provider.ts  # Gera o refresh token e o hash (Etapa 6)
 ├── repositories/usuario.repository.ts  # Acesso a dados via pg (Etapa 5)
-├── services/auth.service.ts   # Orquestração do fluxo de login
+├── repositories/sessao.repository.ts   # Sessões de refresh (Etapa 6)
+├── services/auth.service.ts   # Orquestração do login e da renovação
 ├── controllers/auth.controller.ts  # Camada HTTP
 ├── middlewares/               # autenticar e autorizar
-└── routes/auth.routes.ts      # POST /api/auth/login e GET /api/auth/me
+└── routes/auth.routes.ts      # login, refresh, me e logout
 
 backend/src/
 ├── config/env.ts                       # Validação das variáveis de ambiente
@@ -192,11 +229,15 @@ Arquivos modificados:
 5. Verifica se o usuário está ativo
    └── Só depois da senha correta
 
-6. Gera token JWT (TokenProvider + jsonwebtoken)
-   └── sign({ id, email, perfil }, JWT_SECRET, { expiresIn: "24h" })
+6. Abre a sessão (SessaoRepository)
+   └── Gera o refresh token e grava só o hash
 
-7. Resposta HTTP 200
+7. Gera token JWT (TokenProvider + jsonwebtoken)
+   └── sign({ id, email, perfil, v }, JWT_SECRET, { expiresIn: "15m" })
+
+8. Resposta HTTP 200
    └── { ok: true, data: { accessToken, usuario: { id, email, perfil } } }
+   └── Set-Cookie: refreshToken
 ```
 
 ---
@@ -215,6 +256,7 @@ Arquivos modificados:
 - Limite de 5 tentativas falhas de login a cada 15 minutos por IP
 - Validação das variáveis de ambiente e tratamento global de erros
 - Middlewares `autenticar` e `autorizar`, e a rota protegida `GET /api/auth/me`
+- Sessão com refresh token e `POST /api/auth/refresh` (RF02)
 
 ---
 
@@ -225,7 +267,8 @@ Arquivos modificados:
 | Middleware de perfil/permissão | ✅ **Feito** | Veja [READMEmiddleware.md](READMEmiddleware.md) |
 | Rota `/logout` | ✅ **Feito** | `POST /api/auth/logout`; veja [READMEmiddleware.md](READMEmiddleware.md) |
 | Criação do usuário Admin (seed) | ✅ **Feito** | `npm run prisma:seed` cria usuário automaticamente |
-| Registro de LogAuditoria no login | ✅ **Feito** | `LOGIN`, `LOGIN_FALHOU` (só e-mail existente) e `LOGOUT`, com o IP |
+| Registro de LogAuditoria no login | ✅ **Feito** | `LOGIN`, `LOGIN_FALHOU` (só e-mail existente), `LOGOUT` e `TOKEN_REUTILIZADO`, com o IP |
+| Sessão com refresh token | ✅ **Feito** | Etapa 6 |
 | Trocar `pg` por `@prisma/client` v8 | ⏳ Aguardando | Prisma 8 RC não publica client v8; migração quando estiver estável |
 
 ---
