@@ -1,0 +1,42 @@
+import type { Perfil } from "../../auth/interfaces/auth.interfaces.js";
+import type { ColaboradorInput, FiltroColaborador } from "../dto/colaborador.dto.js";
+
+// Colaborador como sai do banco
+export interface Colaborador {
+  id: number;
+  nome: string;
+  cpf: string; // só números
+  email: string | null;
+  telefone: string | null;
+  dataAdmissao: string; // AAAA-MM-DD
+  tipoContrato: ColaboradorInput["tipoContrato"];
+  salario: string; // texto ("3500.00") para não perder precisão
+  dataFim: string | null;
+  ativo: boolean;
+  cargoId: number;
+}
+
+// Nas consultas o salário pode não vir: o GESTOR não vê
+export type ColaboradorConsulta = Omit<Colaborador, "salario"> & { salario?: string };
+
+// O repository lê a carga horária do cargo dentro da transação e entrega para
+// o service decidir. null = o cargo não existe. Se lançar erro, nada é gravado
+export type ValidarCargo = (cargaHorariaSemanal: number | null) => void;
+
+// Acesso ao banco. O usuarioId vai nas alterações para a auditoria
+export interface IColaboradorRepository {
+  listar(filtro: FiltroColaborador): Promise<Colaborador[]>;
+  buscarPorId(id: number): Promise<Colaborador | null>;
+  criar(dados: ColaboradorInput, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador>;
+  editar(id: number, dados: ColaboradorInput, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador | null>; // null = não existe
+  alterarStatus(id: number, ativo: boolean, usuarioId: number): Promise<Colaborador | null>; // null = não existe
+}
+
+// Regras de negócio. O perfil decide se o salário aparece
+export interface IColaboradorService {
+  listar(filtro: unknown, perfil: Perfil): Promise<ColaboradorConsulta[]>;
+  buscarPorId(id: unknown, perfil: Perfil): Promise<ColaboradorConsulta>;
+  criar(dados: unknown, usuarioId: number): Promise<Colaborador>;
+  editar(id: unknown, dados: unknown, usuarioId: number): Promise<Colaborador>;
+  alterarStatus(id: unknown, dados: unknown, usuarioId: number): Promise<Colaborador>;
+}
