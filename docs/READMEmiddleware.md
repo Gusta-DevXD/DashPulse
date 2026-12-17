@@ -36,8 +36,8 @@ Tudo fica em `backend/src/modules/auth/`, exceto o tratamento de erros, que é c
 | `repositories/usuario.repository.ts` | Busca o usuário no banco, por e-mail (login) ou por id (middleware) |
 | `middlewares/autenticar.middleware.ts` | Identifica o usuário e preenche `req.usuario` |
 | `middlewares/autorizar.middleware.ts` | Confere se o perfil de `req.usuario` pode acessar a rota |
-| `controllers/auth.controller.ts` | `login` e `me` |
-| `routes/auth.routes.ts` | Define as rotas de login e `/me` |
+| `controllers/auth.controller.ts` | `login`, `refresh`, `me` e `logout`; grava e apaga o cookie |
+| `routes/auth.routes.ts` | Define as rotas de autenticação e os limites de tentativas |
 | `src/shared/errors/app-error.ts` | Erro com status HTTP, usado pelos middlewares |
 | `src/shared/middlewares/error-handler.ts` | Transforma o erro lançado na resposta `{ ok: false, error }` |
 
@@ -57,7 +57,7 @@ Tudo fica em `backend/src/modules/auth/`, exceto o tratamento de erros, que é c
 }
 ```
 
-O token é assinado com o `JWT_SECRET` e vale 24h.
+O token é assinado com o `JWT_SECRET` e vale 15 minutos. Junto vai o cookie `refreshToken`, que o `POST /api/auth/refresh` troca por um token novo (veja a Etapa 6 em [READMELogin.md](READMELogin.md)). Os middlewares só olham o token de acesso.
 
 ### 2. O cliente envia o token
 
@@ -128,6 +128,7 @@ Erros que não são `AppError`, como o banco fora do ar, viram `500 Erro interno
 | Rota | Proteção | O que faz |
 |---|---|---|
 | `POST /api/auth/login` | Pública, com limite de 5 tentativas falhas a cada 15 min | Devolve o token |
+| `POST /api/auth/refresh` | Pública, identificada pelo cookie; limite de 30 falhas a cada 15 min | Devolve token e cookie novos |
 | `GET /api/auth/me` | `autenticar` (qualquer perfil) | Devolve `id`, `email` e `perfil` do usuário logado |
 | `POST /api/auth/logout` | `autenticar` (qualquer perfil) | Encerra as sessões do usuário (204) |
 
@@ -153,12 +154,12 @@ Os perfis disponíveis são `ADMIN`, `FINANCEIRO`, `RH`, `GESTOR` e `FUNCIONARIO
 
 ## Decisões
 
-1. **O perfil vem do banco, não do token.** O token vale 24h; lendo do banco, desativar ou rebaixar um usuário tem efeito na requisição seguinte.
+1. **O perfil vem do banco, não do token.** Lendo do banco, desativar ou rebaixar um usuário tem efeito na requisição seguinte.
 2. **ADMIN não passa automaticamente.** Se o ADMIN pode acessar, ele aparece na lista: `autorizar("ADMIN", "RH")`.
 3. **"Funcionário só vê os próprios dados" não fica no middleware.** Ele não sabe de quem é cada registro. Essa checagem pertence ao service de cada módulo (RF42), senão um usuário pode trocar o id na URL e ver dados de outro.
 4. **Mesma mensagem para token inválido, usuário apagado e usuário desativado**, para não revelar o estado da conta.
 5. **Dependências por injeção e só com o necessário.** O `autenticar` recebe `verificarToken` e `buscarPorId` via `Pick` das interfaces (DIP e ISP).
-6.**Logout por versão.** O token leva `v`, a `versaoSessao` do usuário. O logout soma 1, e todo token com a versão antiga recebe 401, inclusive cópias roubadas. Como a versão é do usuário, sair encerra a sessão em todos os dispositivos. Tokens sem `v` (anteriores a esta regra) são recusados.
+6.**Logout por versão.** O token leva `v`, a `versaoSessao` do usuário. O logout soma 1, e todo token com a versão antiga recebe 401, inclusive cópias roubadas. Como a versão é do usuário, sair encerra a sessão em todos os dispositivos. Os refresh tokens guardam a mesma versão, então caem junto. Tokens sem `v` (anteriores a esta regra) são recusados.
 
 ## Como testar
 
@@ -168,6 +169,14 @@ Com o banco (`docker compose up -d`) e a API (`npm run start:dev` em `backend/`)
 2. `GET http://localhost:3333/api/auth/me` com o header `Authorization: Bearer <accessToken>`: deve responder `200`.
 3. A mesma rota sem o header: deve responder `401`.
 4. A mesma rota com um caractere a mais no token: deve responder `401`.
+
+Refresh token (o valor vem no header `Set-Cookie` da resposta do login; envie no header `Cookie: refreshToken=<valor>`):
+
+5. `POST /api/auth/refresh` com o cookie: `200`, com `accessToken` e cookie novos.
+6. O mesmo cookie de novo, em menos de 10s: `401`. O cookie novo continua valendo.
+7. O cookie antigo depois de 10s: `401`, e a partir daí o cookie novo e o `accessToken` também dão `401`.
+8. Faça login de novo, depois `POST /api/auth/logout`: `204`; o `/refresh` com o cookie desse login dá `401`.
+9. `/refresh` sem cookie ou com um valor inventado: `401`.
 
 O `403` ainda não tem rota para testar manualmente: nenhuma rota atual usa o `autorizar`.
 
@@ -181,4 +190,4 @@ O `403` ainda não tem rota para testar manualmente: nenhuma rota atual usa o `a
 ## Fora do escopo por enquanto
 
 - Troca de senha (quando existir, deve somar 1 em `versaoSessao`)
-- Sessão com refresh token
+- Logout de um só dispositivo

@@ -1,14 +1,14 @@
 import type {
   IAuthService,
   IHashProvider,
+  IRefreshTokenProvider,
+  ISessaoRepository,
   ITokenProvider,
   IUsuarioRepository,
+  SessaoAberta,
 } from "../interfaces/auth.interfaces.js";
 
-import type {
-  LoginInput,
-  LoginOutput,
-} from "../dto/login.dto.js";
+import type { LoginInput } from "../dto/login.dto.js";
 
 import { LoginSchema } from "../dto/login.dto.js";
 import { AppError } from "../../../shared/errors/app-error.js";
@@ -23,6 +23,14 @@ export class AuthError extends AppError {
   }
 }
 
+export const DURACAO_SESSAO_MS = 7 * 24 * 60 * 60 * 1000; // refresh token: 7 dias
+// Duas abas podem renovar quase juntas. Reuso dentro deste prazo não é tratado como roubo
+const TOLERANCIA_REUSO_MS = 10_000;
+
+// Mesma resposta para qualquer motivo, pra não dar pista
+const sessaoInvalida = () =>
+  new AuthError("SESSAO_INVALIDA", "Sessão inválida ou expirada. Faça login novamente.");
+
 /**
  * Serviço responsável pela autenticação dos usuários.
  */
@@ -32,14 +40,16 @@ export class AuthService implements IAuthService {
   constructor(
     private readonly usuarioRepository: IUsuarioRepository,
     private readonly hashProvider: IHashProvider,
-    private readonly tokenProvider: ITokenProvider
+    private readonly tokenProvider: ITokenProvider,
+    private readonly sessaoRepository: ISessaoRepository,
+    private readonly refreshTokenProvider: IRefreshTokenProvider
   ) {}
 
   /**
-   * Valida as credenciais e gera o token de acesso.
+   * Valida as credenciais, abre a sessão e gera os tokens.
    */
   // O ip vai para a auditoria
-  async autenticar(dados: LoginInput, ip: string | undefined): Promise<LoginOutput> {
+  async autenticar(dados: LoginInput, ip: string | undefined): Promise<SessaoAberta> {
 
     // 1. Validar os dados recebidos.
     const resultado = LoginSchema.safeParse(dados);
@@ -82,7 +92,10 @@ export class AuthService implements IAuthService {
       );
     }
 
-    // 6. Gerar o token JWT.
+    // 6. Abrir a sessão e gerar o token JWT.
+    const { refreshToken, sessao } = this.novaSessao(usuario.id, usuario.versaoSessao);
+    await this.sessaoRepository.criar(sessao);
+
     const accessToken = this.tokenProvider.gerarToken({
       id: usuario.id,
       email: usuario.email,
@@ -95,12 +108,49 @@ export class AuthService implements IAuthService {
     // 7. Retornar os dados da autenticação.
     return {
       accessToken,
+      refreshToken,
       usuario: {
         id: usuario.id,
         email: usuario.email,
         perfil: usuario.perfil,
       },
     };
+  }
+
+  // Troca um refresh token válido por um par novo
+  async renovar(refreshToken: string | undefined, ip: string | undefined): Promise<SessaoAberta> {
+    if (!refreshToken) throw sessaoInvalida();
+
+    const atual = await this.sessaoRepository.buscarPorHash(this.refreshTokenProvider.gerarHash(refreshToken));
+    if (!atual) throw sessaoInvalida();
+
+    // Usuário desativado, ou sessão encerrada depois da emissão (logout, troca de senha)
+    if (!atual.ativo || atual.versaoSessao !== atual.versaoAtual) throw sessaoInvalida();
+    if (atual.expiraEm.getTime() <= Date.now()) throw sessaoInvalida();
+
+    if (atual.usadoEm) {
+      // Token já gasto reaparecendo depois do prazo: alguém tem uma cópia. Derruba tudo
+      if (Date.now() - atual.usadoEm.getTime() > TOLERANCIA_REUSO_MS) {
+        await this.usuarioRepository.encerrarSessoes(atual.usuarioId, ip, "TOKEN_REUTILIZADO");
+      }
+      throw sessaoInvalida();
+    }
+
+    const nova = this.novaSessao(atual.usuarioId, atual.versaoAtual);
+    // false: outra requisição gastou este token entre a busca e agora
+    if (!(await this.sessaoRepository.rotacionar(atual.id, nova.sessao))) throw sessaoInvalida();
+
+    const usuario = { id: atual.usuarioId, email: atual.email, perfil: atual.perfil };
+    const accessToken = this.tokenProvider.gerarToken({ ...usuario, versao: atual.versaoAtual });
+    return { accessToken, refreshToken: nova.refreshToken, usuario };
+  }
+
+  // Gera o token (vai para o cliente) e a linha com o hash (vai para o banco)
+  private novaSessao(usuarioId: number, versaoSessao: number) {
+    const refreshToken = this.refreshTokenProvider.gerar();
+    const tokenHash = this.refreshTokenProvider.gerarHash(refreshToken);
+    const expiraEm = new Date(Date.now() + DURACAO_SESSAO_MS);
+    return { refreshToken, sessao: { usuarioId, tokenHash, versaoSessao, expiraEm } };
   }
 
   // Encerra todas as sessões do usuário logado

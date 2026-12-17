@@ -31,7 +31,8 @@ Sistema web de gestão de **RH e financeiro** para empresas. Reúne colaboradore
 Usuário → Front-end (React) → API REST (Express) → PostgreSQL
                                    │
                                    └─ módulo auth: validação (Zod) → busca o usuário
-                                      → compara a senha (bcrypt) → gera o token (JWT)
+                                      → compara a senha (bcrypt) → gera o token de acesso (JWT)
+                                      e o refresh token (cookie)
 ```
 
 Nas rotas protegidas, o middleware `autenticar` confere o token e o `autorizar` confere o perfil. Veja [docs/READMEmiddleware.md](docs/READMEmiddleware.md).
@@ -56,9 +57,9 @@ Nas rotas protegidas, o middleware `autenticar` confere o token e o `autorizar` 
 | `middlewares/` | `autenticar` (token) e `autorizar` (perfil) |
 | `interfaces/` | Contratos usados entre as camadas |
 | `controllers/` | Recebe a requisição HTTP e devolve a resposta |
-| `services/` | Regra do login (valida, busca, compara senha, gera token) |
-| `repositories/` | Consulta o usuário no banco |
-| `providers/` | bcrypt (hash) e JWT (token) |
+| `services/` | Regras do login e da sessão (valida, compara senha, gera e renova os tokens) |
+| `repositories/` | Consulta o usuário e as sessões no banco |
+| `providers/` | bcrypt (hash), JWT (token de acesso) e refresh token |
 | `dto/` | Schemas de entrada e saída (Zod) |
 
 ## Como usar
@@ -150,13 +151,27 @@ Corpo (JSON, com o cabeçalho `Content-Type: application/json`):
 
 | Status | Significado |
 |---|---|
-| 200 | Login válido. Retorna `{ ok: true, data: { accessToken, usuario } }` |
+| 200 | Login válido. Retorna `{ ok: true, data: { accessToken, usuario } }` e o cookie `refreshToken` |
 | 400 | Corpo inválido (e-mail mal formado ou senha com menos de 6 caracteres) |
 | 401 | E-mail ou senha inválidos, ou usuário inativo |
 | 429 | Muitas tentativas falhas em 15 minutos (5 por IP ou 20 por conta) |
 | 500 | Erro interno (por exemplo, banco indisponível) |
 
 **Usuário de teste criado pelo seed (só para desenvolvimento):** `admin@empresa.com` / `123456`.
+
+O `accessToken` vale **15 minutos**. Para continuar logado sem repetir a senha, use o `/api/auth/refresh`.
+
+### `POST /api/auth/refresh`
+
+Sem corpo e sem `Authorization`: a identificação é o cookie `refreshToken`. Cada renovação troca o cookie e dá mais 7 dias.
+
+| Status | Significado |
+|---|---|
+| 200 | Retorna `{ ok: true, data: { accessToken, usuario } }` e um cookie novo |
+| 401 | Sem cookie, cookie inválido, expirado ou já usado, sessão encerrada ou usuário desativado |
+| 429 | Muitas tentativas falhas em 15 minutos (30 por IP) |
+
+O cookie é `HttpOnly`, `Secure` e `SameSite=Strict`. Por isso o front-end precisa chamar a API pela mesma origem (proxy), e o navegador não o guarda em `http://` fora do `localhost` (o Safari, nem no `localhost`). Detalhes em [docs/READMELogin.md](docs/READMELogin.md).
 
 ### `GET /api/auth/me`
 
@@ -169,7 +184,7 @@ Rota protegida. Envie o token do login no cabeçalho `Authorization: Bearer <acc
 
 ### `POST /api/auth/logout`
 
-Rota protegida, sem corpo. Invalida o token enviado e todos os outros do mesmo usuário, em qualquer dispositivo.
+Rota protegida, sem corpo. Invalida os tokens de acesso e de refresh do usuário, em qualquer dispositivo, e apaga o cookie. Se o token de acesso já expirou, renove antes.
 
 | Status | Significado |
 |---|---|
@@ -230,8 +245,7 @@ Erros: 400 (dados ou id inválidos), 401 (sem token válido), 403 (perfil sem pe
 
 ## Próximos passos
 
-1. Sessão com refresh token (token curto e renovação).
-2. Front-end: login, menu lateral por perfil e tela de colaboradores.
+1. Front-end: login, menu lateral por perfil e tela de colaboradores.
 
 ## Versionamento e Contribuição 🤝
 

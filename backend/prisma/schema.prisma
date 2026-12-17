@@ -23,6 +23,7 @@ model Usuario {
   criadoEm    DateTime     @default(now())
   versaoSessao Int         @default(0) // o token leva este número; somar 1 derruba as sessões abertas
   colaborador Colaborador?
+  sessoes     SessaoRefresh[]
 }
 
 model Cargo {
@@ -59,4 +60,18 @@ model LogAuditoria {
   entidadeId Int?
   detalhes   Json(storage: jsonb)? // ex: { anterior: {...} } na edição, { ip } no login
   criadoEm   DateTime @default(now())
+}
+
+// Um refresh token emitido. O token em si nunca é gravado, só o hash
+model SessaoRefresh {
+  id           Int       @id @default(autoincrement())
+  usuarioId    Int
+  usuario      Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade) // apagar o usuário apaga as sessões
+  tokenHash    String    @unique // SHA-256 do token que está no cookie
+  versaoSessao Int // versão do usuário na emissão; se ela mudar, o token não vale mais
+  expiraEm     DateTime
+  usadoEm      DateTime? // preenchido na renovação: cada token só vale uma vez
+  criadoEm     DateTime  @default(now())
+
+  @@index([usuarioId]) // usado para limpar as sessões expiradas do usuário
 }

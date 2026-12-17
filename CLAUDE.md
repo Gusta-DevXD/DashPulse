@@ -19,7 +19,7 @@ Se algum README divergir do código, vale o código.
 
 - Perfis: `ADMIN` (tudo: configuração, usuários, permissões, relatórios), `FINANCEIRO` (pagamentos, vales, contas a pagar), `RH` (cadastro, exames, férias, faltas, ponto), `GESTOR` (consultas e aprovações), `FUNCIONARIO` (**apenas os próprios dados**, RF42).
 - RF02: sessão com expiração e logout.
-- RF05: registrar quem criou, editou ou excluiu dados (`LogAuditoria`). Edição e exclusão guardam a linha anterior em `detalhes` (`{ anterior }`); login, falha de login (só de e-mail existente) e logout também são registrados, com o IP. Leituras não são auditadas.
+- RF05: registrar quem criou, editou ou excluiu dados (`LogAuditoria`). Edição e exclusão guardam a linha anterior em `detalhes` (`{ anterior }`); login, falha de login (só de e-mail existente), logout e reutilização de refresh token também são registrados, com o IP. Leituras não são auditadas.
 - Escopo do MVP: acesso (RF01–RF05), dashboard por perfil (RF07–RF08), colaboradores (RF12–RF14), cargos (RF15), ponto (RF21, RF22, RF24).
 - A hospedagem prevista inclui a Vercel para o frontend.
 
@@ -83,7 +83,7 @@ src/
 │   ├── controllers/     # entrada e saída HTTP
 │   ├── services/        # regras de negócio e validação Zod
 │   ├── repositories/    # SQL
-│   ├── providers/       # bcrypt, JWT
+│   ├── providers/       # bcrypt, JWT, refresh token
 │   ├── middlewares/
 │   ├── interfaces/      # contratos
 │   └── dto/             # schemas Zod
@@ -110,7 +110,9 @@ import { autenticar } from "../../auth/autenticar.js"; // já montado
 router.post("/", autenticar, autorizar("ADMIN", "RH"), controller.criar.bind(controller));
 ```
 
-- `POST /api/auth/login` (pública, até 5 falhas por IP e 20 por conta a cada 15 min) devolve um JWT (HS256, 24h). `GET /api/auth/me` e `POST /api/auth/logout` são protegidas.
+- `POST /api/auth/login` (pública, até 5 falhas por IP e 20 por conta a cada 15 min) devolve um JWT (HS256, 15 min) e o cookie `refreshToken`. `GET /api/auth/me` e `POST /api/auth/logout` são protegidas.
+- `POST /api/auth/refresh` (pública, identificada pelo cookie) troca o refresh token a cada uso e dá mais 7 dias. O banco guarda só o hash (`SessaoRefresh`). Reusar um token gasto há mais de 10s encerra todas as sessões, então o frontend deve fazer uma renovação por vez.
+- O cookie é `SameSite=Strict` e `Secure`: o frontend precisa de proxy (mesma origem), não de CORS.
 - O token leva `v`, a `versaoSessao` do usuário, e o `autenticar` recusa quando ela mudou. O logout soma 1 e derruba as sessões de todos os dispositivos; uma troca de senha futura deve fazer o mesmo (o seed já faz).
 - `autenticar` lê `Authorization: Bearer`, busca o usuário no banco e preenche `req.usuario = { id, email, perfil }`. O perfil vem do banco, não do token.
 - `ADMIN` não passa automaticamente: inclua na lista de `autorizar(...)`.
@@ -126,7 +128,7 @@ O Prisma 8 (RC) é usado só para o contrato e as migrações. As consultas em e
 
 ### Frontend (React 19, Vite)
 
-Ainda é o modelo inicial do Vite, sem rotas nem chamadas à API. O Tailwind 4 está instalado mas não habilitado: falta o `@tailwindcss/vite` no `vite.config.ts` e o CSS não importa `tailwindcss`. A API não tem CORS configurado e o Vite não tem proxy, então um dos dois é necessário antes de o frontend chamar o backend.
+Ainda é o modelo inicial do Vite, sem rotas nem chamadas à API. O Tailwind 4 está instalado mas não habilitado: falta o `@tailwindcss/vite` no `vite.config.ts` e o CSS não importa `tailwindcss`. A API não tem CORS configurado e o Vite não tem proxy; o proxy é necessário antes de o frontend chamar o backend, por causa do cookie de sessão.
 
 ## Convenções
 
