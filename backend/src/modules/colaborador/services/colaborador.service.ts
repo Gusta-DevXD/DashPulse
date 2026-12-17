@@ -1,8 +1,9 @@
 import type { z } from "zod";
 import { AppError } from "../../../shared/errors/app-error.js";
+import { CARGA_MAXIMA_ESTAGIO } from "../../../shared/regras/estagio.js";
 import { IdSchema } from "../../../shared/validation/id.js";
 import type { Perfil } from "../../auth/interfaces/auth.interfaces.js";
-import { ColaboradorSchema, FiltroSchema, StatusSchema, type ColaboradorInput } from "../dto/colaborador.dto.js";
+import { ColaboradorSchema, FiltroSchema, StatusSchema } from "../dto/colaborador.dto.js";
 import type {
   Colaborador,
   ColaboradorConsulta,
@@ -14,9 +15,6 @@ import type {
 // Só estes perfis veem o salário. A lista é de quem pode, e não de quem não pode:
 // um perfil novo começa sem ver
 const VE_SALARIO: Perfil[] = ["ADMIN", "RH", "FINANCEIRO"];
-
-// Limite da carga horária semanal do estágio (Lei 11.788/2008)
-const CARGA_MAXIMA_ESTAGIO = 30;
 
 const CPF_REPETIDO = "23505"; // código do Postgres para violação de UNIQUE
 
@@ -39,7 +37,7 @@ export class ColaboradorService implements IColaboradorService {
   async criar(dados: unknown, usuarioId: number): Promise<Colaborador> {
     const novo = this.validar(ColaboradorSchema, dados);
     try {
-      return await this.colaboradorRepository.criar(novo, usuarioId, this.regraDoCargo(novo));
+      return await this.colaboradorRepository.criar(novo, usuarioId, this.regraDoCargo);
     } catch (erro) {
       throw this.traduzirCpfRepetido(erro);
     }
@@ -51,7 +49,7 @@ export class ColaboradorService implements IColaboradorService {
 
     let colaborador: Colaborador | null;
     try {
-      colaborador = await this.colaboradorRepository.editar(colaboradorId, novos, usuarioId, this.regraDoCargo(novos));
+      colaborador = await this.colaboradorRepository.editar(colaboradorId, novos, usuarioId, this.regraDoCargo);
     } catch (erro) {
       throw this.traduzirCpfRepetido(erro);
     }
@@ -64,7 +62,7 @@ export class ColaboradorService implements IColaboradorService {
     const colaboradorId = this.validar(IdSchema, id);
     const { ativo } = this.validar(StatusSchema, dados);
 
-    const colaborador = await this.colaboradorRepository.alterarStatus(colaboradorId, ativo, usuarioId);
+    const colaborador = await this.colaboradorRepository.alterarStatus(colaboradorId, ativo, usuarioId, this.regraDoCargo);
     if (!colaborador) throw this.naoEncontrado();
     return colaborador;
   }
@@ -78,17 +76,16 @@ export class ColaboradorService implements IColaboradorService {
     return resultado.data;
   }
 
-  // O repository chama esta função dentro da transação, com o cargo travado
-  private regraDoCargo(dados: ColaboradorInput): ValidarCargo {
-    return (cargaHoraria) => {
-      if (cargaHoraria === null) {
-        throw new AppError(400, "CARGO_INVALIDO", "Cargo não encontrado.");
-      }
-      if (dados.tipoContrato === "ESTAGIO" && cargaHoraria > CARGA_MAXIMA_ESTAGIO) {
-        throw new AppError(409, "CARGA_DE_ESTAGIO", "Estagiário não pode ocupar cargo com mais de 30 horas semanais.");
-      }
-    };
-  }
+  // O repository chama esta função dentro da transação, com o cargo travado.
+  // A regra das 30 horas vale só para estagiário ativo
+  private readonly regraDoCargo: ValidarCargo = (cargaHoraria, { tipoContrato, ativo }) => {
+    if (cargaHoraria === null) {
+      throw new AppError(400, "CARGO_INVALIDO", "Cargo não encontrado.");
+    }
+    if (ativo && tipoContrato === "ESTAGIO" && cargaHoraria > CARGA_MAXIMA_ESTAGIO) {
+      throw new AppError(409, "CARGA_DE_ESTAGIO", "Estagiário não pode ocupar cargo com mais de 30 horas semanais.");
+    }
+  };
 
   private ocultarSalario(colaborador: Colaborador, perfil: Perfil): ColaboradorConsulta {
     if (VE_SALARIO.includes(perfil)) return colaborador;

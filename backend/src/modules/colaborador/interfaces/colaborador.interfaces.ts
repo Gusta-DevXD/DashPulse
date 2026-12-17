@@ -20,8 +20,12 @@ export interface Colaborador {
 export type ColaboradorConsulta = Omit<Colaborador, "salario"> & { salario?: string };
 
 // O repository lê a carga horária do cargo dentro da transação e entrega para
-// o service decidir. null = o cargo não existe. Se lançar erro, nada é gravado
-export type ValidarCargo = (cargaHorariaSemanal: number | null) => void;
+// o service decidir, junto de como o colaborador vai ficar.
+// null = o cargo não existe. Se lançar erro, nada é gravado
+export type ValidarCargo = (
+  cargaHorariaSemanal: number | null,
+  colaborador: Pick<Colaborador, "tipoContrato" | "ativo">,
+) => void;
 
 // Acesso ao banco. O usuarioId vai nas alterações para a auditoria
 export interface IColaboradorRepository {
@@ -29,7 +33,8 @@ export interface IColaboradorRepository {
   buscarPorId(id: number): Promise<Colaborador | null>;
   criar(dados: ColaboradorInput, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador>;
   editar(id: number, dados: ColaboradorInput, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador | null>; // null = não existe
-  alterarStatus(id: number, ativo: boolean, usuarioId: number): Promise<Colaborador | null>; // null = não existe
+  // validarCargo só é chamado ao reativar
+  alterarStatus(id: number, ativo: boolean, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador | null>; // null = não existe
 }
 
 // Regras de negócio. O perfil decide se o salário aparece

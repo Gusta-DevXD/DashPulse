@@ -1,7 +1,8 @@
 import { AppError } from "../../../shared/errors/app-error.js";
+import { CARGA_MAXIMA_ESTAGIO } from "../../../shared/regras/estagio.js";
 import { IdSchema } from "../../../shared/validation/id.js";
 import { CargoSchema, type CargoInput } from "../dto/cargo.dto.js";
-import type { Cargo, ICargoRepository, ICargoService } from "../interfaces/cargo.interfaces.js";
+import type { Cargo, ICargoRepository, ICargoService, ValidarEstagiarios } from "../interfaces/cargo.interfaces.js";
 
 // Códigos de erro do Postgres que viram 409
 const NOME_REPETIDO = "23505"; // violação de UNIQUE
@@ -37,7 +38,7 @@ export class CargoService implements ICargoService {
 
     let cargo: Cargo | null;
     try {
-      cargo = await this.cargoRepository.editar(cargoId, novosDados, usuarioId);
+      cargo = await this.cargoRepository.editar(cargoId, novosDados, usuarioId, this.regraDeEstagio(novosDados));
     } catch (erro) {
       throw this.traduzirNomeRepetido(erro);
     }
@@ -79,6 +80,15 @@ export class CargoService implements ICargoService {
       throw new AppError(400, "VALIDACAO_INVALIDA", resultado.error.issues[0]!.message);
     }
     return resultado.data;
+  }
+
+  // O repository chama esta função dentro da transação
+  private regraDeEstagio(dados: CargoInput): ValidarEstagiarios {
+    return (temEstagiarioAtivo) => {
+      if (temEstagiarioAtivo && dados.cargaHorariaSemanal > CARGA_MAXIMA_ESTAGIO) {
+        throw new AppError(409, "CARGA_DE_ESTAGIO", "Há estagiários neste cargo: a carga horária não pode passar de 30 horas.");
+      }
+    };
   }
 
   private naoEncontrado(): AppError {

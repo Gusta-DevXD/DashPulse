@@ -53,7 +53,8 @@ export class ColaboradorRepository implements IColaboradorRepository {
 
   async criar(dados: ColaboradorInput, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador> {
     return emTransacao(async (client) => {
-      validarCargo(await lerCargaHoraria(client, dados.cargoId));
+      const carga = await lerCargaHoraria(client, dados.cargoId);
+      validarCargo(carga, { tipoContrato: dados.tipoContrato, ativo: true }); // todo cadastro nasce ativo
 
       const { rows } = await client.query<Colaborador>(
         `INSERT INTO "Colaborador"
@@ -72,10 +73,11 @@ export class ColaboradorRepository implements IColaboradorRepository {
   async editar(id: number, dados: ColaboradorInput, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador | null> {
     return emTransacao(async (client) => {
       // Primeiro vê se existe, para responder 404 antes de reclamar do cargo
-      const existe = await client.query(`SELECT 1 FROM "Colaborador" WHERE id = $1 FOR UPDATE`, [id]);
-      if (!existe.rowCount) return null;
+      const atual = await client.query<{ ativo: boolean }>(`SELECT ativo FROM "Colaborador" WHERE id = $1 FOR UPDATE`, [id]);
+      if (!atual.rows[0]) return null;
 
-      validarCargo(await lerCargaHoraria(client, dados.cargoId));
+      const carga = await lerCargaHoraria(client, dados.cargoId);
+      validarCargo(carga, { tipoContrato: dados.tipoContrato, ativo: atual.rows[0].ativo });
 
       const { rows } = await client.query<Colaborador>(
         `UPDATE "Colaborador"
@@ -91,8 +93,21 @@ export class ColaboradorRepository implements IColaboradorRepository {
     });
   }
 
-  async alterarStatus(id: number, ativo: boolean, usuarioId: number): Promise<Colaborador | null> {
+  async alterarStatus(id: number, ativo: boolean, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador | null> {
     return emTransacao(async (client) => {
+      // Ao reativar, o cargo pode ter passado do limite enquanto a pessoa estava fora
+      if (ativo) {
+        const atual = await client.query<Pick<Colaborador, "tipoContrato" | "cargoId">>(
+          `SELECT "tipoContrato", "cargoId" FROM "Colaborador" WHERE id = $1 FOR UPDATE`,
+          [id],
+        );
+        const pessoa = atual.rows[0];
+        if (!pessoa) return null;
+
+        const carga = await lerCargaHoraria(client, pessoa.cargoId);
+        validarCargo(carga, { tipoContrato: pessoa.tipoContrato, ativo });
+      }
+
       const { rows } = await client.query<Colaborador>(
         `UPDATE "Colaborador" SET ativo = $1 WHERE id = $2 RETURNING ${COLUNAS}`,
         [ativo, id],
