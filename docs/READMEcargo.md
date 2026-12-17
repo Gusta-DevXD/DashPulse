@@ -2,7 +2,7 @@
 
 Primeiro módulo de negócio do DashPulse (RF15), protegido por login e perfil, com registro de quem criou, editou ou excluiu (RF05).
 
-> **Status:** planejado. As tabelas `Cargo` e `LogAuditoria` já existem no banco, então não há migração.
+> **Status:** implementado. As tabelas `Cargo` e `LogAuditoria` já existiam no banco, então não houve migração.
 
 ## Rotas e permissões
 
@@ -20,10 +20,26 @@ Sem token a resposta é `401`. `FUNCIONARIO` não acessa nenhuma rota (`403`), p
 
 | Campo | Regra |
 |---|---|
-| `nome` | Obrigatório, sem espaços nas pontas, único |
-| `descricao` | Opcional |
+| `nome` | Obrigatório, até 100 caracteres, sem espaços nas pontas, único. Precisa ter um caractere visível |
+| `descricao` | Opcional, até 500 caracteres. Vazia vira `null` |
 | `salarioReferencia` | Positivo, até 2 casas decimais. Devolvido como texto (ex.: `"3500.00"`) |
 | `cargaHorariaSemanal` | Inteiro de 1 a 44 |
+
+O caractere nulo (`\u0000`) é recusado nos dois campos de texto.
+
+Exemplo de corpo para `POST` e `PUT`:
+
+```json
+{ "nome": "Analista", "descricao": "Analista de RH", "salarioReferencia": 3500, "cargaHorariaSemanal": 40 }
+```
+
+O `PUT` substitui o cargo inteiro: sem `descricao`, a descrição atual é apagada.
+
+## Limitações conhecidas
+
+- O nome único diferencia maiúsculas: "Analista" e "analista" são dois cargos.
+- Um caractere invisível no meio do nome é aceito, então dois cargos podem parecer iguais na tela.
+- O `id` na URL aceita formas como `0x1` e `1e0`, lidas como `1`.
 
 ## Decisões
 
@@ -35,29 +51,29 @@ Sem token a resposta é `401`. `FUNCIONARIO` não acessa nenhuma rota (`403`), p
 
 Cada etapa é um commit e compila sozinha.
 
-- [ ] **Etapa 1: base compartilhada** (login e `/me` continuam iguais)
+- [x] **Etapa 1: base compartilhada** (login e `/me` continuam iguais)
   - `src/shared/database/pool.ts`: um único `Pool`, com o tratamento de `error`
   - `src/modules/auth/autenticar.ts`: o `autenticar` pronto, para qualquer módulo usar
   - `src/shared/database/auditoria.ts`: função `registrarAuditoria`
   - Commit: `refactor: compartilha pool e autenticação entre módulos`
 
-- [ ] **Etapa 2: contratos e validação**
+- [x] **Etapa 2: contratos e validação**
   - `modules/cargo/dto/cargo.dto.ts` e `modules/cargo/interfaces/cargo.interfaces.ts`
   - Commit: `feat: adiciona validação e contratos de cargo`
 
-- [ ] **Etapa 3: repository**
+- [x] **Etapa 3: repository**
   - `modules/cargo/repositories/cargo.repository.ts`: SQL e auditoria em transação
   - Commit: `feat: adiciona repositório de cargos com auditoria`
 
-- [ ] **Etapa 4: service**
+- [x] **Etapa 4: service**
   - `modules/cargo/services/cargo.service.ts`: validação, 404 e 409
   - Commit: `feat: adiciona regras de negócio de cargos`
 
-- [ ] **Etapa 5: controller e rotas**
+- [x] **Etapa 5: controller e rotas**
   - `cargo.controller.ts`, `cargo.routes.ts` e registro em `server.ts`
   - Commit: `feat: adiciona rotas de cargos`
 
-- [ ] **Etapa 6: documentação final**
+- [x] **Etapa 6: documentação final**
   - Este arquivo, `README.md` e `CLAUDE.md`
   - Commit: `docs: documenta o CRUD de cargos`
 

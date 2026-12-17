@@ -2,7 +2,7 @@
 
 Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar neste repositório.
 
-O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token e autorização por perfil; os módulos de negócio ainda não foram implementados e o frontend é o modelo inicial do Vite.
+O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil e o CRUD de cargos; os demais módulos de negócio ainda não foram implementados e o frontend é o modelo inicial do Vite.
 
 ## Documentação
 
@@ -10,6 +10,7 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 - `docs/readmeDashPulse.md`: requisitos funcionais (RF01–RF44, marcados como MVP / Fase 2 / 2ª etapa) e acesso por perfil. **É a fonte do que construir.**
 - `docs/READMELogin.md`: como o login foi implementado, passo a passo, com os casos de teste manual.
 - `docs/READMEmiddleware.md`: `autenticar` / `autorizar`, as decisões deles e como proteger uma rota.
+- `docs/READMEcargo.md`: rotas, campos e limitações do CRUD de cargos.
 
 Se algum README divergir do código, vale o código.
 
@@ -69,6 +70,7 @@ O `package.json` tem `"type": "module"` e o `tsconfig.json` usa `module: nodenex
 src/
 ├── config/env.ts
 ├── shared/
+│   ├── database/           # pool.ts, transacao.ts, auditoria.ts
 │   ├── errors/app-error.ts
 │   └── middlewares/error-handler.ts
 ├── modules/<modulo>/
@@ -83,9 +85,9 @@ src/
 └── server.ts            # monta os módulos; o errorHandler vem por último
 ```
 
-`modules/auth` é o único módulo por enquanto e é o modelo para os próximos:
+Há dois módulos: `auth` e `cargo`. Use `cargo` como modelo para um CRUD:
 
-- `authRoutes(authService?)` cria o repository e os providers concretos, injeta pelos construtores e aceita um service substituto.
+- `cargoRoutes(cargoService?)` cria o repository e o service, injeta pelos construtores e aceita um service substituto.
 - Services dependem apenas de `interfaces/`, não de classes concretas. Peça só os métodos usados (`Pick<...>`, como em `criarAutenticar`).
 - Controllers repassam o `req.body`; o service valida. Não têm `try/catch`.
 - Respostas usam o envelope `{ ok: true, data }` ou `{ ok: false, error }`.
@@ -98,8 +100,9 @@ O service converte o e-mail para minúsculas antes de uma busca exata, então os
 **Uma rota nova é pública até receber o `autenticar`.**
 
 ```ts
-const autenticar = criarAutenticar(tokenProvider, usuarioRepository);
-router.post("/", autenticar, autorizar("ADMIN", "RH"), controller.criar);
+import { autenticar } from "../../auth/autenticar.js"; // já montado
+
+router.post("/", autenticar, autorizar("ADMIN", "RH"), controller.criar.bind(controller));
 ```
 
 - `POST /api/auth/login` (pública, 5 tentativas falhas a cada 15 min por IP) devolve um JWT (HS256, 24h). `GET /api/auth/me` é protegida.
@@ -113,7 +116,8 @@ O Prisma 8 (RC) é usado só para o contrato e as migrações. As consultas em e
 
 - `prisma/schema.prisma` é a fonte da verdade; `prisma/schema.json` e `schema.d.ts` são gerados, não edite.
 - Tabelas e colunas mantêm as maiúsculas do Prisma e precisam de aspas duplas no SQL: `"Usuario"`, `"senhaHash"`.
-- `Cargo`, `Colaborador` e `LogAuditoria` existem no schema, mas nenhum código usa ainda.
+- Todos os módulos usam o `pool` de `shared/database/pool.ts`. Alterações com auditoria (RF05) rodam em `emTransacao` e chamam `registrarAuditoria` com o mesmo `client`.
+- `Colaborador` existe no schema, mas nenhum código usa ainda.
 
 ### Frontend (React 19, Vite)
 
