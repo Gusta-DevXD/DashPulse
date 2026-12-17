@@ -134,3 +134,17 @@ Encontrados em testes em 17/12/2026, ainda não corrigidos. Remova cada linha qu
 - Nomes do domínio, comentários, mensagens da API e documentação são em português (`buscarPorEmail`, `senhaHash`, `perfil`). Comentários são breves e explicam o funcionamento do código.
 - Uma branch por tarefa (`feat/...`, `fix/...`), mantendo a `main` funcionando. Commits pequenos com os prefixos `chore:`, `feat:`, `fix:`, `refactor:` ou `docs:`; tags marcam as entregas.
 - Comandos do Prisma recriam `.agents/`, `.claude/`, `.cursor/` e `.devin/`. Elas estão no `.gitignore` de propósito e não devem ser commitadas, então o que for colocado em `.claude/` não é compartilhado pelo git.
+
+## Agent skills
+
+### Issue tracker
+
+As tarefas ficam no GitHub Issues de `Gusta-DevXD/DashPulse`. Veja `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Etiquetas padrão: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. Veja `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Contexto único: `GLOSSARY.md` e `docs/adr/` na raiz. Veja `docs/agents/domain.md`.
