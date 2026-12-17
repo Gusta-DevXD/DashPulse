@@ -1,5 +1,6 @@
 import { AppError } from "../../../shared/errors/app-error.js";
-import { CargoIdSchema, CargoSchema, type CargoInput } from "../dto/cargo.dto.js";
+import { IdSchema } from "../../../shared/validation/id.js";
+import { CargoSchema, type CargoInput } from "../dto/cargo.dto.js";
 import type { Cargo, ICargoRepository, ICargoService } from "../interfaces/cargo.interfaces.js";
 
 // Códigos de erro do Postgres que viram 409
@@ -64,7 +65,7 @@ export class CargoService implements ICargoService {
 
   // Converte o texto da URL em número, ou responde 400
   private validarId(id: unknown): number {
-    const resultado = CargoIdSchema.safeParse(id);
+    const resultado = IdSchema.safeParse(id);
     if (!resultado.success) {
       throw new AppError(400, "VALIDACAO_INVALIDA", resultado.error.issues[0]!.message);
     }
