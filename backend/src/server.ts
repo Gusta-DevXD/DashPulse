@@ -3,6 +3,7 @@ import { env } from "./config/env.js";
 import { errorHandler } from "./shared/middlewares/error-handler.js";
 import { authRoutes } from "./modules/auth/routes/auth.routes.js";
 import { cargoRoutes } from "./modules/cargo/routes/cargo.routes.js";
+import { colaboradorRoutes } from "./modules/colaborador/routes/colaborador.routes.js";
 
 const app = express();
 app.use(express.json());
@@ -13,6 +14,7 @@ app.get("/saude", (_req, res) => {
 
 app.use("/api/auth", authRoutes());
 app.use("/api/cargos", cargoRoutes());
+app.use("/api/colaboradores", colaboradorRoutes());
 
 app.use(errorHandler);
 

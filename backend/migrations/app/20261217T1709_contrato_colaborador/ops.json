@@ -1,0 +1,275 @@
+[
+  {
+    "id": "column.public.Colaborador.dataFim",
+    "label": "Add column \"dataFim\" to \"Colaborador\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "dataFim",
+        "table": "Colaborador"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"dataFim\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Colaborador",
+          "dataFim"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"dataFim\" on \"Colaborador\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"dataFim\"",
+        "sql": "ALTER TABLE \"public\".\"Colaborador\" ADD COLUMN \"dataFim\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"dataFim\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Colaborador",
+          "dataFim"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"dataFim\" on \"Colaborador\""
+        }
+      },
+      {
+        "description": "verify column \"dataFim\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Colaborador",
+          "dataFim",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.Colaborador.salario",
+    "label": "Add column salario to Colaborador",
+    "summary": "Adds column salario to table Colaborador",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Colaborador"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"salario\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Colaborador",
+          "salario"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"salario\" on \"Colaborador\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"salario\"",
+        "sql": "ALTER TABLE \"public\".\"Colaborador\" ADD COLUMN \"salario\" numeric(10,2) DEFAULT (0) NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"salario\"",
+        "sql": "ALTER TABLE \"public\".\"Colaborador\" ALTER COLUMN \"salario\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"salario\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Colaborador",
+          "salario"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"salario\" on \"Colaborador\""
+        }
+      },
+      {
+        "description": "verify column \"salario\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Colaborador",
+          "salario",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"salario\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "Colaborador",
+          "salario"
+        ]
+      },
+      {
+        "description": "verify column \"salario\" has type \"numeric(10,2)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Colaborador",
+          "salario",
+          "numeric(10,2)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.Colaborador.tipoContrato",
+    "label": "Add column tipoContrato to Colaborador",
+    "summary": "Adds column tipoContrato to table Colaborador",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "tipoContrato",
+        "table": "Colaborador"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"tipoContrato\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Colaborador",
+          "tipoContrato"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"tipoContrato\" on \"Colaborador\""
+        }
+      },
+      {
+        "description": "ensure table \"Colaborador\" is empty before adding NOT NULL column without default",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"Colaborador\" LIMIT 1) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "Colaborador",
+            "column": "tipoContrato",
+            "reason": "newField"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"tipoContrato\"",
+        "sql": "ALTER TABLE \"public\".\"Colaborador\" ADD COLUMN \"tipoContrato\" text NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"tipoContrato\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Colaborador",
+          "tipoContrato"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"tipoContrato\" on \"Colaborador\""
+        }
+      },
+      {
+        "description": "verify column \"tipoContrato\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Colaborador",
+          "tipoContrato",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"tipoContrato\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Colaborador",
+          "tipoContrato",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Colaborador.Colaborador_tipoContrato_check_1f3058cc",
+    "label": "Add check constraint \"Colaborador_tipoContrato_check_1f3058cc\" on \"Colaborador\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Colaborador_tipoContrato_check_1f3058cc",
+        "table": "Colaborador"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Colaborador_tipoContrato_check_1f3058cc\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Colaborador_tipoContrato_check_1f3058cc",
+          "public",
+          "\"public\".\"Colaborador\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Colaborador_tipoContrato_check_1f3058cc\" on \"Colaborador\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Colaborador_tipoContrato_check_1f3058cc\"",
+        "sql": "ALTER TABLE \"public\".\"Colaborador\" ADD CONSTRAINT \"Colaborador_tipoContrato_check_1f3058cc\" CHECK (\"tipoContrato\" IN ('CLT', 'ESTAGIO'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Colaborador_tipoContrato_check_1f3058cc\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Colaborador_tipoContrato_check_1f3058cc",
+          "public",
+          "\"public\".\"Colaborador\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

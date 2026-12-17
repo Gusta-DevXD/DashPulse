@@ -2,7 +2,7 @@ import { registrarAuditoria } from "../../../shared/database/auditoria.js";
 import { pool } from "../../../shared/database/pool.js";
 import { emTransacao } from "../../../shared/database/transacao.js";
 import type { CargoInput } from "../dto/cargo.dto.js";
-import type { Cargo, ICargoRepository } from "../interfaces/cargo.interfaces.js";
+import type { Cargo, ICargoRepository, ValidarEstagiarios } from "../interfaces/cargo.interfaces.js";
 
 // Colunas devolvidas em todas as consultas. O pg já entrega o numeric como texto
 const COLUNAS = `id, nome, descricao, "salarioReferencia", "cargaHorariaSemanal"`;
@@ -34,7 +34,12 @@ export class CargoRepository implements ICargoRepository {
     });
   }
 
-  async editar(id: number, dados: CargoInput, usuarioId: number): Promise<Cargo | null> {
+  async editar(
+    id: number,
+    dados: CargoInput,
+    usuarioId: number,
+    validarEstagiarios: ValidarEstagiarios,
+  ): Promise<Cargo | null> {
     return emTransacao(async (client) => {
       const { rows } = await client.query<Cargo>(
         `UPDATE "Cargo"
@@ -44,6 +49,14 @@ export class CargoRepository implements ICargoRepository {
       );
       const cargo = rows[0];
       if (!cargo) return null; // não existe: nada mudou, então nada a registrar
+
+      // A checagem vem depois do UPDATE, que já travou o cargo: um estagiário
+      // sendo cadastrado ao mesmo tempo termina antes e aparece aqui
+      const estagiarios = await client.query(
+        `SELECT 1 FROM "Colaborador" WHERE "cargoId" = $1 AND "tipoContrato" = 'ESTAGIO' AND ativo LIMIT 1`,
+        [id],
+      );
+      validarEstagiarios(estagiarios.rows.length > 0);
 
       await registrarAuditoria(client, { usuarioId, acao: "EDITAR", entidade: "Cargo", entidadeId: id });
       return cargo;

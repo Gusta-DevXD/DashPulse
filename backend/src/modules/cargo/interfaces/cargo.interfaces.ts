@@ -9,12 +9,16 @@ export interface Cargo {
   cargaHorariaSemanal: number;
 }
 
+// O repository descobre se há estagiário ativo no cargo e o service decide.
+// Se lançar erro, a edição é desfeita
+export type ValidarEstagiarios = (temEstagiarioAtivo: boolean) => void;
+
 // Acesso ao banco. O usuarioId vai nas alterações para a auditoria
 export interface ICargoRepository {
   listar(): Promise<Cargo[]>;
   buscarPorId(id: number): Promise<Cargo | null>;
   criar(dados: CargoInput, usuarioId: number): Promise<Cargo>;
-  editar(id: number, dados: CargoInput, usuarioId: number): Promise<Cargo | null>; // null = não existe
+  editar(id: number, dados: CargoInput, usuarioId: number, validarEstagiarios: ValidarEstagiarios): Promise<Cargo | null>; // null = não existe
   excluir(id: number, usuarioId: number): Promise<boolean>; // false = não existe
 }
 

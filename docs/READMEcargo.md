@@ -11,8 +11,8 @@ Primeiro módulo de negócio do DashPulse (RF15), protegido por login e perfil, 
 | `GET /api/cargos` | ADMIN, RH, FINANCEIRO, GESTOR | 200 |
 | `GET /api/cargos/:id` | ADMIN, RH, FINANCEIRO, GESTOR | 200, 404 |
 | `POST /api/cargos` | ADMIN, RH | 201, 400, 409 (nome repetido) |
-| `PUT /api/cargos/:id` | ADMIN, RH | 200, 400, 404, 409 |
-| `DELETE /api/cargos/:id` | ADMIN, RH | 200, 404, 409 (há colaborador no cargo) |
+| `PUT /api/cargos/:id` | ADMIN, RH | 200, 400, 404, 409 (nome repetido ou carga acima de 30h com estagiário ativo) |
+| `DELETE /api/cargos/:id` | ADMIN, RH | 200, 404, 409 (há colaborador no cargo, ativo ou não) |
 
 Sem token a resposta é `401`. `FUNCIONARIO` não acessa nenhuma rota (`403`), porque o cargo tem salário de referência.
 
@@ -24,6 +24,8 @@ Sem token a resposta é `401`. `FUNCIONARIO` não acessa nenhuma rota (`403`), p
 | `descricao` | Opcional, até 500 caracteres. Vazia vira `null` |
 | `salarioReferencia` | Positivo, até 2 casas decimais. Devolvido como texto (ex.: `"3500.00"`) |
 | `cargaHorariaSemanal` | Inteiro de 1 a 44 |
+
+Com estagiário ativo no cargo, a carga não pode passar de 30 horas. Veja [READMEcolaborador.md](READMEcolaborador.md).
 
 O caractere nulo (`\u0000`) é recusado nos dois campos de texto.
 
@@ -79,6 +81,5 @@ Cada etapa é um commit e compila sozinha.
 
 ## Fora do escopo
 
-- Colaboradores
 - Paginação
 - Histórico dos valores alterados (RF16)
