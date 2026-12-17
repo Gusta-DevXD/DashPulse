@@ -37,7 +37,7 @@ Tudo fica em `backend/src/modules/auth/`, exceto o tratamento de erros, que é c
 | `middlewares/autenticar.middleware.ts` | Identifica o usuário e preenche `req.usuario` |
 | `middlewares/autorizar.middleware.ts` | Confere se o perfil de `req.usuario` pode acessar a rota |
 | `controllers/auth.controller.ts` | `login` e `me` |
-| `routes/auth.routes.ts` | Cria as dependências, monta o `autenticar` e define as rotas |
+| `routes/auth.routes.ts` | Define as rotas de login e `/me` |
 | `src/shared/errors/app-error.ts` | Erro com status HTTP, usado pelos middlewares |
 | `src/shared/middlewares/error-handler.ts` | Transforma o erro lançado na resposta `{ ok: false, error }` |
 
@@ -134,10 +134,10 @@ Erros que não são `AppError`, como o banco fora do ar, viram `500 Erro interno
 
 **Toda rota nova é pública até receber o `autenticar`.**
 
-O `autenticar` é criado injetando as dependências dele, como em `auth.routes.ts`. O `autorizar` é só importar e chamar:
+O `autenticar` já vem montado em `modules/auth/autenticar.ts`; é só importar. O `autorizar` também:
 
 ```ts
-const autenticar = criarAutenticar(tokenProvider, usuarioRepository);
+import { autenticar } from "../../auth/autenticar.js";
 
 // Qualquer usuário logado
 router.get("/perfil", autenticar, controller.perfil);

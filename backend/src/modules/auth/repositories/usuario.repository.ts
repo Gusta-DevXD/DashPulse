@@ -1,17 +1,6 @@
-import { Pool } from "pg";
-import { env } from "../../../config/env.js";
 import type { IUsuarioRepository, UsuarioAutenticado, UsuarioRepositoryData } from "../interfaces/auth.interfaces.js";
-
-const pool = new Pool({
-  connectionString: env.DATABASE_URL,
-});
-
-// Uma conexão parada no pool pode cair (ex: o banco reiniciou) e emitir "error".
-// Sem alguém ouvindo, o Node encerra o processo. O pool já descarta essa
-// conexão e abre outra na próxima consulta, então aqui basta registrar
-pool.on("error", (erro) => {
-  console.error("Conexão com o banco perdida:", erro.message);
-});
+// Pool compartilhado, já com tempo limite e tratamento de queda
+import { pool } from "../../../shared/database/pool.js";
 
 /**
  * Repositório de usuário (SRP - Single Responsibility Principle).

@@ -2,7 +2,7 @@
 
 Sistema web de gestão de **RH e financeiro** para empresas. Reúne colaboradores, cargos, ponto, férias, exames, pagamentos, vales, contas a pagar e calendário, com acesso por perfil de usuário.
 
-> **Status:** em desenvolvimento. O login (e-mail e senha, token JWT) e a proteção de rotas por token e perfil já funcionam. Os demais módulos estão planejados.
+> **Status:** em desenvolvimento. O login, a proteção de rotas por token e perfil e o cadastro de cargos já funcionam. Os demais módulos estão planejados.
 
 ## Sumário
 - [Tecnologias](#tecnologias)
@@ -46,7 +46,7 @@ Nas rotas protegidas, o middleware `autenticar` confere o token e o `autorizar` 
 | Gestor | Consultas e aprovações de colaboradores |
 | Funcionário | Apenas os próprios dados |
 
-**Módulos planejados:** colaboradores, cargos, férias e afastamentos, exames e ASO, ponto e banco de horas, faltas e atestados, pagamentos, vales e benefícios, contas a pagar, comprovantes, calendário e relatórios.
+**Módulos planejados:** colaboradores, férias e afastamentos, exames e ASO, ponto e banco de horas, faltas e atestados, pagamentos, vales e benefícios, contas a pagar, comprovantes, calendário e relatórios.
 
 **Estrutura do módulo de autenticação** (`backend/src/modules/auth/`)
 
@@ -165,6 +165,18 @@ Rota protegida. Envie o token do login no cabeçalho `Authorization: Bearer <acc
 | 200 | Retorna `{ ok: true, data: { id, email, perfil } }` |
 | 401 | Sem token, token inválido ou expirado, ou usuário desativado |
 
+### Cargos
+
+Rotas protegidas: envie `Authorization: Bearer <accessToken>`.
+
+| Rota | Perfis | Sucesso |
+|---|---|---|
+| `GET /api/cargos` e `GET /api/cargos/:id` | Admin, RH, Financeiro, Gestor | 200 |
+| `POST /api/cargos` | Admin, RH | 201 |
+| `PUT /api/cargos/:id` e `DELETE /api/cargos/:id` | Admin, RH | 200 |
+
+Erros: 400 (dados ou id inválidos), 401 (sem token válido), 403 (perfil sem permissão), 404 (cargo não encontrado) e 409 (nome repetido ou cargo com colaboradores). Campos e regras em [docs/READMEcargo.md](docs/READMEcargo.md).
+
 ## Solução de problemas
 
 **O login responde "E-mail ou senha inválidos" (401)**
@@ -194,7 +206,7 @@ Rota protegida. Envie o token do login no cabeçalho `Authorization: Bearer <acc
 ## Próximos passos
 
 1. Ajustes: aviso de porta ocupada, e-mail com espaços no login, 404 em JSON e `/saude` conferindo o banco.
-2. CRUD de cargos e colaboradores, com registro de auditoria.
+2. CRUD de colaboradores, com registro de auditoria.
 3. Logout e sessão com refresh token.
 4. Front-end: login, menu lateral por perfil e tela de colaboradores.
 
