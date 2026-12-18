@@ -1,5 +1,6 @@
 import { AppError } from "../../../shared/errors/app-error.js";
 import type { EnviadorEmail } from "../../../shared/email/enviador.js";
+import { emSegundoPlano } from "../../../shared/tarefas/segundo-plano.js";
 import { DefinirSenhaSchema, EsqueciSenhaSchema, TrocarSenhaSchema } from "../dto/senha.dto.js";
 import type {
   IHashProvider,
@@ -29,8 +30,10 @@ export class SenhaService implements ISenhaService {
     const resultado = EsqueciSenhaSchema.safeParse(dados);
     if (!resultado.success) throw new AppError(400, "VALIDACAO_INVALIDA", "Informe um e-mail válido.");
 
-    this.enviarRedefinicao(resultado.data.email, ip).catch((erro) =>
-      console.error("Falha ao enviar o link de senha:", erro instanceof Error ? erro.message : erro),
+    emSegundoPlano(
+      this.enviarRedefinicao(resultado.data.email, ip).catch((erro) =>
+        console.error("Falha ao enviar o link de senha:", erro instanceof Error ? erro.message : erro),
+      ),
     );
   }
 

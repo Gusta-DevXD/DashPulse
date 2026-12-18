@@ -1,0 +1,10 @@
+# Nada disso entra na imagem. Os .env têm senhas e nunca podem ir junto
+.git
+**/node_modules
+**/dist
+**/.env*
+**/uploads
+**/.agents
+**/.claude
+**/.cursor
+**/.devin

@@ -10,7 +10,7 @@ Sistema web completo para gestão de recursos humanos e financeiro de empresas, 
 | **Back-end** | Node.js, TypeScript, Express, Zod, Prisma 8 ORM (RC), pg (node-postgres) |
 | **Banco de dados** | PostgreSQL com Prisma 8 (contracts + migrações TypeScript) |
 | **Autenticação** | bcrypt (hash), jsonwebtoken (JWT) |
-| **Infraestrutura** | Docker e docker-compose; Vercel para hospedar o front-end |
+| **Infraestrutura** | Docker e docker-compose; em produção a API entrega também o front-end |
 
 ---
 
