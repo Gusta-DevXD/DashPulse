@@ -16,4 +16,7 @@ export const BOTAO_PERIGO =
 export const CARTAO = 'rounded-xl border border-linha bg-cartao'
 // Em tela estreita a tabela rola de lado, dentro do cartão
 export const TABELA = `overflow-x-auto ${CARTAO}`
+export const CABECALHO = 'border-b border-linha text-sm text-suave'
 export const CELULA = 'px-4 py-3 align-top'
+// Status em forma de etiqueta. O texto diz o status: a cor só reforça
+export const ETIQUETA = 'inline-block rounded-full px-2.5 py-0.5 text-sm font-medium'

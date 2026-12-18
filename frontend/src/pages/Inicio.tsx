@@ -1,4 +1,5 @@
 import type { Usuario } from '../api/api'
+import Titulo from '../components/Titulo'
 import { CARTAO } from '../estilos'
 import { NOMES_PERFIS } from '../paginas'
 
@@ -6,10 +7,7 @@ import { NOMES_PERFIS } from '../paginas'
 export default function Inicio({ usuario }: { usuario: Usuario }) {
   return (
     <>
-      <div className="rounded-xl bg-principal p-8 text-sobre-principal">
-        <h1 className="text-4xl font-semibold">Olá!</h1>
-        <p className="mt-2 text-lg">Este é o DashPulse, a gestão de RH e financeiro.</p>
-      </div>
+      <Titulo titulo="Olá!" subtitulo="Este é o DashPulse, a gestão de RH e financeiro." />
 
       <section
         aria-labelledby="sua-conta"

@@ -3,9 +3,9 @@ import { Link, useLocation } from 'react-router'
 import { ApiError } from '../api/api'
 import { listarCargos, type Cargo } from '../api/cargos'
 import Falha from '../components/Falha'
+import Titulo from '../components/Titulo'
 import { dinheiro } from '../formato'
-import { BOTAO, CELULA, FOCO, TABELA } from '../estilos'
-
+import { BOTAO, CABECALHO, CELULA, FOCO, TABELA } from '../estilos'
 
 // Fora do componente, a função é sempre a mesma: o foco vai para o aviso uma vez só
 const focar = (elemento: HTMLElement | null) => elemento?.focus()
@@ -30,16 +30,13 @@ export default function Cargos({ podeAlterar }: { podeAlterar: boolean }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 id="titulo-cargos" className="text-3xl font-semibold">
-          Cargos
-        </h1>
+      <Titulo id="titulo-cargos" titulo="Cargos" subtitulo="Funções cadastradas na empresa.">
         {podeAlterar && (
           <Link to="/cargos/novo" className={`${BOTAO} inline-flex items-center ${FOCO}`}>
             Novo cargo
           </Link>
         )}
-      </div>
+      </Titulo>
 
       {/* Recebe o foco ao voltar do formulário, para o leitor de tela ler */}
       {aviso && (
@@ -69,16 +66,16 @@ export default function Cargos({ podeAlterar }: { podeAlterar: boolean }) {
           className={`${TABELA} ${FOCO}`}
         >
           <table className="w-full text-left">
-            <thead className="border-b border-linha">
+            <thead className={CABECALHO}>
               <tr>
-                <th scope="col" className={CELULA}>
+                <th scope="col" className={`${CELULA} font-medium`}>
                   Cargo
                 </th>
-                <th scope="col" className={CELULA}>
+                <th scope="col" className={`${CELULA} font-medium`}>
                   Carga semanal
                 </th>
                 {temSalario && (
-                  <th scope="col" className={`${CELULA} hidden text-right sm:table-cell`}>
+                  <th scope="col" className={`${CELULA} font-medium hidden text-right sm:table-cell`}>
                     Salário de referência
                   </th>
                 )}

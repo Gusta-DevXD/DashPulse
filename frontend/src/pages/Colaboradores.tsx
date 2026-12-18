@@ -5,9 +5,10 @@ import { listarCargos } from '../api/cargos'
 import { listarColaboradores, type PaginaColaboradores } from '../api/colaboradores'
 import Campo from '../components/Campo'
 import Falha from '../components/Falha'
+import Titulo from '../components/Titulo'
 import { consultaDe, enderecoDe, filtroDe, POR_PAGINA, type Situacao } from '../filtroColaboradores'
 import { data } from '../formato'
-import { BOTAO, BOTAO_SECUNDARIO, CELULA, FOCO, TABELA } from '../estilos'
+import { BOTAO, BOTAO_SECUNDARIO, CABECALHO, CARTAO, CELULA, ETIQUETA, FOCO, TABELA } from '../estilos'
 
 const CONTRATOS = { CLT: 'CLT', ESTAGIO: 'Estágio' }
 
@@ -64,11 +65,9 @@ export default function Colaboradores() {
 
   return (
     <>
-      <h1 id="titulo-colaboradores" className="text-3xl font-semibold">
-        Colaboradores
-      </h1>
+      <Titulo id="titulo-colaboradores" titulo="Colaboradores" subtitulo="Pessoas que trabalham ou já trabalharam na empresa." />
 
-      <form role="search" onSubmit={buscar} className="flex flex-wrap items-end gap-3">
+      <form role="search" onSubmit={buscar} className={`${CARTAO} flex flex-wrap items-end gap-3 p-4`}>
         <div className="min-w-48 flex-1">
           <Campo id="nome" rotulo="Nome">
             {(a) => <input {...a} ref={campoNome} type="search" maxLength={100} defaultValue={filtro.nome} />}
@@ -105,13 +104,13 @@ export default function Colaboradores() {
           className={`${TABELA} ${FOCO}`}
         >
           <table className="w-full text-left">
-            <thead className="border-b border-linha">
+            <thead className={CABECALHO}>
               <tr>
-                <th scope="col" className={CELULA}>Nome</th>
-                <th scope="col" className={`${CELULA} hidden sm:table-cell`}>Cargo</th>
-                <th scope="col" className={CELULA}>Contrato</th>
-                <th scope="col" className={`${CELULA} hidden sm:table-cell`}>Admissão</th>
-                {filtro.situacao === 'todos' && <th scope="col" className={CELULA}>Situação</th>}
+                <th scope="col" className={`${CELULA} font-medium`}>Nome</th>
+                <th scope="col" className={`${CELULA} hidden font-medium sm:table-cell`}>Cargo</th>
+                <th scope="col" className={`${CELULA} hidden font-medium sm:table-cell`}>Contrato</th>
+                <th scope="col" className={`${CELULA} hidden font-medium sm:table-cell`}>Admissão</th>
+                {filtro.situacao === 'todos' && <th scope="col" className={`${CELULA} font-medium`}>Situação</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-linha">
@@ -119,15 +118,21 @@ export default function Colaboradores() {
                 <tr key={pessoa.id}>
                   <th scope="row" className={`${CELULA} font-medium wrap-anywhere`}>
                     {pessoa.nome}
-                    {/* No celular, cargo e admissão vêm abaixo do nome */}
+                    {/* No celular, cargo, contrato e admissão vêm abaixo do nome */}
                     <span className="block text-sm font-normal text-suave sm:hidden">
-                      {cargos?.get(pessoa.cargoId)}, desde {data(pessoa.dataAdmissao)}
+                      {cargos?.get(pessoa.cargoId)}, {CONTRATOS[pessoa.tipoContrato]}, desde {data(pessoa.dataAdmissao)}
                     </span>
                   </th>
                   <td className={`${CELULA} hidden sm:table-cell`}>{cargos?.get(pessoa.cargoId)}</td>
-                  <td className={CELULA}>{CONTRATOS[pessoa.tipoContrato]}</td>
+                  <td className={`${CELULA} hidden sm:table-cell`}>{CONTRATOS[pessoa.tipoContrato]}</td>
                   <td className={`${CELULA} hidden tabular-nums sm:table-cell`}>{data(pessoa.dataAdmissao)}</td>
-                  {filtro.situacao === 'todos' && <td className={CELULA}>{pessoa.ativo ? 'Ativo' : 'Inativo'}</td>}
+                  {filtro.situacao === 'todos' && (
+                    <td className={CELULA}>
+                      <span className={`${ETIQUETA} ${pessoa.ativo ? 'bg-ok-fraco text-ok' : 'bg-linha text-suave'}`}>
+                        {pessoa.ativo ? 'Ativo' : 'Inativo'}
+                      </span>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

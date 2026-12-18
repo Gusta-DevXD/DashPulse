@@ -1,6 +1,6 @@
 import { useRef, useState, type SubmitEvent } from 'react'
 import { ApiError, entrar, type Usuario } from '../api/api'
-import { BOTAO, CAMPO, ERRO, FOCO, FUNDO } from '../estilos'
+import { BOTAO, CAMPO, CARTAO, ERRO, FOCO, FUNDO } from '../estilos'
 
 type Erros = { email?: string; senha?: string }
 
@@ -58,8 +58,8 @@ export default function Login({ aoEntrar }: { aoEntrar: (usuario: Usuario) => vo
 
   return (
     <main className={`${FUNDO} grid place-items-center p-6`}>
-      <div className="w-full max-w-sm">
-        <h1 className="text-3xl font-semibold">DashPulse</h1>
+      <div className={`${CARTAO} w-full max-w-sm p-6 sm:p-8`}>
+        <h1 className="text-3xl font-semibold text-principal">DashPulse</h1>
         <p className="mt-2 text-suave">Entre com seu e-mail e senha.</p>
 
         {/* noValidate: os avisos são os nossos, não os balões do navegador */}
