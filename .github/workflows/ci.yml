@@ -79,7 +79,7 @@ jobs:
       # O build também confere os tipos (tsc -b)
       - run: npm run build
 
-  # Constrói as imagens de produção e confere que sobem com um banco vazio
+  # Constrói as imagens de produção, confere que sobem com um banco vazio e testa o backup
   imagem:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -101,6 +101,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build --target migrar -t dashpulse-migrar .
+      - run: docker build --target backup -t dashpulse-backup .
       - run: docker build -t dashpulse .
       - run: docker run --rm --network host -e DATABASE_URL dashpulse-migrar
       # O e-mail e o endereço são de mentira: a API só exige que existam
@@ -113,11 +114,44 @@ jobs:
             -e SMTP_HOST=smtp.invalid \
             -e EMAIL_REMETENTE=ci@exemplo.invalid \
             dashpulse
+      # Testa o comando do README e deixa dados no banco para o backup
+      - name: Cria o primeiro admin
+        run: docker exec app npm run -s admin:criar:dist -- admin@exemplo.invalid
       - name: Confere a API, as telas e o desligamento
         run: |
           curl -fsS --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:3333/saude
           curl -fsS http://127.0.0.1:3333/definir-senha | grep -q "<title>DashPulse</title>"
           docker stop app
           test "$(docker inspect -f '{{.State.ExitCode}}' app)" = 0
+      - name: Faz, testa e restaura um backup
+        env:
+          BACKUP_SENHA: senha-so-do-ci
+          DESTINO: postgresql://gestao:gestao_dev@localhost:5432/restaurado
+        run: |
+          rodar() {
+            docker run --rm --network host -v backups:/backups -e DATABASE_URL -e BACKUP_SENHA dashpulse-backup "$@"
+          }
+          # Passa só se o comando falhar, e pelo motivo esperado
+          deve_falhar() {
+            motivo=$1; shift
+            if saida=$("$@" 2>&1); then echo "::error::Deveria falhar: $motivo"; exit 1; fi
+            echo "$saida"
+            grep -q "$motivo" <<<"$saida"
+          }
+
+          rodar bash /backup/fazer.sh
+          rodar bash /backup/testar.sh
+          arquivo=$(rodar ls /backups)
+
+          BACKUP_SENHA=errada deve_falhar "Senha errada" rodar bash /backup/testar.sh
+          deve_falhar "não está vazio" rodar bash /backup/restaurar.sh "$arquivo"
+
+          # Num banco vazio, o resultado precisa ser idêntico ao original
+          rodar psql "$DATABASE_URL" -c "CREATE DATABASE restaurado"
+          DATABASE_URL=$DESTINO rodar bash /backup/restaurar.sh "$arquivo"
+          rodar pg_dump --restrict-key=ci "$DATABASE_URL" > original.sql
+          rodar pg_dump --restrict-key=ci "$DESTINO" > restaurado.sql
+          grep -q admin@exemplo.invalid restaurado.sql
+          diff original.sql restaurado.sql
       - if: failure()
         run: docker logs app

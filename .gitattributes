@@ -1,0 +1,2 @@
+# Scripts sempre com LF: o CRLF do Windows os quebra dentro do contêiner
+*.sh text eol=lf

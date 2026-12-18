@@ -312,10 +312,11 @@ Nas próximas vezes, basta `git push`.
 - ✅ **Testes no GitHub Actions**
 - ✅ **Telas de cargos e colaboradores** (RF13, RF15), com menu por perfil
 - ✅ **Usuários e senhas** (RF04, RF06): convite e redefinição por e-mail, troca de senha, histórico de acessos e primeiro admin, veja [READMEusuario.md](READMEusuario.md)
+- ✅ **Backup do banco** criptografado, com restauração testada, veja [READMEbackup.md](READMEbackup.md)
 
 ### O que falta para o MVP (v0.1.0, primeira versão em uso)
 
-4. **Colocar no ar**: hospedagem da API e do banco, backup com restauração testada e importação dos colaboradores
+4. **Colocar no ar**: hospedagem da API e do banco, backup agendado e copiado para fora do servidor, e importação dos colaboradores
 
 A acessibilidade (RF44) vale desde a primeira tela.
 

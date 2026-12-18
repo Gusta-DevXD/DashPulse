@@ -1,6 +1,10 @@
-# Duas imagens saem daqui:
+# Três imagens saem daqui:
 #   docker build -t dashpulse .                             a aplicação (API + telas)
 #   docker build --target migrar -t dashpulse-migrar .      aplica as migrações no banco
+#   docker build --target backup -t dashpulse-backup .      faz o backup do banco
+
+# PostgreSQL usado no backup: não pode ser mais antigo que o do servidor
+ARG PG_VERSAO=16
 
 # Build das telas
 FROM node:24-slim AS telas
@@ -29,6 +33,18 @@ COPY backend/prisma ./prisma
 COPY --chown=node:node backend/migrations ./migrations
 USER node
 CMD ["node_modules/.bin/prisma", "db", "migrate"]
+
+# Backup do banco: usa o pg_dump e o gpg que a imagem do PostgreSQL já traz
+FROM postgres:${PG_VERSAO} AS backup
+COPY backup/ /backup/
+# A lista de tabelas que o teste exige vem dos models
+COPY backend/prisma/schema.prisma /backup/
+# Um volume novo montado aqui já nasce com este dono
+RUN mkdir /backups && chown postgres:postgres /backups
+USER postgres
+# A imagem base prepararia um servidor: aqui roda só o script
+ENTRYPOINT []
+CMD ["bash", "/backup/fazer.sh"]
 
 # Só o que a API usa para rodar
 FROM node:24-slim AS dependencias
