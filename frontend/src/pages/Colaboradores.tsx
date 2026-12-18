@@ -21,7 +21,7 @@ function contagem(total: number) {
 type Resultado = { chave: string; erro?: string; dados?: PaginaColaboradores; cargos?: Map<number, string> }
 
 export default function Colaboradores({ podeAlterar }: { podeAlterar: boolean }) {
-  // Aviso deixado pelo formulário ("Colaborador criado.")
+  // Aviso deixado pelo formulário ("Colaborador criado.") ou pela importação
   const aviso: string | undefined = useLocation().state?.aviso
   const [endereco, setEndereco] = useSearchParams()
   const filtro = filtroDe(endereco)
@@ -70,9 +70,14 @@ export default function Colaboradores({ podeAlterar }: { podeAlterar: boolean })
     <>
       <Titulo id="titulo-colaboradores" titulo="Colaboradores" subtitulo="Pessoas que trabalham ou já trabalharam na empresa.">
         {podeAlterar && (
-          <Link to="/colaboradores/novo" className={`${BOTAO} inline-flex items-center ${FOCO}`}>
-            Novo colaborador
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/colaboradores/importar" className={`${BOTAO_SECUNDARIO} ${FOCO}`}>
+              Importar planilha
+            </Link>
+            <Link to="/colaboradores/novo" className={`${BOTAO} inline-flex items-center ${FOCO}`}>
+              Novo colaborador
+            </Link>
+          </div>
         )}
       </Titulo>
 

@@ -12,7 +12,7 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 - `docs/READMEmiddleware.md`: `autenticar` / `autorizar`, as decisões deles e como proteger uma rota.
 - `docs/READMEusuario.md`: usuários, links de senha, primeiro admin e e-mail.
 - `docs/READMEcargo.md`: rotas, campos e limitações do CRUD de cargos.
-- `docs/READMEcolaborador.md`: rotas, campos, regra do estágio e limitações do CRUD de colaboradores.
+- `docs/READMEcolaborador.md`: rotas, campos, regra do estágio, importação por planilha e limitações do CRUD de colaboradores.
 - `docs/READMEbackup.md`: backup criptografado do banco, teste e restauração.
 
 Se algum README divergir do código, vale o código.
@@ -167,6 +167,7 @@ src/
 - Tela nova: entra em `PAGINAS` (`paginas.ts`, com os mesmos perfis da rota da API) e em `telas` (`App.tsx`). O menu e `podeAlterar` só organizam a interface: quem barra o acesso é a API.
 - A validação do formulário só antecipa os erros comuns; a mensagem da API é mostrada na tela. Campos usam o `Campo`, que liga rótulo, dica e erro (RF44).
 - O filtro e a página da lista de colaboradores ficam no endereço (`filtroColaboradores.ts`).
+- A importação de colaboradores lê o CSV no navegador (`importacao.ts`) e envia JSON: a API não recebe arquivos.
 - O token de acesso fica só na memória; não use `localStorage`. A renovação é uma por vez, inclusive entre abas (`navigator.locks`), e o logout avisa as outras abas (`BroadcastChannel`).
 - As cores são tokens em `index.css` (`bg-fundo`, `text-suave`, `bg-principal`...), com tema claro e escuro (`light-dark()`; a escolha do menu fica em `tema.ts`); não escreva cores do Tailwind direto nas telas (a exceção é o vermelho do botão de excluir).
 

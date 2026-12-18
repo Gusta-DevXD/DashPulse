@@ -23,6 +23,12 @@ export class ColaboradorController {
     return res.status(201).json({ ok: true, data: colaborador });
   }
 
+  // 200 mesmo com erros na lista: eles vêm em data.erros, e nada foi gravado
+  async importar(req: Request, res: Response): Promise<Response> {
+    const importacao = await this.colaboradorService.importar(req.body, req.usuario!.id);
+    return res.status(200).json({ ok: true, data: importacao });
+  }
+
   async editar(req: Request, res: Response): Promise<Response> {
     const colaborador = await this.colaboradorService.editar(req.params.id, req.body, req.usuario!.id);
     return res.status(200).json({ ok: true, data: colaborador });

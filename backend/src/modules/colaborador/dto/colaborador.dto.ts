@@ -110,6 +110,19 @@ export const StatusSchema = z.object(
   "Envie o campo ativo.",
 );
 
+// Corpo da importação. Cada colaborador é validado à parte, pelo ColaboradorSchema,
+// para a resposta juntar os erros de todos
+export const ImportacaoSchema = z.object(
+  {
+    confirmar: z.boolean("Informe confirmar como true ou false."),
+    colaboradores: z
+      .array(z.unknown(), "Envie a lista de colaboradores.")
+      .min(1, "Envie ao menos um colaborador.")
+      .max(200, "Importe no máximo 200 colaboradores por vez."),
+  },
+  "Envie os campos confirmar e colaboradores.",
+);
+
 // Filtros da listagem. Vêm da URL, então tudo chega como texto
 export const FiltroSchema = z.object({
   nome: z

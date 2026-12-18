@@ -4,12 +4,13 @@ import { VE_DADOS_RESTRITOS } from "../../../shared/regras/acesso.js";
 import { CARGA_MAXIMA_ESTAGIO } from "../../../shared/regras/estagio.js";
 import { IdSchema } from "../../../shared/validation/id.js";
 import type { Perfil } from "../../auth/interfaces/auth.interfaces.js";
-import { ColaboradorSchema, FiltroSchema, StatusSchema } from "../dto/colaborador.dto.js";
+import { ColaboradorSchema, FiltroSchema, ImportacaoSchema, StatusSchema, type ColaboradorInput } from "../dto/colaborador.dto.js";
 import type {
   Colaborador,
   ColaboradorConsulta,
   IColaboradorRepository,
   IColaboradorService,
+  Importacao,
   Pagina,
   ValidarCargo,
 } from "../interfaces/colaborador.interfaces.js";
@@ -45,6 +46,45 @@ export class ColaboradorService implements IColaboradorService {
     } catch (erro) {
       throw this.traduzirCpfRepetido(erro);
     }
+  }
+
+  // Cadastra todos ou nenhum. Sem "confirmar", só confere e devolve os erros
+  async importar(dados: unknown, usuarioId: number): Promise<Importacao> {
+    const { confirmar, colaboradores } = this.validar(ImportacaoSchema, dados);
+    const erros: Importacao["erros"] = [];
+    const validos: { indice: number; pessoa: ColaboradorInput }[] = [];
+
+    colaboradores.forEach((item, indice) => {
+      const resultado = ColaboradorSchema.safeParse(item);
+      if (resultado.success) return void validos.push({ indice, pessoa: resultado.data });
+      // Um campo pode falhar em duas regras com a mesma mensagem: o Set deixa uma só
+      const mensagens = new Set(resultado.error.issues.map((problema) => problema.message));
+      for (const mensagem of mensagens) erros.push({ indice, mensagem });
+    });
+
+    let importados: number;
+    try {
+      importados = await this.colaboradorRepository.importar(validos.map((v) => v.pessoa), usuarioId, (cargas, cpfs) => {
+        const vistos = new Set<string>();
+        for (const { indice, pessoa } of validos) {
+          if (cpfs.has(pessoa.cpf)) erros.push({ indice, mensagem: "Já existe um colaborador com esse CPF." });
+          else if (vistos.has(pessoa.cpf)) erros.push({ indice, mensagem: "Este CPF aparece mais de uma vez na lista." });
+          vistos.add(pessoa.cpf);
+
+          try {
+            this.regraDoCargo(cargas.get(pessoa.cargoId) ?? null, { tipoContrato: pessoa.tipoContrato, ativo: true });
+          } catch (erro) {
+            if (!(erro instanceof AppError)) throw erro;
+            erros.push({ indice, mensagem: erro.message });
+          }
+        }
+        return confirmar && erros.length === 0;
+      });
+    } catch (erro) {
+      // Alguém cadastrou o mesmo CPF entre a consulta e a gravação
+      throw this.traduzirCpfRepetido(erro);
+    }
+    return { importados, erros: erros.sort((a, b) => a.indice - b.indice) };
   }
 
   async editar(id: unknown, dados: unknown, usuarioId: number): Promise<Colaborador> {

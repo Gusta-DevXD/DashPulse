@@ -3,7 +3,7 @@ import { registrarAuditoria } from "../../../shared/database/auditoria.js";
 import { pool } from "../../../shared/database/pool.js";
 import { emTransacao } from "../../../shared/database/transacao.js";
 import type { ColaboradorInput, FiltroColaborador } from "../dto/colaborador.dto.js";
-import type { Colaborador, IColaboradorRepository, ValidarCargo } from "../interfaces/colaborador.interfaces.js";
+import type { AvaliarImportacao, Colaborador, IColaboradorRepository, ValidarCargo } from "../interfaces/colaborador.interfaces.js";
 
 // Colunas devolvidas em todas as consultas. As datas saem como texto, lidas em UTC,
 // para o dia não mudar conforme o fuso da máquina
@@ -36,6 +36,28 @@ function valores(dados: ColaboradorInput) {
   ];
 }
 
+// Grava um colaborador e o registro na auditoria, dentro da transação de quem chama
+async function inserir(
+  client: PoolClient,
+  dados: ColaboradorInput,
+  usuarioId: number,
+  extra: { detalhes?: Record<string, unknown> } = {},
+): Promise<Colaborador> {
+  const { rows } = await client.query<Colaborador>(
+    `INSERT INTO "Colaborador"
+       (nome, cpf, email, telefone, "dataAdmissao", "tipoContrato", salario, "dataFim", "cargoId")
+     VALUES ($1, $2, $3, $4, $5::timestamp AT TIME ZONE 'UTC', $6, $7, $8::timestamp AT TIME ZONE 'UTC', $9)
+     RETURNING ${COLUNAS}`,
+    valores(dados),
+  );
+  const colaborador = rows[0]!; // o INSERT que não falha sempre devolve a linha
+
+  await registrarAuditoria(client, {
+    usuarioId, acao: "CRIAR", entidade: "Colaborador", entidadeId: colaborador.id, ...extra,
+  });
+  return colaborador;
+}
+
 // Erros do banco (CPF repetido) sobem para o service tratar
 export class ColaboradorRepository implements IColaboradorRepository {
   // Devolve uma página e o total. Contar à parte dá o total mesmo numa página vazia
@@ -61,18 +83,28 @@ export class ColaboradorRepository implements IColaboradorRepository {
     return emTransacao(async (client) => {
       const carga = await lerCargaHoraria(client, dados.cargoId);
       validarCargo(carga, { tipoContrato: dados.tipoContrato, ativo: true }); // todo cadastro nasce ativo
+      return inserir(client, dados, usuarioId);
+    });
+  }
 
-      const { rows } = await client.query<Colaborador>(
-        `INSERT INTO "Colaborador"
-           (nome, cpf, email, telefone, "dataAdmissao", "tipoContrato", salario, "dataFim", "cargoId")
-         VALUES ($1, $2, $3, $4, $5::timestamp AT TIME ZONE 'UTC', $6, $7, $8::timestamp AT TIME ZONE 'UTC', $9)
-         RETURNING ${COLUNAS}`,
-        valores(dados),
+  // Grava a lista inteira numa transação: se uma pessoa falhar, nenhuma entra
+  async importar(lista: ColaboradorInput[], usuarioId: number, avaliar: AvaliarImportacao): Promise<number> {
+    return emTransacao(async (client) => {
+      // Trava os cargos sempre na mesma ordem, para duas importações não se bloquearem
+      const cargos = await client.query<{ id: number; cargaHorariaSemanal: number }>(
+        `SELECT id, "cargaHorariaSemanal" FROM "Cargo" WHERE id = ANY($1) ORDER BY id FOR SHARE`,
+        [lista.map((pessoa) => pessoa.cargoId)],
       );
-      const colaborador = rows[0]!; // o INSERT que não falha sempre devolve a linha
+      const cadastrados = await client.query<{ cpf: string }>(
+        `SELECT cpf FROM "Colaborador" WHERE cpf = ANY($1)`,
+        [lista.map((pessoa) => pessoa.cpf)],
+      );
 
-      await registrarAuditoria(client, { usuarioId, acao: "CRIAR", entidade: "Colaborador", entidadeId: colaborador.id });
-      return colaborador;
+      const cargas = new Map(cargos.rows.map((c) => [c.id, c.cargaHorariaSemanal]));
+      if (!avaliar(cargas, new Set(cadastrados.rows.map((c) => c.cpf)))) return 0;
+
+      for (const pessoa of lista) await inserir(client, pessoa, usuarioId, { detalhes: { origem: "importacao" } });
+      return lista.length;
     });
   }
 

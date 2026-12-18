@@ -33,7 +33,7 @@ const cargoDe30Horas = async () =>
 
 describe("colaboradores: acesso", () => {
   it("todas as rotas exigem token", async () => {
-    const rotas = [["GET", ""], ["GET", "/1"], ["POST", ""], ["PUT", "/1"], ["PATCH", "/1/status"]] as const;
+    const rotas = [["GET", ""], ["GET", "/1"], ["POST", ""], ["POST", "/importar"], ["PUT", "/1"], ["PATCH", "/1/status"]] as const;
     for (const [metodo, caminho] of rotas) {
       const r = await api.pedir(`/api/colaboradores${caminho}`, { metodo });
       assert.equal(r.status, 401, `${metodo} ${caminho}`);
@@ -211,6 +211,65 @@ describe("colaboradores: listagem", () => {
     for (const consulta of ["?porPagina=101", "?pagina=0", "?pagina=1&pagina=2", "?ativo=sim"]) {
       assert.equal((await pedir(consulta)).status, 400, consulta);
     }
+  });
+});
+
+describe("colaboradores: importação", () => {
+  const importar = (colaboradores: unknown[], confirmar = true, token = admin.token) =>
+    pedir("/importar", { metodo: "POST", token, corpo: { confirmar, colaboradores } });
+  const total = async () => (await pedir()).corpo.data.total;
+
+  it("só ADMIN e RH importam", async () => {
+    for (const perfil of PERFIS) {
+      const { token } = perfil === "ADMIN" ? admin : await logar(api, perfil);
+      const esperado = ["ADMIN", "RH"].includes(perfil) ? 200 : 403;
+      assert.equal((await importar([corpo()], false, token)).status, esperado, perfil);
+    }
+  });
+
+  it("confere sem gravar e depois grava todos, com auditoria", async () => {
+    const lista = [corpo({ dataAdmissao: "2020-05-10" }), corpo({ nome: "Bruno Reis", cpf: CPF_B })];
+
+    assert.deepEqual((await importar(lista, false)).corpo.data, { importados: 0, erros: [] });
+    assert.equal(await total(), 0);
+    assert.deepEqual(await auditoriaDe("Colaborador"), []);
+
+    assert.deepEqual((await importar(lista)).corpo.data, { importados: 2, erros: [] });
+    const { itens } = (await pedir()).corpo.data;
+    assert.deepEqual(itens.map((c: { nome: string; dataAdmissao: string }) => [c.nome, c.dataAdmissao]), [
+      ["Ana Souza", "2020-05-10"], ["Bruno Reis", "2026-03-01"],
+    ]);
+    const base = { usuarioId: admin.id, acao: "CRIAR", detalhes: { origem: "importacao" } };
+    assert.deepEqual(await auditoriaDe("Colaborador"), itens.map((c: { id: number }) => ({ ...base, entidadeId: c.id })));
+  });
+
+  it("um erro no meio da lista impede todos, inclusive CPF já cadastrado", async () => {
+    await novo();
+    const r = await importar([
+      corpo({ cpf: CPF_B }),
+      corpo(), // já está no banco
+      corpo({ cpf: CPF_C, cargoId: 999 }),
+    ]);
+
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.corpo.data, {
+      importados: 0,
+      erros: [
+        { indice: 1, mensagem: "Já existe um colaborador com esse CPF." },
+        { indice: 2, mensagem: "Cargo não encontrado." },
+      ],
+    });
+    assert.equal(await total(), 1);
+  });
+
+  it("desfaz tudo se o banco recusar uma pessoa no meio", async () => {
+    // Duas importações iguais ao mesmo tempo: uma entra inteira, a outra não deixa nada
+    const lista = [corpo(), corpo({ cpf: CPF_B }), corpo({ cpf: CPF_C })];
+    const respostas = await Promise.all([importar(lista), importar(lista)]);
+
+    assert.equal(respostas.filter((r) => r.corpo.data?.importados === 3).length, 1);
+    assert.equal(await total(), 3);
+    assert.equal((await auditoriaDe("Colaborador")).length, 3);
   });
 });
 
