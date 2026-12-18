@@ -209,7 +209,7 @@ Sem corpo e sem `Authorization`: a identificação é o cookie `refreshToken`. C
 |---|---|
 | 200 | Retorna `{ ok: true, data: { accessToken, usuario } }` e um cookie novo |
 | 401 | Sem cookie, cookie inválido, expirado ou já usado, sessão encerrada ou usuário desativado |
-| 429 | Muitas tentativas falhas em 15 minutos (30 por IP) |
+| 429 | Muitas tentativas falhas em 15 minutos (30 por IP; pedidos sem cookie não contam) |
 
 O cookie é `HttpOnly`, `Secure` e `SameSite=Strict`. Por isso o front-end precisa chamar a API pela mesma origem (proxy), e o navegador não o guarda em `http://` fora do `localhost` (o Safari, nem no `localhost`). Detalhes em [docs/READMELogin.md](docs/READMELogin.md).
 
@@ -269,8 +269,6 @@ Erros: 400 (dados ou id inválidos), 401 (sem token válido), 403 (perfil sem pe
 2. **Confira o corpo no Postman:** use `Body > raw > JSON` com os campos `email` e `senha` (não `password`).
 3. **Confira se não há outro PostgreSQL na porta 5432.** Um Postgres instalado no Windows pode responder no lugar do container, e o seed e a API acabam falando com um banco diferente do esperado.
 4. **Banco criado com outra senha:** o Docker só aplica `POSTGRES_USER` e `POSTGRES_PASSWORD` na primeira criação do volume. Para recriar do zero (apaga os dados): `docker compose down -v` e suba de novo.
-
-**O site mostra "Muitas tentativas" ao abrir:** cada visita sem login conta no limite de renovação (30 falhas por IP em 15 minutos). Use "Entrar com e-mail e senha", ou espere o prazo.
 
 **O login funciona, mas a sessão cai ao recarregar a página:** o cookie de sessão é `Secure`. Fora do `localhost` ele exige HTTPS, e o Safari não o guarda nem no `localhost`.
 

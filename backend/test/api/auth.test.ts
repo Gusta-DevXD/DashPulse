@@ -206,7 +206,12 @@ describe("limite de tentativas", () => {
   });
 
   it("limita a 30 as renovações que falham", async () => {
-    for (let i = 0; i < 30; i++) assert.equal((await renovar()).status, 401);
-    assert.equal((await renovar()).status, 429);
+    const inventado = "refreshToken=inventado";
+    for (let i = 0; i < 30; i++) assert.equal((await renovar(inventado)).status, 401);
+    assert.equal((await renovar(inventado)).status, 429);
+  });
+
+  it("não conta quem chega sem cookie, como na primeira visita ao site", async () => {
+    for (let i = 0; i < 31; i++) assert.equal((await renovar()).status, 401);
   });
 });
