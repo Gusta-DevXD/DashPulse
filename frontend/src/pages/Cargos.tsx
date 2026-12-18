@@ -2,13 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { ApiError } from '../api/api'
 import { listarCargos, type Cargo } from '../api/cargos'
+import Aviso from '../components/Aviso'
 import Falha from '../components/Falha'
 import Titulo from '../components/Titulo'
 import { dinheiro } from '../formato'
 import { BOTAO, CABECALHO, CELULA, FOCO, TABELA } from '../estilos'
-
-// Fora do componente, a função é sempre a mesma: o foco vai para o aviso uma vez só
-const focar = (elemento: HTMLElement | null) => elemento?.focus()
 
 export default function Cargos({ podeAlterar }: { podeAlterar: boolean }) {
   // Aviso deixado pelo formulário ("Cargo criado.")
@@ -38,12 +36,7 @@ export default function Cargos({ podeAlterar }: { podeAlterar: boolean }) {
         )}
       </Titulo>
 
-      {/* Recebe o foco ao voltar do formulário, para o leitor de tela ler */}
-      {aviso && (
-        <p ref={focar} tabIndex={-1} role="status" className={`rounded-md border border-principal bg-principal-fraca p-3 ${FOCO}`}>
-          {aviso}
-        </p>
-      )}
+      {aviso && <Aviso texto={aviso} />}
 
       {erro ? (
         <Falha

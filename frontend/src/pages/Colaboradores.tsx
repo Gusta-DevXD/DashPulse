@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { ApiError } from '../api/api'
 import { listarCargos } from '../api/cargos'
 import { listarColaboradores, type PaginaColaboradores } from '../api/colaboradores'
+import Aviso from '../components/Aviso'
 import Campo from '../components/Campo'
 import Falha from '../components/Falha'
 import Titulo from '../components/Titulo'
@@ -19,7 +20,9 @@ function contagem(total: number) {
 
 type Resultado = { chave: string; erro?: string; dados?: PaginaColaboradores; cargos?: Map<number, string> }
 
-export default function Colaboradores() {
+export default function Colaboradores({ podeAlterar }: { podeAlterar: boolean }) {
+  // Aviso deixado pelo formulário ("Colaborador criado.")
+  const aviso: string | undefined = useLocation().state?.aviso
   const [endereco, setEndereco] = useSearchParams()
   const filtro = filtroDe(endereco)
   const consulta = String(consultaDe(filtro))
@@ -65,7 +68,15 @@ export default function Colaboradores() {
 
   return (
     <>
-      <Titulo id="titulo-colaboradores" titulo="Colaboradores" subtitulo="Pessoas que trabalham ou já trabalharam na empresa." />
+      <Titulo id="titulo-colaboradores" titulo="Colaboradores" subtitulo="Pessoas que trabalham ou já trabalharam na empresa.">
+        {podeAlterar && (
+          <Link to="/colaboradores/novo" className={`${BOTAO} inline-flex items-center ${FOCO}`}>
+            Novo colaborador
+          </Link>
+        )}
+      </Titulo>
+
+      {aviso && <Aviso texto={aviso} />}
 
       <form role="search" onSubmit={buscar} className={`${CARTAO} flex flex-wrap items-end gap-3 p-4`}>
         <div className="min-w-48 flex-1">
@@ -117,7 +128,13 @@ export default function Colaboradores() {
               {dados.itens.map((pessoa) => (
                 <tr key={pessoa.id}>
                   <th scope="row" className={`${CELULA} font-medium wrap-anywhere`}>
-                    {pessoa.nome}
+                    {podeAlterar ? (
+                      <Link to={`/colaboradores/${pessoa.id}`} className={`text-principal underline underline-offset-4 ${FOCO}`}>
+                        {pessoa.nome}
+                      </Link>
+                    ) : (
+                      pessoa.nome
+                    )}
                     {/* No celular, cargo, contrato e admissão vêm abaixo do nome */}
                     <span className="block text-sm font-normal text-suave sm:hidden">
                       {cargos?.get(pessoa.cargoId)}, {CONTRATOS[pessoa.tipoContrato]}, desde {data(pessoa.dataAdmissao)}

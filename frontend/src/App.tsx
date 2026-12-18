@@ -4,6 +4,7 @@ import { aoEncerrarSessao, ApiError, renovarSessao, type Usuario } from './api/a
 import Layout from './components/Layout'
 import { BOTAO, FOCO, FUNDO } from './estilos'
 import CargoForm from './pages/CargoForm'
+import ColaboradorForm from './pages/ColaboradorForm'
 import Cargos from './pages/Cargos'
 import Colaboradores from './pages/Colaboradores'
 import Inicio from './pages/Inicio'
@@ -69,7 +70,7 @@ export default function App() {
   const telas: Record<string, ReactNode> = {
     '/': <Inicio usuario={usuario} />,
     '/cargos': <Cargos podeAlterar={podeAlterar(usuario.perfil)} />,
-    '/colaboradores': <Colaboradores />,
+    '/colaboradores': <Colaboradores podeAlterar={podeAlterar(usuario.perfil)} />,
   }
 
   // Só existem as rotas das telas do perfil: o resto, inclusive /login, volta ao início
@@ -83,6 +84,8 @@ export default function App() {
           <>
             <Route path="/cargos/novo" element={<CargoForm />} />
             <Route path="/cargos/:id" element={<CargoForm />} />
+            <Route path="/colaboradores/novo" element={<ColaboradorForm />} />
+            <Route path="/colaboradores/:id" element={<ColaboradorForm />} />
           </>
         )}
         <Route path="*" element={<Navigate to="/" replace />} />

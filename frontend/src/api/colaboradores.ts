@@ -17,4 +17,27 @@ export type Colaborador = {
 
 export type PaginaColaboradores = { itens: Colaborador[]; pagina: number; porPagina: number; total: number }
 
+// O que se envia para criar ou editar. A edição substitui o cadastro inteiro
+export type DadosColaborador = {
+  nome: string
+  cpf: string
+  email: string
+  telefone: string
+  dataAdmissao: string
+  dataFim: string | null
+  tipoContrato: Colaborador['tipoContrato']
+  salario: number
+  cargoId: number
+}
+
+// O id vem do endereço da página: codificado, não escapa da rota
+const rota = (id: string) => `/colaboradores/${encodeURIComponent(id)}`
+
 export const listarColaboradores = (consulta: URLSearchParams) => chamarApi<PaginaColaboradores>(`/colaboradores?${consulta}`)
+export const buscarColaborador = (id: string) => chamarApi<Colaborador>(rota(id))
+export const criarColaborador = (dados: DadosColaborador) =>
+  chamarApi<Colaborador>('/colaboradores', { method: 'POST', body: JSON.stringify(dados) })
+export const editarColaborador = (id: string, dados: DadosColaborador) =>
+  chamarApi<Colaborador>(rota(id), { method: 'PUT', body: JSON.stringify(dados) })
+export const alterarStatus = (id: string, ativo: boolean) =>
+  chamarApi<Colaborador>(`${rota(id)}/status`, { method: 'PATCH', body: JSON.stringify({ ativo }) })
