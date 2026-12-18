@@ -7,7 +7,7 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 ## Documentação
 
 - `README.md`: instalação, API e solução de problemas, para quem usa o projeto.
-- `docs/readmeDashPulse.md`: requisitos funcionais (RF01–RF44, marcados como MVP / Fase 2 / 2ª etapa) e acesso por perfil. **É a fonte do que construir.**
+- `docs/readmeDashPulse.md`: requisitos funcionais (RF01–RF44, marcados como MVP / Fase 2 / 2ª etapa / Sob demanda / Não fazer / Cortado) e acesso por perfil. **É a fonte do que construir.**
 - `docs/READMELogin.md`: como o login foi implementado, passo a passo, com os casos de teste manual.
 - `docs/READMEmiddleware.md`: `autenticar` / `autorizar`, as decisões deles e como proteger uma rota.
 - `docs/READMEcargo.md`: rotas, campos e limitações do CRUD de cargos.
@@ -20,7 +20,7 @@ Se algum README divergir do código, vale o código.
 - Perfis: `ADMIN` (tudo: configuração, usuários, permissões, relatórios), `FINANCEIRO` (pagamentos, vales, contas a pagar), `RH` (cadastro, exames, férias, faltas, ponto), `GESTOR` (consultas e aprovações), `FUNCIONARIO` (**apenas os próprios dados**, RF42).
 - RF02: sessão com expiração e logout.
 - RF05: registrar quem criou, editou ou excluiu dados (`LogAuditoria`). Edição e exclusão guardam a linha anterior em `detalhes` (`{ anterior }`); login, falha de login (só de e-mail existente), logout e reutilização de refresh token também são registrados, com o IP. Leituras não são auditadas.
-- Escopo do MVP: acesso (RF01–RF05), dashboard por perfil (RF07–RF08), colaboradores (RF12–RF14), cargos (RF15), ponto (RF21, RF22, RF24).
+- Escopo do MVP: acesso (RF01–RF06), colaboradores (RF12, RF13), cargos (RF15) e acessibilidade (RF44). O ponto é marcado no relógio da empresa: o sistema não registra marcações (RF21). A ordem está em "Próximos Passos" do `docs/readmeDashPulse.md`.
 - A hospedagem prevista inclui a Vercel para o frontend.
 
 ## Comandos
