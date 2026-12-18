@@ -6,7 +6,7 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 
 ## Documentação
 
-- `README.md`: instalação, API e solução de problemas, para quem usa o projeto.
+- `README.md`: instalação, produção e problemas comuns, para quem usa o projeto.
 - `docs/readmeDashPulse.md`: requisitos funcionais (RF01–RF44, marcados como MVP / Fase 2 / 2ª etapa / Sob demanda / Ideia futura / Não fazer / Cortado) e acesso por perfil. **É a fonte do que construir.**
 - `docs/READMELogin.md`: como o login foi implementado, passo a passo, com os casos de teste manual.
 - `docs/READMEmiddleware.md`: `autenticar` / `autorizar`, as decisões deles e como proteger uma rota.
@@ -55,7 +55,7 @@ npm test                      # vitest run
 
 O backend usa `node:test` com `tsx`; o frontend usa Vitest. Os testes do frontend ficam em `frontend/test/`, um arquivo por parte testada, fora do `src/`. `test/unit/` testa as regras sem banco. `test/api/` sobe a API com `criarApp()` numa porta livre, contra o banco `gestao_teste`, que `test/preparar-banco.ts` cria e migra. Os testes de rota apagam todas as tabelas, e `test/trava.ts` só aceita um banco local terminado em `_teste`. Eles rodam um arquivo por vez porque dividem o banco; as funções de apoio ficam em `test/api/ajuda.ts`.
 
-O CI (`.github/workflows/ci.yml`) roda, em pull requests e na `main`, os tipos e testes do backend (com PostgreSQL) o lint, os testes e o build do frontend, e constrói as imagens do `Dockerfile`, subindo a aplicação num banco vazio.
+O CI (`.github/workflows/ci.yml`) roda, em pull requests e na `main`, os tipos e testes do backend (com PostgreSQL) e o lint, os testes e o build do frontend, e constrói as imagens do `Dockerfile`, subindo a aplicação num banco vazio.
 
 ### Variáveis de ambiente
 
@@ -89,6 +89,7 @@ src/
 │   ├── database/           # pool.ts, transacao.ts, auditoria.ts
 │   ├── email/              # enviador (SMTP ou terminal), injetável em criarApp()
 │   ├── errors/app-error.ts
+│   ├── tarefas/            # trabalhos após a resposta, que o desligamento espera
 │   ├── telas/              # entrega o build do frontend (só com PASTA_TELAS)
 │   ├── regras/             # regras usadas por mais de um módulo
 │   ├── validation/         # checagens Zod compartilhadas

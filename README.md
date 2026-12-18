@@ -92,7 +92,7 @@ docker build -t dashpulse .
 docker build --target migrar -t dashpulse-migrar .
 
 docker run --rm -e DATABASE_URL="postgresql://..." dashpulse-migrar
-docker run -d --name dashpulse --env-file producao.env -p 127.0.0.1:3333:3333 dashpulse
+docker run -d --name dashpulse --restart unless-stopped --env-file producao.env -p 127.0.0.1:3333:3333 dashpulse
 docker exec dashpulse npm run -s admin:criar:dist -- pessoa@empresa.com   # primeiro admin
 ```
 

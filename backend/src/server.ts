@@ -1,6 +1,7 @@
 import { criarApp } from "./app.js";
 import { env } from "./config/env.js";
 import { pool } from "./shared/database/pool.js";
+import { aguardarTarefas } from "./shared/tarefas/segundo-plano.js";
 
 // O Express 5 entrega o erro de porta ocupada ao próprio callback
 const servidor = criarApp().listen(env.PORT, env.HOST, (erro) => {
@@ -12,16 +13,22 @@ const servidor = criarApp().listen(env.PORT, env.HOST, (erro) => {
 });
 
 // A hospedagem (ou o docker stop) avisa antes de encerrar: termina os pedidos em
-// andamento e fecha o banco, em vez de cortar no meio
+// andamento e os e-mails a caminho, e fecha o banco, em vez de cortar no meio
+let encerrando = false;
+
 function desligar(sinal: string) {
+  if (encerrando) return; // um segundo sinal não interrompe o que já começou
+  encerrando = true;
   console.log(`${sinal} recebido: encerrando a API...`);
   // Se algo travar, sai assim mesmo. O unref não deixa o próprio timer segurar o processo
   setTimeout(() => process.exit(1), 10_000).unref();
   servidor.close(async () => {
+    await aguardarTarefas();
     await pool.end();
     process.exit(0);
   });
 }
 
-process.once("SIGTERM", desligar);
-process.once("SIGINT", desligar);
+// Com "once", um sinal repetido ficaria sem ouvinte e mataria o processo na hora
+process.on("SIGTERM", desligar);
+process.on("SIGINT", desligar);
