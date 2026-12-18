@@ -2,7 +2,8 @@ import type { PoolClient } from "pg";
 
 export type AcaoAuditoria =
   | "CRIAR" | "EDITAR" | "EXCLUIR" | "ATIVAR" | "DESATIVAR"
-  | "LOGIN" | "LOGIN_FALHOU" | "LOGOUT" | "TOKEN_REUTILIZADO";
+  | "LOGIN" | "LOGIN_FALHOU" | "LOGOUT" | "TOKEN_REUTILIZADO"
+  | "PEDIR_SENHA" | "DEFINIR_SENHA" | "TROCAR_SENHA";
 
 interface RegistroAuditoria {
   usuarioId: number; // quem fez

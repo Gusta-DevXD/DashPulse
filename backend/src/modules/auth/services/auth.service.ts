@@ -23,6 +23,8 @@ export class AuthError extends AppError {
   }
 }
 
+export type UsuarioDaSessao = { id: number; email: string; perfil: string; versaoSessao: number };
+
 export const DURACAO_SESSAO_MS = 7 * 24 * 60 * 60 * 1000; // refresh token: 7 dias
 // Duas abas podem renovar quase juntas. Reuso dentro deste prazo não é tratado como roubo
 const TOLERANCIA_REUSO_MS = 10_000;
@@ -73,10 +75,13 @@ export class AuthService implements IAuthService {
     const hash = usuario?.senhaHash ?? (await this.hashFicticio);
     const senhaValida = await this.hashProvider.comparar(senha, hash);
 
-    if (usuario && !senhaValida) {
+    // Sem senha criada (convite pendente) nunca entra, nem acertando a senha fictícia
+    const confere = senhaValida && usuario?.senhaHash != null;
+
+    if (usuario && !confere) {
       await this.usuarioRepository.registrarAcesso(usuario.id, "LOGIN_FALHOU", { ip, motivo: "SENHA" });
     }
-    if (!usuario || !senhaValida) {
+    if (!usuario || !confere) {
       throw new AuthError(
         "CREDENCIAIS_INVALIDAS",
         "E-mail ou senha inválidos."
@@ -92,29 +97,20 @@ export class AuthService implements IAuthService {
       );
     }
 
-    // 6. Abrir a sessão e gerar o token JWT.
-    const { refreshToken, sessao } = this.novaSessao(usuario.id, usuario.versaoSessao);
-    await this.sessaoRepository.criar(sessao);
-
-    const accessToken = this.tokenProvider.gerarToken({
-      id: usuario.id,
-      email: usuario.email,
-      perfil: usuario.perfil,
-      versao: usuario.versaoSessao,
-    });
-
+    // 6. Abrir a sessão e gerar os tokens.
+    const aberta = await this.abrirSessao(usuario);
     await this.usuarioRepository.registrarAcesso(usuario.id, "LOGIN", { ip });
 
     // 7. Retornar os dados da autenticação.
-    return {
-      accessToken,
-      refreshToken,
-      usuario: {
-        id: usuario.id,
-        email: usuario.email,
-        perfil: usuario.perfil,
-      },
-    };
+    return aberta;
+  }
+
+  // Usada pelo login e pela troca de senha, que mantém a pessoa conectada
+  async abrirSessao({ id, email, perfil, versaoSessao }: UsuarioDaSessao): Promise<SessaoAberta> {
+    const { refreshToken, sessao } = this.novaSessao(id, versaoSessao);
+    await this.sessaoRepository.criar(sessao);
+    const accessToken = this.tokenProvider.gerarToken({ id, email, perfil, versao: versaoSessao });
+    return { accessToken, refreshToken, usuario: { id, email, perfil } };
   }
 
   // Troca um refresh token válido por um par novo

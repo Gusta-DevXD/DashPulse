@@ -38,7 +38,7 @@ export interface IUsuarioRepository {
 export interface UsuarioRepositoryData {
   id: number;
   email: string;
-  senhaHash: string;
+  senhaHash: string | null; // null: convite ainda não aceito
   perfil: string;
   ativo: boolean;
   versaoSessao: number;
@@ -67,6 +67,34 @@ export interface IHashProvider {
 export interface ITokenProvider {
   gerarToken(payload: { id: number; email: string; perfil: string; versao: number }): string;
   verificarToken(token: string): TokenPayload;
+}
+
+// Dados do usuário para as operações de senha
+export interface UsuarioComSenha {
+  id: number;
+  email: string;
+  senhaHash: string | null;
+  perfil: Perfil;
+  ativo: boolean;
+  versaoSessao: number;
+}
+
+export interface ISenhaRepository {
+  buscarPorEmail(email: string): Promise<UsuarioComSenha | null>;
+  buscarPorId(id: number): Promise<UsuarioComSenha | null>;
+  // Apaga os links anteriores do usuário e grava o novo
+  criarLink(usuarioId: number, tokenHash: string, expiraEm: Date): Promise<void>;
+  registrarPedido(usuarioId: number, ip: string | undefined): Promise<void>;
+  // Gasta o link e grava a senha. false = link inexistente, vencido ou de usuário inativo
+  definirPeloLink(tokenHash: string, senhaHash: string, ip: string | undefined): Promise<boolean>;
+  // Devolve a nova versaoSessao; null = a versão mudou enquanto a senha era trocada
+  trocar(usuarioId: number, versaoSessao: number, senhaHash: string, ip: string | undefined): Promise<number | null>;
+}
+
+export interface ISenhaService {
+  pedirRedefinicao(dados: unknown, ip: string | undefined): void;
+  definir(dados: unknown, ip: string | undefined): Promise<void>;
+  trocar(usuarioId: number, dados: unknown, ip: string | undefined): Promise<SessaoAberta>;
 }
 
 // Resultado do login e da renovação. O refreshToken vai no cookie, não no corpo

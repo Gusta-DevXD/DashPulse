@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+const producao = process.env.NODE_ENV === "production";
+// "VARIAVEL=" no .env conta como não informada
+const opcional = z.string().optional().transform((valor) => valor || undefined);
+
 const EnvSchema = z.object({
   DATABASE_URL: z.url("deve ser uma URL de conexão"),
   JWT_SECRET: z.string().min(32, "deve ter pelo menos 32 caracteres"),
@@ -10,6 +14,23 @@ const EnvSchema = z.object({
   // Quantos proxies há na frente da API (0 = nenhum). Sem isso, atrás de um
   // proxy todos os usuários parecem ter o mesmo IP no limite de login
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  // Endereço do front-end, usado nos links enviados por e-mail
+  APP_URL: z.url("deve ser o endereço do site").default("http://localhost:5173"),
+  // Sem SMTP_HOST, fora de produção, os e-mails saem no terminal
+  SMTP_HOST: opcional,
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_USER: opcional,
+  SMTP_PASS: opcional,
+  EMAIL_REMETENTE: opcional,
+}).superRefine((e, ctx) => {
+  const exigir = (ok: unknown, campo: string, message: string) => {
+    if (!ok) ctx.addIssue({ code: "custom", path: [campo], message });
+  };
+  if (e.SMTP_HOST) exigir(e.EMAIL_REMETENTE, "EMAIL_REMETENTE", "é obrigatório quando há SMTP_HOST");
+  if (producao) {
+    exigir(e.SMTP_HOST, "SMTP_HOST", "é obrigatório em produção");
+    exigir(e.APP_URL.startsWith("https://"), "APP_URL", "deve usar https em produção");
+  }
 });
 
 const resultado = EnvSchema.safeParse(process.env);
