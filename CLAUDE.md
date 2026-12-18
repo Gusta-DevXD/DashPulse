@@ -2,7 +2,7 @@
 
 Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar neste repositório.
 
-O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil e os CRUDs de cargos e colaboradores; o frontend tem login, sessão, logout, página inicial, menu por perfil e as telas de cargos e colaboradores. Os demais módulos de negócio ainda não foram implementados.
+O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos e colaboradores; o frontend tem login, sessão, logout, página inicial, menu por perfil e as telas de usuários, senha, cargos e colaboradores. Os demais módulos de negócio ainda não foram implementados.
 
 ## Documentação
 
@@ -10,6 +10,7 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 - `docs/readmeDashPulse.md`: requisitos funcionais (RF01–RF44, marcados como MVP / Fase 2 / 2ª etapa / Sob demanda / Ideia futura / Não fazer / Cortado) e acesso por perfil. **É a fonte do que construir.**
 - `docs/READMELogin.md`: como o login foi implementado, passo a passo, com os casos de teste manual.
 - `docs/READMEmiddleware.md`: `autenticar` / `autorizar`, as decisões deles e como proteger uma rota.
+- `docs/READMEusuario.md`: usuários, links de senha, primeiro admin e e-mail.
 - `docs/READMEcargo.md`: rotas, campos e limitações do CRUD de cargos.
 - `docs/READMEcolaborador.md`: rotas, campos, regra do estágio e limitações do CRUD de colaboradores.
 
@@ -37,6 +38,7 @@ npm run prisma:seed           # cria/atualiza admin@empresa.com / 123456 (ADMIN)
 npm run start:dev             # API em http://localhost:3333
 npm run start:watch           # o mesmo, reiniciando a cada alteração
 npm run start:dist            # tsc para dist/ e depois node dist/server.js
+npm run admin:criar -- email  # primeiro admin (ou recupera o acesso): imprime o link de senha
 npx tsc --noEmit              # checagem de tipos
 npx tsc -p test               # checagem de tipos dos testes
 npm test                      # testes de regras e de rotas; precisa do Docker e do .env.test
@@ -65,6 +67,8 @@ O CI (`.github/workflows/ci.yml`) roda, em pull requests e na `main`, os tipos e
 | `PORT` | Opcional, padrão 3333 |
 | `HOST` | Opcional, padrão `127.0.0.1`; use `0.0.0.0` para atender a rede |
 | `TRUST_PROXY` | Opcional, padrão 0: quantos proxies há na frente da API |
+| `APP_URL` | Endereço do site nos links de senha; padrão `http://localhost:5173`, `https` em produção |
+| `SMTP_*`, `EMAIL_REMETENTE` | E-mail. Sem `SMTP_HOST`, fora de produção, sai no terminal; em produção é obrigatório |
 
 Os valores de exemplo do `.env.example` precisam ser trocados: o secret de amostra é curto demais para passar na validação.
 
@@ -81,6 +85,7 @@ src/
 ├── config/env.ts
 ├── shared/
 │   ├── database/           # pool.ts, transacao.ts, auditoria.ts
+│   ├── email/              # enviador (SMTP ou terminal), injetável em criarApp()
 │   ├── errors/app-error.ts
 │   ├── regras/             # regras usadas por mais de um módulo
 │   ├── validation/         # checagens Zod compartilhadas
@@ -98,13 +103,15 @@ src/
 └── server.ts            # chama criarApp() e abre a porta
 ```
 
-Há três módulos: `auth`, `cargo` e `colaborador`. Use `cargo` como modelo para um CRUD:
+Há quatro módulos: `auth`, `usuario`, `cargo` e `colaborador`. Use `cargo` como modelo para um CRUD:
 
 - `cargoRoutes(cargoService?)` cria o repository e o service, injeta pelos construtores e aceita um service substituto.
 - Services dependem apenas de `interfaces/`, não de classes concretas. Peça só os métodos usados (`Pick<...>`, como em `criarAutenticar`).
 - Controllers repassam o `req.body`; o service valida. Não têm `try/catch`.
 - Respostas usam o envelope `{ ok: true, data }` ou `{ ok: false, error }`.
 - Erros: lance `AppError(status, codigo, mensagem)`; a mensagem chega ao cliente. O Express 5 encaminha rejeições assíncronas ao `errorHandler`, que transforma qualquer outro erro em um 500 genérico.
+
+Os caminhos com letra de unidade minúscula (`c:`) quebram o Prisma e o Vitest no Windows: rode os comandos a partir de `C:`.
 
 O `LoginSchema` tira os espaços das pontas e converte o e-mail para minúsculas antes de uma busca exata, então os e-mails precisam ser gravados em minúsculas, senão o usuário não consegue entrar.
 
@@ -121,9 +128,10 @@ router.post("/", autenticar, autorizar("ADMIN", "RH"), controller.criar.bind(con
 - `POST /api/auth/login` (pública, até 5 falhas por IP e 20 por conta a cada 15 min) devolve um JWT (HS256, 15 min) e o cookie `refreshToken`. `GET /api/auth/me` e `POST /api/auth/logout` são protegidas.
 - `POST /api/auth/refresh` (pública, identificada pelo cookie) troca o refresh token a cada uso e dá mais 7 dias. O banco guarda só o hash (`SessaoRefresh`). Reusar um token gasto há mais de 10s encerra todas as sessões, então o frontend deve fazer uma renovação por vez.
 - O cookie é `SameSite=Strict` e `Secure`: o frontend precisa de proxy (mesma origem), não de CORS.
-- O token leva `v`, a `versaoSessao` do usuário, e o `autenticar` recusa quando ela mudou. O logout soma 1 e derruba as sessões de todos os dispositivos; uma troca de senha futura deve fazer o mesmo (o seed já faz).
+- O token leva `v`, a `versaoSessao` do usuário, e o `autenticar` recusa quando ela mudou. Somar 1 derruba as sessões de todos os dispositivos: é o que fazem o logout, a definição e a troca de senha, o seed e a mudança de e-mail, perfil ou status pelo admin.
 - `autenticar` lê `Authorization: Bearer`, busca o usuário no banco e preenche `req.usuario = { id, email, perfil }`. O perfil vem do banco, não do token.
 - `ADMIN` não passa automaticamente: inclua na lista de `autorizar(...)`.
+- `Usuario.senhaHash` nulo é convite não aceito. Links de senha são criados pelo `LinkSenha` (uso único, só o hash no banco).
 - Checagens de dono ("o funcionário só vê os próprios registros") ficam em cada service, não no middleware.
 
 ### Banco de dados: Prisma para o schema, `pg` para as consultas
