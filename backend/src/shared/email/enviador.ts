@@ -27,6 +27,9 @@ export function criarEnviadorEmail(): EnviadorEmail {
     port: env.SMTP_PORT,
     secure: env.SMTP_PORT === 465, // 465 já começa criptografado
     requireTLS: env.SMTP_PORT !== 465, // nas outras portas, exige o STARTTLS
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
     ...(env.SMTP_USER ? { auth: { user: env.SMTP_USER, pass: env.SMTP_PASS ?? "" } } : {}),
   });
 

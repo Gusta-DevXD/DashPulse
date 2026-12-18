@@ -8,9 +8,8 @@ import type {
   ISenhaService,
   SessaoAberta,
 } from "../interfaces/auth.interfaces.js";
+import { horasDoLink, type LinkSenha } from "../providers/link-senha.provider.js";
 import type { AuthService } from "./auth.service.js";
-
-const VALIDADE_REDEFINICAO_MS = 60 * 60 * 1000; // 1 hora
 
 const linkInvalido = () => new AppError(400, "LINK_INVALIDO", "Link inválido ou expirado. Peça um novo.");
 
@@ -20,9 +19,9 @@ export class SenhaService implements ISenhaService {
     private readonly senhaRepository: ISenhaRepository,
     private readonly hashProvider: IHashProvider,
     private readonly tokenAleatorio: IRefreshTokenProvider,
+    private readonly links: LinkSenha,
     private readonly email: EnviadorEmail,
     private readonly sessoes: Pick<AuthService, "abrirSessao">,
-    private readonly appUrl: string,
   ) {}
 
   // Não espera o envio: o tempo de resposta não pode revelar se o e-mail existe
@@ -39,20 +38,13 @@ export class SenhaService implements ISenhaService {
     const usuario = await this.senhaRepository.buscarPorEmail(email);
     if (!usuario?.ativo) return;
 
-    const link = await this.criarLink(usuario.id, VALIDADE_REDEFINICAO_MS);
+    const link = await this.links.criar(usuario.id, horasDoLink(false));
     await this.senhaRepository.registrarPedido(usuario.id, ip);
     await this.email.enviar({
       para: usuario.email,
       assunto: "DashPulse: redefinição de senha",
       texto: `Para criar uma nova senha, abra o link abaixo. Ele vale por 1 hora e só uma vez.\n\n${link}\n\nSe você não pediu, ignore este e-mail: sua senha continua a mesma.`,
     });
-  }
-
-  // O endereço vem da configuração, nunca do cabeçalho Host. O "#" não vai para o servidor
-  async criarLink(usuarioId: number, validadeMs: number): Promise<string> {
-    const token = this.tokenAleatorio.gerar();
-    await this.senhaRepository.criarLink(usuarioId, this.tokenAleatorio.gerarHash(token), new Date(Date.now() + validadeMs));
-    return `${this.appUrl.replace(/\/+$/, "")}/definir-senha#token=${token}`;
   }
 
   // Pelo link do e-mail, sem estar logado

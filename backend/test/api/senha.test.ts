@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { after, afterEach, beforeEach, describe, it } from "node:test";
-import { setTimeout as esperar } from "node:timers/promises";
 import { pool } from "../../src/shared/database/pool.js";
-import { criarUsuario, limparBanco, logar, SENHA, subirApi, type Api } from "./ajuda.js";
+import { criarUsuario, limparBanco, logar, SENHA, subirApi, tokenDoEmail, type Api } from "./ajuda.js";
 
 let api: Api;
 beforeEach(async () => {
@@ -19,12 +18,6 @@ const definir = (token: string, novaSenha = "senha-nova-1") => post("definir-sen
 const entrar = (email: string, senha: string) => post("login", { email, senha });
 const eu = (token: string) => api.pedir("/api/auth/me", { token });
 
-// O envio acontece depois da resposta: espera o e-mail de número "n" e tira o token do link
-async function tokenDoEmail(n = 1): Promise<string> {
-  for (let i = 0; i < 100 && api.emails.length < n; i++) await esperar(20);
-  return api.emails[n - 1]!.texto.match(/#token=([\w-]+)/)![1]!;
-}
-
 describe("esqueci a senha", () => {
   it("envia o link e responde igual para e-mail que não existe ou está inativo", async () => {
     const { email } = await criarUsuario("RH");
@@ -33,7 +26,7 @@ describe("esqueci a senha", () => {
     const respostas = [await esqueci("ninguem@empresa.com"), await esqueci(inativo.email), await esqueci(email)];
 
     for (const r of respostas) assert.deepEqual([r.status, r.corpo], [200, { ok: true, data: null }]);
-    await tokenDoEmail();
+    await tokenDoEmail(api);
     assert.equal(api.emails.length, 1);
     assert.equal(api.emails[0]!.para, email);
     assert.match(api.emails[0]!.texto, /http:\/\/localhost:5173\/definir-senha#token=/);
@@ -49,7 +42,7 @@ describe("definir a senha pelo link", () => {
   it("troca a senha, derruba as sessões e só vale uma vez", async () => {
     const { email, token } = await logar(api, "RH");
     await esqueci(email);
-    const link = await tokenDoEmail();
+    const link = await tokenDoEmail(api);
 
     assert.equal((await definir(link)).status, 204);
 
@@ -62,9 +55,9 @@ describe("definir a senha pelo link", () => {
   it("recusa link vencido, substituído ou de usuário desativado depois", async () => {
     const { id, email } = await criarUsuario("RH");
     await esqueci(email);
-    const antigo = await tokenDoEmail(1);
+    const antigo = await tokenDoEmail(api, 1);
     await esqueci(email);
-    const novo = await tokenDoEmail(2);
+    const novo = await tokenDoEmail(api, 2);
     assert.equal((await definir(antigo)).status, 400);
 
     await pool.query(`UPDATE "Usuario" SET ativo = false WHERE id = $1`, [id]);
@@ -78,7 +71,7 @@ describe("definir a senha pelo link", () => {
   it("recusa senha curta ou longa demais sem gastar o link", async () => {
     const { email } = await criarUsuario("RH");
     await esqueci(email);
-    const link = await tokenDoEmail();
+    const link = await tokenDoEmail(api);
 
     assert.equal((await definir(link, "1234567")).status, 400);
     assert.equal((await definir(link, "á".repeat(37))).status, 400); // 74 bytes

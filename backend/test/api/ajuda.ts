@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import type { AddressInfo } from "node:net";
+import { setTimeout as esperar } from "node:timers/promises";
 import bcrypt from "bcrypt";
 import { criarApp } from "../../src/app.js";
 import { env } from "../../src/config/env.js";
@@ -116,10 +117,16 @@ export const mudarStatus = (api: Api, token: string, id: number, ativo: unknown)
   api.pedir(`/api/colaboradores/${id}/status`, { metodo: "PATCH", token, corpo: { ativo } });
 
 // Só os registros de uma entidade: o login também é auditado
-export async function auditoriaDe(entidade: "Cargo" | "Colaborador") {
+export async function auditoriaDe(entidade: "Cargo" | "Colaborador" | "Usuario") {
   const { rows } = await pool.query(
     `SELECT "usuarioId", acao, "entidadeId", detalhes FROM "LogAuditoria" WHERE entidade = $1 ORDER BY id`,
     [entidade],
   );
   return rows;
+}
+
+// O envio pode acontecer depois da resposta: espera o e-mail de número "n" e tira o token do link
+export async function tokenDoEmail(api: Api, n = 1): Promise<string> {
+  for (let i = 0; i < 100 && api.emails.length < n; i++) await esperar(20);
+  return api.emails[n - 1]!.texto.match(/#token=([\w-]+)/)![1]!;
 }

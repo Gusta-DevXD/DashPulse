@@ -8,6 +8,7 @@
     "start:watch": "tsx watch --env-file=.env src/server.ts",
     "build:dist": "tsc",
     "start:dist": "npm run build:dist && node --env-file=.env dist/server.js",
+    "admin:criar": "tsx --env-file-if-exists=.env src/scripts/criar-admin.ts",
     "prisma:generate": "prisma contract emit",
     "prisma:migrate": "prisma db migrate",
     "prisma:seed": "tsx --env-file=.env prisma/seed.ts",

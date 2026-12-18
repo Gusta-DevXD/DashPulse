@@ -2,9 +2,10 @@ import { Router } from "express";
 import cookieParser from "cookie-parser";
 import { rateLimit } from "express-rate-limit";
 import { env } from "../../../config/env.js";
-import { criarEnviadorEmail, type EnviadorEmail } from "../../../shared/email/enviador.js";
+import type { EnviadorEmail } from "../../../shared/email/enviador.js";
 import { AuthController } from "../controllers/auth.controller.js";
 import { AuthService } from "../services/auth.service.js";
+import { LinkSenha } from "../providers/link-senha.provider.js";
 import { HashProvider } from "../providers/hash.provider.js";
 import { RefreshTokenProvider } from "../providers/refresh-token.provider.js";
 import { SessaoRepository } from "../repositories/sessao.repository.js";
@@ -17,7 +18,7 @@ import { autenticar, tokenProvider, usuarioRepository } from "../autenticar.js";
  * Rotas de autenticação (SRP).
  * Configura as dependências e expõe o login e o usuário logado.
  */
-export function authRoutes(email: EnviadorEmail = criarEnviadorEmail()): Router {
+export function authRoutes(email: EnviadorEmail): Router {
   const router = Router();
   // Preenche o req.cookies, de onde vem o refresh token
   router.use(cookieParser());
@@ -25,7 +26,9 @@ export function authRoutes(email: EnviadorEmail = criarEnviadorEmail()): Router 
   const hash = new HashProvider();
   const aleatorio = new RefreshTokenProvider(); // também gera o token dos links de senha
   const service = new AuthService(usuarioRepository, hash, tokenProvider, new SessaoRepository(), aleatorio);
-  const senhas = new SenhaService(new SenhaRepository(), hash, aleatorio, email, service, env.APP_URL);
+  const senhaRepository = new SenhaRepository();
+  const links = new LinkSenha(senhaRepository, aleatorio, env.APP_URL);
+  const senhas = new SenhaService(senhaRepository, hash, aleatorio, links, email, service);
 
   const controller = new AuthController(service, senhas);
 
