@@ -10,7 +10,7 @@ Sistema web de gestão de **RH e financeiro** para empresas, com acesso por perf
 
 - **Acesso:** login, sessão com renovação, cinco perfis (Admin, RH, Financeiro, Gestor e Funcionário) e registro de auditoria.
 - **Usuários:** convite e redefinição de senha por e-mail, troca de senha e histórico de acessos.
-- **Colaboradores:** cadastro, busca, edição, ativação e desativação.
+- **Colaboradores:** cadastro, importação de planilha (CSV), busca, edição, ativação e desativação.
 - **Cargos:** cadastro com salário de referência e carga horária.
 
 Férias, exames, ponto, pagamentos, vales, contas a pagar e calendário estão no [roteiro](docs/readmeDashPulse.md).
