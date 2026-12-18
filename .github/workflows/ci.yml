@@ -1,0 +1,80 @@
+# Roda as checagens no GitHub a cada pull request e a cada envio para a main
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Os passos só precisam ler o código
+permissions:
+  contents: read
+
+# Um envio novo cancela a execução anterior da mesma branch
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # PostgreSQL descartável, igual ao do docker-compose.yml
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: gestao
+          POSTGRES_PASSWORD: gestao_dev
+          POSTGRES_DB: gestao
+        ports: ['5432:5432']
+        # Os passos só começam quando o banco responder
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U gestao"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      # Instala exatamente o que está no package-lock.json
+      - run: npm ci
+      # O .env.test não vai para o git: é criado aqui, com um segredo sorteado a cada execução
+      - name: Cria o .env.test
+        run: |
+          {
+            echo "DATABASE_URL=postgresql://gestao:gestao_dev@localhost:5432/gestao_teste"
+            echo "JWT_SECRET=$(openssl rand -hex 32)"
+            # Um teste simula IPs diferentes pelo X-Forwarded-For
+            echo "TRUST_PROXY=1"
+          } > .env.test
+      # Os testes rodam com tsx, que não confere os tipos
+      - run: npx tsc --noEmit
+      - run: npx tsc -p test
+      - run: npm test
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      # O build também confere os tipos (tsc -b)
+      - run: npm run build
