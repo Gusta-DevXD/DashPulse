@@ -78,3 +78,46 @@ jobs:
       - run: npm test
       # O build também confere os tipos (tsc -b)
       - run: npm run build
+
+  # Constrói as imagens de produção e confere que sobem com um banco vazio
+  imagem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: gestao
+          POSTGRES_PASSWORD: gestao_dev
+          POSTGRES_DB: gestao
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U gestao"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://gestao:gestao_dev@localhost:5432/gestao
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --target migrar -t dashpulse-migrar .
+      - run: docker build -t dashpulse .
+      - run: docker run --rm --network host -e DATABASE_URL dashpulse-migrar
+      # O e-mail e o endereço são de mentira: a API só exige que existam
+      - name: Sobe a aplicação
+        run: |
+          docker run -d --name app --network host \
+            -e DATABASE_URL \
+            -e JWT_SECRET=$(openssl rand -hex 32) \
+            -e APP_URL=https://exemplo.invalid \
+            -e SMTP_HOST=smtp.invalid \
+            -e EMAIL_REMETENTE=ci@exemplo.invalid \
+            dashpulse
+      - name: Confere a API, as telas e o desligamento
+        run: |
+          curl -fsS --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:3333/saude
+          curl -fsS http://127.0.0.1:3333/definir-senha | grep -q "<title>DashPulse</title>"
+          docker stop app
+          test "$(docker inspect -f '{{.State.ExitCode}}' app)" = 0
+      - if: failure()
+        run: docker logs app

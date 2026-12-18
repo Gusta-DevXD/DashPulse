@@ -140,7 +140,7 @@ A falha não apaga o cookie: numa renovação simultânea, o `401` de uma aba ap
 **Para o front-end:**
 
 - Faça uma renovação por vez, e repita a requisição que deu `401` depois dela.
-- Chame a API pela mesma origem (proxy do Vite em desenvolvimento, rewrite na Vercel), senão o cookie não é enviado.
+- Chame a API pela mesma origem (proxy do Vite em desenvolvimento, em produção a própria API entrega as telas), senão o cookie não é enviado.
 
 **Limitações:**
 

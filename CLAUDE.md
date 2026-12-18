@@ -22,7 +22,7 @@ Se algum README divergir do código, vale o código.
 - RF02: sessão com expiração e logout.
 - RF05: registrar quem criou, editou ou excluiu dados (`LogAuditoria`). Edição e exclusão guardam a linha anterior em `detalhes` (`{ anterior }`); login, falha de login (só de e-mail existente), logout e reutilização de refresh token também são registrados, com o IP. Leituras não são auditadas.
 - Escopo do MVP: acesso (RF01–RF06), colaboradores (RF12, RF13), cargos (RF15) e acessibilidade (RF44). O ponto é marcado no relógio da empresa: o sistema não registra marcações; o ponto manual (RF21) fica como ideia de teste futuro. A ordem está em "Próximos Passos" do `docs/readmeDashPulse.md`.
-- A hospedagem prevista inclui a Vercel para o frontend.
+- Em produção a própria API entrega as telas (`Dockerfile` na raiz), numa instância só.
 
 ## Comandos
 
@@ -38,6 +38,7 @@ npm run prisma:seed           # cria/atualiza admin@empresa.com / 123456 (ADMIN)
 npm run start:dev             # API em http://localhost:3333
 npm run start:watch           # o mesmo, reiniciando a cada alteração
 npm run start:dist            # tsc para dist/ e depois node dist/server.js
+npm start                     # node dist/server.js, com as variáveis do ambiente
 npm run admin:criar -- email  # primeiro admin (ou recupera o acesso): imprime o link de senha
 npx tsc --noEmit              # checagem de tipos
 npx tsc -p test               # checagem de tipos dos testes
@@ -54,7 +55,7 @@ npm test                      # vitest run
 
 O backend usa `node:test` com `tsx`; o frontend usa Vitest. Os testes do frontend ficam em `frontend/test/`, um arquivo por parte testada, fora do `src/`. `test/unit/` testa as regras sem banco. `test/api/` sobe a API com `criarApp()` numa porta livre, contra o banco `gestao_teste`, que `test/preparar-banco.ts` cria e migra. Os testes de rota apagam todas as tabelas, e `test/trava.ts` só aceita um banco local terminado em `_teste`. Eles rodam um arquivo por vez porque dividem o banco; as funções de apoio ficam em `test/api/ajuda.ts`.
 
-O CI (`.github/workflows/ci.yml`) roda, em pull requests e na `main`, os tipos e testes do backend (com PostgreSQL) e o lint, os testes e o build do frontend.
+O CI (`.github/workflows/ci.yml`) roda, em pull requests e na `main`, os tipos e testes do backend (com PostgreSQL) o lint, os testes e o build do frontend, e constrói as imagens do `Dockerfile`, subindo a aplicação num banco vazio.
 
 ### Variáveis de ambiente
 
@@ -67,6 +68,7 @@ O CI (`.github/workflows/ci.yml`) roda, em pull requests e na `main`, os tipos e
 | `PORT` | Opcional, padrão 3333 |
 | `HOST` | Opcional, padrão `127.0.0.1`; use `0.0.0.0` para atender a rede |
 | `TRUST_PROXY` | Opcional, padrão 0: quantos proxies há na frente da API |
+| `PASTA_TELAS` | Opcional: build do frontend que a API entrega; a imagem já define |
 | `APP_URL` | Endereço do site nos links de senha; padrão `http://localhost:5173`, `https` em produção |
 | `SMTP_*`, `EMAIL_REMETENTE` | E-mail. Sem `SMTP_HOST`, fora de produção, sai no terminal; em produção é obrigatório |
 
@@ -87,6 +89,7 @@ src/
 │   ├── database/           # pool.ts, transacao.ts, auditoria.ts
 │   ├── email/              # enviador (SMTP ou terminal), injetável em criarApp()
 │   ├── errors/app-error.ts
+│   ├── telas/              # entrega o build do frontend (só com PASTA_TELAS)
 │   ├── regras/             # regras usadas por mais de um módulo
 │   ├── validation/         # checagens Zod compartilhadas
 │   └── middlewares/error-handler.ts
@@ -144,7 +147,7 @@ O Prisma 8 (RC) é usado só para o contrato e as migrações. As consultas em e
 
 ### Frontend (React 19, Vite)
 
-Tailwind 4 e React Router. A API não tem CORS: o `vite.config.ts` faz proxy de `/api`, e a hospedagem também precisa servir front e API na mesma origem, por causa do cookie.
+Tailwind 4 e React Router. A API não tem CORS: o `vite.config.ts` faz proxy de `/api`, e em produção a API entrega o build (`shared/telas/`), na mesma origem, por causa do cookie. A CSP de lá só aceita a própria origem: fonte, script ou imagem de fora precisa entrar nela.
 
 ```
 src/
