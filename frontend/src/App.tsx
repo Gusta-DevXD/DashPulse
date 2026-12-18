@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { aoEncerrarSessao, ApiError, renovarSessao, type Usuario } from './api/api'
 import Layout from './components/Layout'
 import { BOTAO, FOCO, FUNDO } from './estilos'
+import Cargos from './pages/Cargos'
 import EmBreve from './pages/EmBreve'
 import Inicio from './pages/Inicio'
 import Login from './pages/Login'
@@ -63,12 +64,15 @@ export default function App() {
     )
   }
 
+  // Telas já prontas; as demais do menu mostram "em construção"
+  const telas: Record<string, ReactNode> = { '/': <Inicio usuario={usuario} />, '/cargos': <Cargos /> }
+
   // Só existem as rotas das telas do perfil: o resto, inclusive /login, volta ao início
   return (
     <Routes>
       <Route element={<Layout usuario={usuario} />}>
         {paginasDe(usuario.perfil).map(({ caminho, nome }) => (
-          <Route key={caminho} path={caminho} element={caminho === '/' ? <Inicio usuario={usuario} /> : <EmBreve titulo={nome} />} />
+          <Route key={caminho} path={caminho} element={telas[caminho] ?? <EmBreve titulo={nome} />} />
         ))}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
