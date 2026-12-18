@@ -79,3 +79,44 @@ export async function logar(api: Api, perfil: Perfil = "ADMIN") {
   assert.equal(r.status, 200);
   return { ...usuario, token: r.corpo.data.accessToken as string, cookie: r.cookie };
 }
+
+export const PERFIS = ["ADMIN", "RH", "FINANCEIRO", "GESTOR", "FUNCIONARIO"] as const;
+
+// Dados válidos; cada teste troca só o que interessa
+export const dadosCargo = (troca: object = {}) => ({
+  nome: "Analista",
+  salarioReferencia: 3500,
+  cargaHorariaSemanal: 40,
+  ...troca,
+});
+
+export const dadosColaborador = (cargoId: number, troca: object = {}) => ({
+  nome: "Ana Souza",
+  cpf: "52998224725",
+  dataAdmissao: "2026-03-01",
+  tipoContrato: "CLT",
+  salario: 3000,
+  cargoId,
+  ...troca,
+});
+
+export const ESTAGIO = { tipoContrato: "ESTAGIO", dataFim: "2027-03-01" };
+
+// POST que precisa dar certo: serve para preparar os testes
+export async function criar(api: Api, token: string, caminho: string, corpo: unknown) {
+  const r = await api.pedir(caminho, { metodo: "POST", token, corpo });
+  assert.equal(r.status, 201, r.corpo?.error);
+  return r.corpo.data;
+}
+
+export const mudarStatus = (api: Api, token: string, id: number, ativo: unknown) =>
+  api.pedir(`/api/colaboradores/${id}/status`, { metodo: "PATCH", token, corpo: { ativo } });
+
+// Só os registros de uma entidade: o login também é auditado
+export async function auditoriaDe(entidade: "Cargo" | "Colaborador") {
+  const { rows } = await pool.query(
+    `SELECT "usuarioId", acao, "entidadeId", detalhes FROM "LogAuditoria" WHERE entidade = $1 ORDER BY id`,
+    [entidade],
+  );
+  return rows;
+}
