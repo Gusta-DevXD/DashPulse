@@ -85,7 +85,7 @@ Os testes de rota **apagam todas as tabelas** e, por isso, só rodam num banco s
 
 ## Produção
 
-Um serviço só: a API também entrega as telas. O [Dockerfile](Dockerfile) gera a aplicação e a imagem das migrações.
+Um serviço só: a API também entrega as telas. O [Dockerfile](Dockerfile) gera a aplicação e as imagens das migrações e do backup.
 
 ```bash
 docker build -t dashpulse .
@@ -103,6 +103,18 @@ O `producao.env` fica fora do repositório, com os valores **sem aspas**:
 
 O HTTPS fica por conta de um proxy na frente. Informe em `TRUST_PROXY` quantos proxies há, e rode uma instância só.
 
+### Backup
+
+O banco inteiro vai para um arquivo criptografado, e o teste restaura esse arquivo num PostgreSQL temporário:
+
+```bash
+docker build --target backup -t dashpulse-backup .
+docker run --rm --env-file backup.env -v dashpulse-backups:/backups dashpulse-backup                          # faz
+docker run --rm --env-file backup.env -v dashpulse-backups:/backups dashpulse-backup bash /backup/testar.sh   # testa
+```
+
+O `backup.env`, também fora do repositório, tem a `DATABASE_URL` e a `BACKUP_SENHA`. **Guarde a senha também fora do servidor:** sem ela, os backups não abrem. Veja como restaurar em [READMEbackup.md](docs/READMEbackup.md).
+
 ## Problemas comuns
 
 - **Login responde 401 sem motivo:** veja se não há outro PostgreSQL na porta 5432 (comum no Windows).
@@ -119,6 +131,7 @@ O HTTPS fica por conta de um proxy na frente. Informe em `TRUST_PROXY` quantos p
 | Usuários e senhas | [READMEusuario.md](docs/READMEusuario.md) |
 | API de cargos | [READMEcargo.md](docs/READMEcargo.md) |
 | API de colaboradores | [READMEcolaborador.md](docs/READMEcolaborador.md) |
+| Backup e restauração | [READMEbackup.md](docs/READMEbackup.md) |
 
 ## Contribuição
 

@@ -13,6 +13,7 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 - `docs/READMEusuario.md`: usuários, links de senha, primeiro admin e e-mail.
 - `docs/READMEcargo.md`: rotas, campos e limitações do CRUD de cargos.
 - `docs/READMEcolaborador.md`: rotas, campos, regra do estágio e limitações do CRUD de colaboradores.
+- `docs/READMEbackup.md`: backup criptografado do banco, teste e restauração.
 
 Se algum README divergir do código, vale o código.
 
@@ -55,7 +56,7 @@ npm test                      # vitest run
 
 O backend usa `node:test` com `tsx`; o frontend usa Vitest. Os testes do frontend ficam em `frontend/test/`, um arquivo por parte testada, fora do `src/`. `test/unit/` testa as regras sem banco. `test/api/` sobe a API com `criarApp()` numa porta livre, contra o banco `gestao_teste`, que `test/preparar-banco.ts` cria e migra. Os testes de rota apagam todas as tabelas, e `test/trava.ts` só aceita um banco local terminado em `_teste`. Eles rodam um arquivo por vez porque dividem o banco; as funções de apoio ficam em `test/api/ajuda.ts`.
 
-O CI (`.github/workflows/ci.yml`) roda, em pull requests e na `main`, os tipos e testes do backend (com PostgreSQL) e o lint, os testes e o build do frontend, e constrói as imagens do `Dockerfile`, subindo a aplicação num banco vazio.
+O CI (`.github/workflows/ci.yml`) roda, em pull requests e na `main`, os tipos e testes do backend (com PostgreSQL) e o lint, os testes e o build do frontend, e constrói as imagens do `Dockerfile`, subindo a aplicação num banco vazio e fazendo, testando e restaurando um backup.
 
 ### Variáveis de ambiente
 
@@ -145,6 +146,7 @@ O Prisma 8 (RC) é usado só para o contrato e as migrações. As consultas em e
 - `prisma/schema.prisma` é a fonte da verdade; `prisma/schema.json` e `schema.d.ts` são gerados, não edite.
 - Tabelas e colunas mantêm as maiúsculas do Prisma e precisam de aspas duplas no SQL: `"Usuario"`, `"senhaHash"`.
 - Todos os módulos usam o `pool` de `shared/database/pool.ts`. Alterações com auditoria (RF05) rodam em `emTransacao` e chamam `registrarAuditoria` com o mesmo `client`.
+- `backup/` tem os scripts da imagem de backup (estágio `backup` do `Dockerfile`). O `testar.sh` exige no backup uma tabela com o nome de cada `model` do `schema.prisma`: um `@@map` quebraria essa checagem.
 
 ### Frontend (React 19, Vite)
 
