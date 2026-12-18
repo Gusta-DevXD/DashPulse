@@ -14,9 +14,10 @@ function validar(email: string, senha: string): Erros {
   return erros
 }
 
-// text-base (16px) evita o zoom automático no celular; h-11 dá 44px de alvo de toque
+// text-base (16px) evita o zoom automático no celular; h-11 dá 44px de alvo de toque.
+// No tema escuro a sombra é esverdeada: uma sombra preta sumiria no fundo preto
 const CAMPO =
-  'h-11 w-full rounded-md border border-slate-500 bg-white px-3 text-base aria-invalid:border-red-700 dark:bg-neutral-950 dark:aria-invalid:border-red-400'
+  'h-11 w-full rounded-md border border-slate-500 bg-white px-3 text-base shadow-md aria-invalid:border-red-700 dark:bg-neutral-950 dark:shadow-green-500/20 dark:aria-invalid:border-red-400'
 
 // Olho aberto: mostrar a senha. Olho riscado: ocultar
 function IconeOlho({ riscado }: { riscado: boolean }) {
