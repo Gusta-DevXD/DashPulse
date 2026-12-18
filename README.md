@@ -135,6 +135,29 @@ Os valores de usuário, senha e banco devem ser os mesmos do `docker-compose.yml
 | `npm run prisma:generate` | Gera o contrato do Prisma 8 |
 | `npm run prisma:migrate` | Aplica a migração no banco |
 | `npm run prisma:seed` | Cria ou atualiza o usuário admin |
+| `npm test` | Roda todos os testes |
+| `npm run test:unit` | Só os testes de regras, sem banco |
+| `npm run test:api` | Só os testes de rotas, no banco de teste |
+
+### Testes
+
+Os testes do back-end usam o `node:test`, do próprio Node.
+
+```bash
+docker compose up -d               # os testes de rota precisam do banco
+cd backend
+cp .env.test.example .env.test     # só na primeira vez; no Windows (cmd): copy .env.test.example .env.test
+npm test
+```
+
+| Pasta | O que testa | Precisa de banco |
+|---|---|---|
+| `test/unit/` | Regras, validações, middlewares, token e tratamento de erros | Não |
+| `test/api/` | Rotas de autenticação, cargos e colaboradores, com a API no ar | Sim |
+
+Os testes de rota **apagam todas as tabelas**, por isso usam um banco separado, o `gestao_teste`, criado e migrado automaticamente. Eles se recusam a rodar se a `DATABASE_URL` do `.env.test` não for de um banco local com nome terminado em `_teste`. O banco de desenvolvimento não é alterado.
+
+Para conferir os tipos dos testes: `npx tsc -p test`.
 
 ## API
 

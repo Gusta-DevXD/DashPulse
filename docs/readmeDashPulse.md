@@ -293,12 +293,28 @@ Nas próximas vezes, basta `git push`.
 
 ## 🛠️ Próximos Passos
 
-1. ✅ **Login** — concluído: usuário Admin com senha em hash, validação Zod, token JWT, seed automatizado, repositório conectado ao PostgreSQL via `pg`
-2. ✅ **Middleware de perfil/permissão** — concluído: rotas protegidas por token e perfil, veja [READMEmiddleware.md](READMEmiddleware.md)
-3. **Ajustes de estabilidade** — queda da API corrigida; faltam porta ocupada, e-mail com espaços, 404 em JSON e `/saude` conferindo o banco
-4. **CRUD de Cargos e Colaboradores**, com registro na tabela `LogAuditoria`
-5. **Logout e sessão** com refresh token (RF02)
-6. **Front-end**: layout com menu lateral por perfil, login e tela de colaboradores
+### Concluído
+
+- ✅ **Login e sessão** (RF01, RF02): senha em hash, token de acesso de 15 minutos, refresh token e logout, veja [READMELogin.md](READMELogin.md)
+- ✅ **Perfis e permissões nas rotas** (RF03), veja [READMEmiddleware.md](READMEmiddleware.md)
+- ✅ **API de Cargos** (RF15), veja [READMEcargo.md](READMEcargo.md)
+- ✅ **API de Colaboradores** (RF12, RF13), veja [READMEcolaborador.md](READMEcolaborador.md)
+- ✅ **Registro de auditoria** (RF05) nos módulos atuais; os novos também precisam registrar
+- ✅ **Ajustes de estabilidade** da API
+
+### O que falta para o MVP
+
+1. **Base do front-end e login**: proxy para a API (o cookie de sessão exige a mesma origem), habilitar o Tailwind, tela de login, renovação da sessão e logout
+2. **Menu lateral por perfil e telas de cargos e colaboradores** (RF13, RF15)
+3. **Usuários e permissões** (RF04): o Adm criar e gerenciar usuários, ligar cada um ao seu colaborador e trocar senha. Hoje só existe o admin do seed
+4. **Documentos e contrato do colaborador** (RF14)
+5. **Ponto** (RF21, RF22, RF24): registrar entrada, saída e intervalos, consultar por funcionário e ver o espelho
+6. **Dashboard por perfil** (RF07, RF08): cards de indicadores que levam ao módulo
+
+### Depois do MVP
+
+- **Fase 2**: RF06, RF09 a RF11, RF16 a RF20, RF23, RF26 a RF31 e RF33 a RF44
+- **2ª etapa**: RF25 (relógio físico e aplicativo de ponto) e RF32 (cálculo automático de pagamentos)
 
 ---
 
