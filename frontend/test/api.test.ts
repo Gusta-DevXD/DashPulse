@@ -6,14 +6,14 @@ const falha = (status: number) => Response.json({ ok: false, error: 'falhou' }, 
 const sessao = (accessToken: string) => ok({ accessToken, usuario })
 
 const fetchFalso = vi.fn<typeof fetch>()
-let api: typeof import('./api')
+let api: typeof import('../src/api/api')
 
 // Cada teste importa o módulo de novo, para começar sem token
 beforeEach(async () => {
   vi.resetModules()
   fetchFalso.mockReset()
   vi.stubGlobal('fetch', fetchFalso)
-  api = await import('./api')
+  api = await import('../src/api/api')
 })
 afterEach(() => vi.unstubAllGlobals())
 

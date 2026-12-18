@@ -183,7 +183,7 @@ Os testes de rota **apagam todas as tabelas**, por isso usam um banco separado, 
 
 Para conferir os tipos dos testes: `npx tsc -p test`.
 
-No front-end, `npm test` confere o cliente da API (login, renovação da sessão e logout), o menu por perfil, a validação dos formulários, o filtro da lista e a formatação de valores. Ele não precisa da API nem do banco.
+No front-end, os testes ficam em `frontend/test/`. O `npm test` confere o cliente da API (login, renovação da sessão e logout), o menu por perfil, a validação dos formulários, o filtro da lista e a formatação de valores. Ele não precisa da API nem do banco.
 
 No GitHub, o workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda a checagem de tipos e os testes do back-end, e o lint, os testes e o build do front-end, a cada pull request e a cada envio para a `main`.
 
