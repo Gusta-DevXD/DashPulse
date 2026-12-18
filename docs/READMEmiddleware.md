@@ -128,7 +128,7 @@ Erros que não são `AppError`, como o banco fora do ar, viram `500 Erro interno
 | Rota | Proteção | O que faz |
 |---|---|---|
 | `POST /api/auth/login` | Pública, com limite de 5 tentativas falhas a cada 15 min | Devolve o token |
-| `POST /api/auth/refresh` | Pública, identificada pelo cookie; limite de 30 falhas a cada 15 min | Devolve token e cookie novos |
+| `POST /api/auth/refresh` | Pública, identificada pelo cookie; limite de 30 falhas a cada 15 min (sem cookie não conta) | Devolve token e cookie novos |
 | `GET /api/auth/me` | `autenticar` (qualquer perfil) | Devolve `id`, `email` e `perfil` do usuário logado |
 | `POST /api/auth/logout` | `autenticar` (qualquer perfil) | Encerra as sessões do usuário (204) |
 

@@ -45,7 +45,8 @@ export function authRoutes(authService?: IAuthService): Router {
     keyGenerator: (req) => String(req.body?.email ?? "").trim().toLowerCase(),
   });
 
-  const limiteRefresh = rateLimit({ ...opcoes, limit: 30 });
+  // Sem cookie não há token a adivinhar: é só alguém sem sessão abrindo o site, e não conta
+  const limiteRefresh = rateLimit({ ...opcoes, limit: 30, skip: (req) => !req.cookies?.refreshToken });
 
   // Pública: é aqui que o usuário consegue o token
   router.post("/login", limitePorIp, limitePorConta, controller.login.bind(controller));
