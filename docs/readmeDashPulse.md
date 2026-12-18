@@ -61,7 +61,7 @@ Usuário → Front-end → API REST → Autenticação e permissões
 | RF18 | Exames e ASO | Registrar exames com data de realização e vencimento | Fase 2 |
 | RF19 | Exames e ASO | Status (vencido, pendente, realizado) e histórico | Fase 2 |
 | RF20 | Exames e ASO | Notificar vencimentos próximos | Fase 2 |
-| RF21 | Ponto | Registrar entrada, saída e intervalos (controle manual) | Não fazer |
+| RF21 | Ponto | Registrar entrada, saída e intervalos (controle manual) | Ideia futura (teste) |
 | RF22 | Ponto | Consultar marcações por funcionário (admin) | Fase 2 |
 | RF23 | Ponto | Corrigir marcação mediante autorização | Fase 2 |
 | RF24 | Ponto | Consultar o espelho de ponto | Fase 2 |
@@ -87,7 +87,7 @@ Usuário → Front-end → API REST → Autenticação e permissões
 | RF44 | Geral | Configurações do sistema e opções de acessibilidade | MVP (acessibilidade); configurações na Fase 2 |
 
 **Fora do plano**
-- RF21: a empresa já tem relógio de ponto.
+- RF21: a empresa já tem relógio de ponto. Fica como ideia de teste futuro, sem valer como ponto oficial.
 - RF30 a RF32: a folha de pagamento fica com a contabilidade; o sistema exporta as horas (RF29).
 - RF36 a RF38*: contas a pagar é outro produto. Volta se a empresa não tiver sistema financeiro.
 - RF40: reuniões e lembretes ficam no Google Agenda ou Outlook.
