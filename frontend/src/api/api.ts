@@ -1,0 +1,120 @@
+// Cliente da API e da sessão. O token de acesso fica só em memória (nunca no localStorage);
+// quem mantém o login ao recarregar a página é o cookie, que o JavaScript não lê
+
+export type Perfil = 'ADMIN' | 'FINANCEIRO' | 'RH' | 'GESTOR' | 'FUNCIONARIO'
+export type Usuario = { id: number; email: string; perfil: Perfil }
+type Sessao = { accessToken: string; usuario: Usuario }
+
+// Erro com a mensagem pronta para a tela. status 0: a API não respondeu
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(status: number, mensagem: string) {
+    super(mensagem)
+    this.status = status
+  }
+}
+
+const SEM_SERVIDOR = 'Não foi possível falar com o servidor. Tente novamente.'
+
+let accessToken: string | null = null
+let renovacao: Promise<Usuario | null> | null = null
+
+// Avisa as outras abas e as telas desta quando a sessão acaba
+const abas = new BroadcastChannel('dashpulse-sessao')
+const ouvintes = new Set<() => void>()
+
+function encerrarNestaAba() {
+  accessToken = null
+  ouvintes.forEach((avisar) => avisar())
+}
+
+abas.onmessage = encerrarNestaAba
+
+// Devolve a função que cancela a inscrição (serve de limpeza de um useEffect)
+export function aoEncerrarSessao(avisar: () => void) {
+  ouvintes.add(avisar)
+  return () => {
+    ouvintes.delete(avisar)
+  }
+}
+
+// Faz a requisição e desembrulha o envelope { ok, data | error }
+async function requisitar<T>(caminho: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers)
+  if (init.body) headers.set('Content-Type', 'application/json')
+  if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
+
+  const resposta = await fetch(`/api${caminho}`, { ...init, headers }).catch(() => {
+    throw new ApiError(0, SEM_SERVIDOR)
+  })
+  if (resposta.status === 204) return undefined as T
+
+  // Com a API fora do ar, o proxy responde um erro sem JSON
+  const corpo = await resposta.json().catch(() => null)
+  if (!resposta.ok || !corpo?.ok) {
+    throw new ApiError(resposta.status, corpo?.error ?? SEM_SERVIDOR)
+  }
+  return corpo.data as T
+}
+
+async function pedirRenovacao(): Promise<Usuario | null> {
+  try {
+    const sessao = await requisitar<Sessao>('/auth/refresh', { method: 'POST' })
+    accessToken = sessao.accessToken
+    return sessao.usuario
+  } catch (erro) {
+    // 401: não há sessão. Outras falhas (API fora, limite) sobem para a tela
+    if (erro instanceof ApiError && erro.status === 401) return null
+    throw erro
+  }
+}
+
+// Uma renovação por vez: o refresh token só vale uma vez. Nesta aba, quem chega
+// depois recebe a mesma promessa; entre abas, o navigator.locks forma uma fila
+export function renovarSessao(): Promise<Usuario | null> {
+  renovacao ??= (async () =>
+    // Sem navigator.locks (http fora do localhost), renova sem a fila entre abas
+    navigator.locks ? await navigator.locks.request('dashpulse-refresh', pedirRenovacao) : await pedirRenovacao())()
+    .finally(() => {
+      renovacao = null
+    })
+  return renovacao
+}
+
+export async function entrar(email: string, senha: string): Promise<Usuario> {
+  const sessao = await requisitar<Sessao>('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, senha }),
+  })
+  accessToken = sessao.accessToken
+  return sessao.usuario
+}
+
+// Para as rotas protegidas. No 401, renova a sessão e tenta mais uma vez
+export async function chamarApi<T>(caminho: string, init?: RequestInit): Promise<T> {
+  const tokenUsado = accessToken
+  try {
+    return await requisitar<T>(caminho, init)
+  } catch (erro) {
+    if (!(erro instanceof ApiError) || erro.status !== 401) throw erro
+    // Se o token já mudou, outra chamada renovou: basta repetir
+    if (accessToken === tokenUsado && !(await renovarSessao())) {
+      encerrarNestaAba()
+      throw erro
+    }
+    return requisitar<T>(caminho, init)
+  }
+}
+
+// Se a API não responder, o erro sobe: o cookie continua valendo e a pessoa não saiu
+export async function sair(): Promise<void> {
+  try {
+    await chamarApi('/auth/logout', { method: 'POST' })
+  } catch (erro) {
+    // 401: a sessão já tinha acabado
+    if (!(erro instanceof ApiError) || erro.status !== 401) throw erro
+  }
+  encerrarNestaAba()
+  abas.postMessage('saiu')
+}

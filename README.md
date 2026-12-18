@@ -2,7 +2,7 @@
 
 Sistema web de gestão de **RH e financeiro** para empresas. Reúne colaboradores, cargos, ponto, férias, exames, pagamentos, vales, contas a pagar e calendário, com acesso por perfil de usuário.
 
-> **Status:** em desenvolvimento. O login, a proteção de rotas por token e perfil e os cadastros de cargos e colaboradores já funcionam. Os demais módulos estão planejados.
+> **Status:** em desenvolvimento. O login (API e tela), a proteção de rotas por token e perfil e a API de cargos e colaboradores já funcionam. As telas de cadastro e os demais módulos estão planejados.
 
 ## Sumário
 - [Tecnologias](#tecnologias)
@@ -18,7 +18,7 @@ Sistema web de gestão de **RH e financeiro** para empresas. Reúne colaboradore
 
 | Camada | Tecnologias |
 |---|---|
-| Front-end | React 19, Vite, Tailwind CSS (interface em construção) |
+| Front-end | React 19, Vite, Tailwind CSS 4, React Router; testes com Vitest (telas em construção) |
 | Back-end | Node.js, TypeScript, Express 5, Zod |
 | Autenticação | bcrypt (hash de senha), jsonwebtoken (JWT) |
 | Banco de dados | PostgreSQL 16 |
@@ -99,11 +99,15 @@ npm install
 npm run dev                 # http://localhost:5173
 ```
 
+Abra http://localhost:5173 e entre com `admin@empresa.com` / `123456`. A API precisa estar no ar: o servidor do Vite repassa para ela tudo que começa com `/api`.
+
 ### Dia a dia
 
 ```bash
 docker compose up -d
 cd backend && npm run start:dev
+# em outro terminal
+cd frontend && npm run dev
 ```
 
 ### Variáveis de ambiente (`backend/.env`)
@@ -139,6 +143,15 @@ Os valores de usuário, senha e banco devem ser os mesmos do `docker-compose.yml
 | `npm run test:unit` | Só os testes de regras, sem banco |
 | `npm run test:api` | Só os testes de rotas, no banco de teste |
 
+### Scripts do front-end
+
+| Script | O que faz |
+|---|---|
+| `npm run dev` | Inicia o site em http://localhost:5173 |
+| `npm run build` | Confere os tipos e gera a versão final em `dist/` |
+| `npm run lint` | Confere o código com o ESLint |
+| `npm test` | Roda os testes (Vitest) |
+
 ### Testes
 
 Os testes do back-end usam o `node:test`, do próprio Node.
@@ -158,6 +171,10 @@ npm test
 Os testes de rota **apagam todas as tabelas**, por isso usam um banco separado, o `gestao_teste`, criado e migrado automaticamente. Eles se recusam a rodar se a `DATABASE_URL` do `.env.test` não for de um banco local com nome terminado em `_teste`. O banco de desenvolvimento não é alterado.
 
 Para conferir os tipos dos testes: `npx tsc -p test`.
+
+No front-end, `npm test` confere o cliente da API (login, renovação da sessão e logout). Ele não precisa da API nem do banco.
+
+No GitHub, o workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda a checagem de tipos e os testes do back-end, e o lint, os testes e o build do front-end, a cada pull request e a cada envio para a `main`.
 
 ## API
 
@@ -253,6 +270,10 @@ Erros: 400 (dados ou id inválidos), 401 (sem token válido), 403 (perfil sem pe
 3. **Confira se não há outro PostgreSQL na porta 5432.** Um Postgres instalado no Windows pode responder no lugar do container, e o seed e a API acabam falando com um banco diferente do esperado.
 4. **Banco criado com outra senha:** o Docker só aplica `POSTGRES_USER` e `POSTGRES_PASSWORD` na primeira criação do volume. Para recriar do zero (apaga os dados): `docker compose down -v` e suba de novo.
 
+**O site mostra "Muitas tentativas" ao abrir:** cada visita sem login conta no limite de renovação (30 falhas por IP em 15 minutos). Use "Entrar com e-mail e senha", ou espere o prazo.
+
+**O login funciona, mas a sessão cai ao recarregar a página:** o cookie de sessão é `Secure`. Fora do `localhost` ele exige HTTPS, e o Safari não o guarda nem no `localhost`.
+
 **A API não sobe e mostra "Variáveis de ambiente inválidas":** a mensagem diz qual variável corrigir no `backend/.env`. O `JWT_SECRET` precisa ter pelo menos 32 caracteres.
 
 **O terminal mostra "Conexão com o banco perdida":** o banco reiniciou ou parou. A API continua no ar e reconecta sozinha quando o banco voltar.
@@ -268,7 +289,7 @@ Erros: 400 (dados ou id inválidos), 401 (sem token válido), 403 (perfil sem pe
 
 ## Próximos passos
 
-1. Front-end: login, menu lateral por perfil e tela de colaboradores.
+1. Front-end: menu lateral por perfil e telas de cargos e colaboradores.
 
 ## Versionamento e Contribuição 🤝
 

@@ -2,12 +2,12 @@
 
 Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar neste repositório.
 
-O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil e os CRUDs de cargos e colaboradores; os demais módulos de negócio ainda não foram implementados e o frontend é o modelo inicial do Vite.
+O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil e os CRUDs de cargos e colaboradores; o frontend tem a tela de login, a sessão, o logout e uma página inicial. As telas de cadastro e os demais módulos de negócio ainda não foram implementados.
 
 ## Documentação
 
 - `README.md`: instalação, API e solução de problemas, para quem usa o projeto.
-- `docs/readmeDashPulse.md`: requisitos funcionais (RF01–RF44, marcados como MVP / Fase 2 / 2ª etapa / Sob demanda / Não fazer / Cortado) e acesso por perfil. **É a fonte do que construir.**
+- `docs/readmeDashPulse.md`: requisitos funcionais (RF01–RF44, marcados como MVP / Fase 2 / 2ª etapa / Sob demanda / Ideia futura / Não fazer / Cortado) e acesso por perfil. **É a fonte do que construir.**
 - `docs/READMELogin.md`: como o login foi implementado, passo a passo, com os casos de teste manual.
 - `docs/READMEmiddleware.md`: `autenticar` / `autorizar`, as decisões deles e como proteger uma rota.
 - `docs/READMEcargo.md`: rotas, campos e limitações do CRUD de cargos.
@@ -20,7 +20,7 @@ Se algum README divergir do código, vale o código.
 - Perfis: `ADMIN` (tudo: configuração, usuários, permissões, relatórios), `FINANCEIRO` (pagamentos, vales, contas a pagar), `RH` (cadastro, exames, férias, faltas, ponto), `GESTOR` (consultas e aprovações), `FUNCIONARIO` (**apenas os próprios dados**, RF42).
 - RF02: sessão com expiração e logout.
 - RF05: registrar quem criou, editou ou excluiu dados (`LogAuditoria`). Edição e exclusão guardam a linha anterior em `detalhes` (`{ anterior }`); login, falha de login (só de e-mail existente), logout e reutilização de refresh token também são registrados, com o IP. Leituras não são auditadas.
-- Escopo do MVP: acesso (RF01–RF06), colaboradores (RF12, RF13), cargos (RF15) e acessibilidade (RF44). O ponto é marcado no relógio da empresa: o sistema não registra marcações (RF21). A ordem está em "Próximos Passos" do `docs/readmeDashPulse.md`.
+- Escopo do MVP: acesso (RF01–RF06), colaboradores (RF12, RF13), cargos (RF15) e acessibilidade (RF44). O ponto é marcado no relógio da empresa: o sistema não registra marcações; o ponto manual (RF21) fica como ideia de teste futuro. A ordem está em "Próximos Passos" do `docs/readmeDashPulse.md`.
 - A hospedagem prevista inclui a Vercel para o frontend.
 
 ## Comandos
@@ -44,12 +44,15 @@ npm run test:unit             # só as regras, sem banco nem .env
 npm run test:api              # só as rotas, no banco gestao_teste
 
 # frontend/
-npm run dev                   # http://localhost:5173
+npm run dev                   # http://localhost:5173, com proxy de /api para a porta 3333
 npm run build                 # tsc -b && vite build
 npm run lint                  # eslint; o backend não tem linter
+npm test                      # vitest run
 ```
 
-O backend usa `node:test` com `tsx`; o frontend não tem testes. `test/unit/` testa as regras sem banco. `test/api/` sobe a API com `criarApp()` numa porta livre, contra o banco `gestao_teste`, que `test/preparar-banco.ts` cria e migra. Os testes de rota apagam todas as tabelas, e `test/trava.ts` só aceita um banco local terminado em `_teste`. Eles rodam um arquivo por vez porque dividem o banco; as funções de apoio ficam em `test/api/ajuda.ts`.
+O backend usa `node:test` com `tsx`; o frontend usa Vitest. `test/unit/` testa as regras sem banco. `test/api/` sobe a API com `criarApp()` numa porta livre, contra o banco `gestao_teste`, que `test/preparar-banco.ts` cria e migra. Os testes de rota apagam todas as tabelas, e `test/trava.ts` só aceita um banco local terminado em `_teste`. Eles rodam um arquivo por vez porque dividem o banco; as funções de apoio ficam em `test/api/ajuda.ts`.
+
+O CI (`.github/workflows/ci.yml`) roda, em pull requests e na `main`, os tipos e testes do backend (com PostgreSQL) e o lint, os testes e o build do frontend.
 
 ### Variáveis de ambiente
 
@@ -133,7 +136,19 @@ O Prisma 8 (RC) é usado só para o contrato e as migrações. As consultas em e
 
 ### Frontend (React 19, Vite)
 
-Ainda é o modelo inicial do Vite, sem rotas nem chamadas à API. O Tailwind 4 está instalado mas não habilitado: falta o `@tailwindcss/vite` no `vite.config.ts` e o CSS não importa `tailwindcss`. A API não tem CORS configurado e o Vite não tem proxy; o proxy é necessário antes de o frontend chamar o backend, por causa do cookie de sessão.
+Tailwind 4 e React Router. A API não tem CORS: o `vite.config.ts` faz proxy de `/api`, e a hospedagem também precisa servir front e API na mesma origem, por causa do cookie.
+
+```
+src/
+├── api/api.ts     # único ponto de chamada à API, com a sessão
+├── pages/         # uma tela por arquivo
+├── estilos.ts     # classes do Tailwind repetidas entre as telas
+└── App.tsx        # rotas e recuperação da sessão
+```
+
+- Telas chamam a API por `chamarApi`, que envia o token e, após um 401, renova a sessão e repete a chamada uma vez.
+- O token de acesso fica só na memória; não use `localStorage`. A renovação é uma por vez, inclusive entre abas (`navigator.locks`), e o logout avisa as outras abas (`BroadcastChannel`).
+- O verde (`green-500`) é usado como fundo com texto preto, não como cor de texto sobre fundo claro. As telas têm tema claro e escuro.
 
 ## Convenções
 
