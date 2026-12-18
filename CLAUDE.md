@@ -38,6 +38,10 @@ npm run start:dev             # API em http://localhost:3333
 npm run start:watch           # o mesmo, reiniciando a cada alteração
 npm run start:dist            # tsc para dist/ e depois node dist/server.js
 npx tsc --noEmit              # checagem de tipos
+npx tsc -p test               # checagem de tipos dos testes
+npm test                      # testes de regras e de rotas; precisa do Docker e do .env.test
+npm run test:unit             # só as regras, sem banco nem .env
+npm run test:api              # só as rotas, no banco gestao_teste
 
 # frontend/
 npm run dev                   # http://localhost:5173
@@ -45,7 +49,7 @@ npm run build                 # tsc -b && vite build
 npm run lint                  # eslint; o backend não tem linter
 ```
 
-Nenhum dos projetos tem framework de testes. A API é testada manualmente (casos em `docs/READMELogin.md` e `docs/READMEmiddleware.md`).
+O backend usa `node:test` com `tsx`; o frontend não tem testes. `test/unit/` testa as regras sem banco. `test/api/` sobe a API com `criarApp()` numa porta livre, contra o banco `gestao_teste`, que `test/preparar-banco.ts` cria e migra. Os testes de rota apagam todas as tabelas, e `test/trava.ts` só aceita um banco local terminado em `_teste`. Eles rodam um arquivo por vez porque dividem o banco; as funções de apoio ficam em `test/api/ajuda.ts`.
 
 ### Variáveis de ambiente
 
@@ -87,7 +91,8 @@ src/
 │   ├── middlewares/
 │   ├── interfaces/      # contratos
 │   └── dto/             # schemas Zod
-└── server.ts            # monta os módulos; o errorHandler vem por último
+├── app.ts               # criarApp(): monta os módulos; o errorHandler vem por último
+└── server.ts            # chama criarApp() e abre a porta
 ```
 
 Há três módulos: `auth`, `cargo` e `colaborador`. Use `cargo` como modelo para um CRUD:
