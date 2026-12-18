@@ -60,7 +60,7 @@ export default function Login({ aoEntrar }: { aoEntrar: (usuario: Usuario) => vo
     <main className={`${FUNDO} grid place-items-center p-6`}>
       <div className="w-full max-w-sm">
         <h1 className="text-3xl font-semibold">DashPulse</h1>
-        <p className="mt-2 opacity-70">Entre com seu e-mail e senha.</p>
+        <p className="mt-2 text-suave">Entre com seu e-mail e senha.</p>
 
         {/* noValidate: os avisos são os nossos, não os balões do navegador */}
         <form noValidate onSubmit={enviar} className="mt-8 space-y-5">

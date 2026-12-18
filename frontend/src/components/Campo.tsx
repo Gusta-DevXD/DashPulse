@@ -32,7 +32,7 @@ export default function Campo({ id, rotulo, erro, dica, children }: Props) {
         'aria-describedby': descricoes || undefined,
       })}
       {dica && (
-        <p id={`dica-${id}`} className="text-sm opacity-70">
+        <p id={`dica-${id}`} className="text-sm text-suave">
           {dica}
         </p>
       )}

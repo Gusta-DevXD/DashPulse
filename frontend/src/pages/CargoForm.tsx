@@ -115,7 +115,7 @@ export default function CargoForm() {
 
       {/* Excluir pede confirmação na própria página */}
       {id && campos && (
-        <div className="space-y-3 border-t border-black/15 pt-6 dark:border-green-500/30">
+        <div className="space-y-3 border-t border-linha pt-6">
           <button ref={botaoExcluir} type="button" aria-expanded={confirmando} onClick={() => setConfirmando(true)} className={`${BOTAO_SECUNDARIO} ${FOCO}`}>
             Excluir cargo
           </button>

@@ -7,9 +7,8 @@ import Campo from '../components/Campo'
 import Falha from '../components/Falha'
 import { consultaDe, enderecoDe, filtroDe, POR_PAGINA, type Situacao } from '../filtroColaboradores'
 import { data } from '../formato'
-import { BOTAO, BOTAO_SECUNDARIO, FOCO } from '../estilos'
+import { BOTAO, BOTAO_SECUNDARIO, CELULA, FOCO, TABELA } from '../estilos'
 
-const CELULA = 'px-4 py-3 align-top'
 const CONTRATOS = { CLT: 'CLT', ESTAGIO: 'Estágio' }
 
 function contagem(total: number) {
@@ -92,7 +91,7 @@ export default function Colaboradores() {
       </form>
 
       {/* Fica sempre na página, para o leitor de tela anunciar o resultado de cada busca */}
-      <p role="status" className="opacity-70">
+      <p role="status" className="text-suave">
         {!atual ? 'Carregando…' : dados && contagem(dados.total)}
       </p>
 
@@ -103,10 +102,10 @@ export default function Colaboradores() {
           role="region"
           aria-labelledby="titulo-colaboradores"
           tabIndex={0}
-          className={`overflow-x-auto rounded-xl border border-black/15 bg-white dark:border-green-500/30 dark:bg-neutral-950 ${FOCO}`}
+          className={`${TABELA} ${FOCO}`}
         >
           <table className="w-full text-left">
-            <thead className="border-b border-black/15 dark:border-green-500/30">
+            <thead className="border-b border-linha">
               <tr>
                 <th scope="col" className={CELULA}>Nome</th>
                 <th scope="col" className={`${CELULA} hidden sm:table-cell`}>Cargo</th>
@@ -115,13 +114,13 @@ export default function Colaboradores() {
                 {filtro.situacao === 'todos' && <th scope="col" className={CELULA}>Situação</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-black/10 dark:divide-green-500/20">
+            <tbody className="divide-y divide-linha">
               {dados.itens.map((pessoa) => (
                 <tr key={pessoa.id}>
                   <th scope="row" className={`${CELULA} font-medium wrap-anywhere`}>
                     {pessoa.nome}
                     {/* No celular, cargo e admissão vêm abaixo do nome */}
-                    <span className="block text-sm font-normal opacity-70 sm:hidden">
+                    <span className="block text-sm font-normal text-suave sm:hidden">
                       {cargos?.get(pessoa.cargoId)}, desde {data(pessoa.dataAdmissao)}
                     </span>
                   </th>

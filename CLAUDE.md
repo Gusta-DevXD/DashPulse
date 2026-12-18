@@ -148,7 +148,7 @@ src/
 
 - Telas chamam a API por `chamarApi`, que envia o token e, após um 401, renova a sessão e repete a chamada uma vez.
 - O token de acesso fica só na memória; não use `localStorage`. A renovação é uma por vez, inclusive entre abas (`navigator.locks`), e o logout avisa as outras abas (`BroadcastChannel`).
-- O verde (`green-500`) é usado como fundo com texto preto, não como cor de texto sobre fundo claro. As telas têm tema claro e escuro.
+- As cores são tokens em `index.css` (`bg-fundo`, `text-suave`, `bg-principal`...), com tema claro e escuro; não escreva cores do Tailwind direto nas telas (a exceção é o vermelho do botão de excluir).
 
 ## Convenções
 

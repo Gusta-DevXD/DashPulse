@@ -4,9 +4,8 @@ import { ApiError } from '../api/api'
 import { listarCargos, type Cargo } from '../api/cargos'
 import Falha from '../components/Falha'
 import { dinheiro } from '../formato'
-import { BOTAO, FOCO } from '../estilos'
+import { BOTAO, CELULA, FOCO, TABELA } from '../estilos'
 
-const CELULA = 'px-4 py-3 align-top'
 
 // Fora do componente, a função é sempre a mesma: o foco vai para o aviso uma vez só
 const focar = (elemento: HTMLElement | null) => elemento?.focus()
@@ -44,7 +43,7 @@ export default function Cargos({ podeAlterar }: { podeAlterar: boolean }) {
 
       {/* Recebe o foco ao voltar do formulário, para o leitor de tela ler */}
       {aviso && (
-        <p ref={focar} tabIndex={-1} role="status" className={`rounded-md border border-green-500 p-3 ${FOCO}`}>
+        <p ref={focar} tabIndex={-1} role="status" className={`rounded-md border border-principal bg-principal-fraca p-3 ${FOCO}`}>
           {aviso}
         </p>
       )}
@@ -67,10 +66,10 @@ export default function Cargos({ podeAlterar }: { podeAlterar: boolean }) {
           role="region"
           aria-labelledby="titulo-cargos"
           tabIndex={0}
-          className={`overflow-x-auto rounded-xl border border-black/15 bg-white dark:border-green-500/30 dark:bg-neutral-950 ${FOCO}`}
+          className={`${TABELA} ${FOCO}`}
         >
           <table className="w-full text-left">
-            <thead className="border-b border-black/15 dark:border-green-500/30">
+            <thead className="border-b border-linha">
               <tr>
                 <th scope="col" className={CELULA}>
                   Cargo
@@ -85,19 +84,19 @@ export default function Cargos({ podeAlterar }: { podeAlterar: boolean }) {
                 )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-black/10 dark:divide-green-500/20">
+            <tbody className="divide-y divide-linha">
               {cargos.map((cargo) => (
                 <tr key={cargo.id}>
                   <th scope="row" className={`${CELULA} font-medium`}>
                     {podeAlterar ? (
-                      <Link to={`/cargos/${cargo.id}`} className={`underline underline-offset-4 ${FOCO}`}>
+                      <Link to={`/cargos/${cargo.id}`} className={`text-principal underline underline-offset-4 ${FOCO}`}>
                         {cargo.nome}
                       </Link>
                     ) : (
                       cargo.nome
                     )}
                     {/* wrap-anywhere: um texto longo sem espaços não estica a tabela */}
-                    {cargo.descricao && <span className="block text-sm font-normal wrap-anywhere opacity-70">{cargo.descricao}</span>}
+                    {cargo.descricao && <span className="block text-sm font-normal wrap-anywhere text-suave">{cargo.descricao}</span>}
                     {/* No celular a coluna do salário não cabe: o valor vem abaixo do nome */}
                     {cargo.salarioReferencia !== undefined && (
                       <span className="block text-sm font-normal tabular-nums sm:hidden">
