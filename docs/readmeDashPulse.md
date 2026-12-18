@@ -173,7 +173,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 
 ### 4. Front-end
 
-O front-end ainda é o modelo inicial do Vite: não há tela de login.
+O front-end tem a tela de login e a página inicial. Com a API no ar, o Vite repassa para ela tudo que começa com `/api`.
 
 ```bash
 cd frontend
@@ -197,7 +197,7 @@ O front-end será executado em `http://localhost:5173`
    ```
 3. Inicie a API: `npm run start:dev`
 4. Em outro terminal, inicie o front-end: `npm run dev`
-5. Teste o login pela API (`POST http://localhost:3333/api/auth/login`), como em [READMELogin.md](READMELogin.md)
+5. Entre em http://localhost:5173 com o usuário do seed. Os testes do login pela API estão em [READMELogin.md](READMELogin.md)
 
 ### Execuções posteriores (dia a dia)
 
@@ -308,10 +308,11 @@ Nas próximas vezes, basta `git push`.
 - ✅ **Registro de auditoria** (RF05) nos módulos atuais; os novos também precisam registrar
 - ✅ **Ajustes de estabilidade** da API
 - ✅ **Testes automatizados** do backend
+- ✅ **Base do front-end e login**: proxy para a API, Tailwind, login, renovação da sessão e logout
+- ✅ **Testes no GitHub Actions**
 
 ### O que falta para o MVP (v0.1.0, primeira versão em uso)
 
-1. **Base do front-end e login**: proxy para a API, Tailwind, login, renovação da sessão e logout. Junto, os testes no GitHub Actions
 2. **Telas de cargos e colaboradores** (RF13, RF15), com menu por perfil
 3. **Usuários e senhas** (RF04, RF06): criar usuários, ligar cada um ao seu colaborador, trocar e redefinir senha e criar o primeiro admin em produção
 4. **Colocar no ar**: hospedagem da API e do banco, backup com restauração testada e importação dos colaboradores
