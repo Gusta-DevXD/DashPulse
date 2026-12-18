@@ -14,3 +14,7 @@ export function lerDinheiro(texto: string): number | null {
 
 // "2026-03-01" vira "01/03/2026". Sem passar por Date, que mudaria o dia conforme o fuso
 export const data = (iso: string) => iso.split('-').reverse().join('/')
+
+// Momento vindo da API (ISO), no fuso de quem está olhando: "18/12/2026, 14:05"
+const DATA_HORA = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+export const dataHora = (iso: string) => DATA_HORA.format(new Date(iso))

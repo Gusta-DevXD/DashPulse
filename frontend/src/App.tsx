@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { aoEncerrarSessao, ApiError, renovarSessao, type Usuario } from './api/api'
 import Layout from './components/Layout'
 import { BOTAO, FOCO, FUNDO } from './estilos'
@@ -7,8 +7,13 @@ import CargoForm from './pages/CargoForm'
 import ColaboradorForm from './pages/ColaboradorForm'
 import Cargos from './pages/Cargos'
 import Colaboradores from './pages/Colaboradores'
+import DefinirSenha from './pages/DefinirSenha'
+import EsqueciSenha from './pages/EsqueciSenha'
 import Inicio from './pages/Inicio'
 import Login from './pages/Login'
+import TrocarSenha from './pages/TrocarSenha'
+import UsuarioForm from './pages/UsuarioForm'
+import Usuarios from './pages/Usuarios'
 import { paginasDe, podeAlterar } from './paginas'
 
 // Todas as telas do sistema são declaradas aqui
@@ -16,6 +21,7 @@ export default function App() {
   // undefined: ainda verificando a sessão; null: sem sessão
   const [usuario, setUsuario] = useState<Usuario | null | undefined>(undefined)
   const [falha, setFalha] = useState('')
+  const { pathname } = useLocation()
 
   // Ao abrir ou recarregar a página, o cookie devolve a sessão
   const recuperar = useCallback(() => {
@@ -27,6 +33,9 @@ export default function App() {
   useEffect(recuperar, [recuperar])
   // Logout nesta ou em outra aba, ou sessão expirada: volta para o login
   useEffect(() => aoEncerrarSessao(() => setUsuario(null)), [])
+
+  // O link do e-mail vale com ou sem sessão: a tela não depende da verificação
+  if (pathname === '/definir-senha') return <DefinirSenha logado={!!usuario} />
 
   if (usuario === undefined) {
     return (
@@ -61,6 +70,7 @@ export default function App() {
     return (
       <Routes>
         <Route path="/login" element={<Login aoEntrar={setUsuario} />} />
+        <Route path="/esqueci-senha" element={<EsqueciSenha />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     )
@@ -71,6 +81,8 @@ export default function App() {
     '/': <Inicio usuario={usuario} />,
     '/cargos': <Cargos podeAlterar={podeAlterar(usuario.perfil)} />,
     '/colaboradores': <Colaboradores podeAlterar={podeAlterar(usuario.perfil)} />,
+    '/usuarios': <Usuarios />,
+    '/trocar-senha': <TrocarSenha />,
   }
 
   // Só existem as rotas das telas do perfil: o resto, inclusive /login, volta ao início
@@ -86,6 +98,12 @@ export default function App() {
             <Route path="/cargos/:id" element={<CargoForm />} />
             <Route path="/colaboradores/novo" element={<ColaboradorForm />} />
             <Route path="/colaboradores/:id" element={<ColaboradorForm />} />
+          </>
+        )}
+        {usuario.perfil === 'ADMIN' && (
+          <>
+            <Route path="/usuarios/novo" element={<UsuarioForm euId={usuario.id} />} />
+            <Route path="/usuarios/:id" element={<UsuarioForm euId={usuario.id} />} />
           </>
         )}
         <Route path="*" element={<Navigate to="/" replace />} />
