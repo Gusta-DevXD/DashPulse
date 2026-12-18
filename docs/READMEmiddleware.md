@@ -189,5 +189,4 @@ O `403` ainda não tem rota para testar manualmente: nenhuma rota atual usa o `a
 
 ## Fora do escopo por enquanto
 
-- Troca de senha (quando existir, deve somar 1 em `versaoSessao`)
 - Logout de um só dispositivo

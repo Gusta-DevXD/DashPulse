@@ -1,0 +1,246 @@
+[
+  {
+    "id": "table.TokenSenha",
+    "label": "Create table \"TokenSenha\"",
+    "summary": "Creates table \"TokenSenha\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "TokenSenha"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TokenSenha\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TokenSenha\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"TokenSenha\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TokenSenha\"",
+        "sql": "CREATE TABLE \"public\".\"TokenSenha\" (\n  \"criadoEm\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"expiraEm\" timestamptz(3) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"tokenHash\" text NOT NULL,\n  \"usuarioId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TokenSenha\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"TokenSenha\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"TokenSenha\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.dropNotNull.Usuario.senhaHash",
+    "label": "Drop NOT NULL on \"Usuario\".\"senhaHash\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "senhaHash",
+        "table": "Usuario"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"senhaHash\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Usuario",
+          "senhaHash"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"senhaHash\" on \"Usuario\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"senhaHash\"",
+        "sql": "ALTER TABLE \"public\".\"Usuario\" ALTER COLUMN \"senhaHash\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"senhaHash\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Usuario",
+          "senhaHash",
+          "YES"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.TokenSenha.TokenSenha_tokenHash_key",
+    "label": "Add unique constraint on \"TokenSenha\" (tokenHash)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "TokenSenha_tokenHash_key",
+        "table": "TokenSenha"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"TokenSenha_tokenHash_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TokenSenha_tokenHash_key",
+          "public",
+          "\"public\".\"TokenSenha\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"TokenSenha_tokenHash_key\" on \"TokenSenha\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"TokenSenha_tokenHash_key\"",
+        "sql": "ALTER TABLE \"public\".\"TokenSenha\" ADD CONSTRAINT \"TokenSenha_tokenHash_key\" UNIQUE (\"tokenHash\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"TokenSenha_tokenHash_key\" exists on (tokenHash)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "TokenSenha_tokenHash_key",
+          "public",
+          "\"public\".\"TokenSenha\"",
+          "u",
+          "[\"tokenHash\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TokenSenha.TokenSenha_usuarioId_idx_5f01c7d6",
+    "label": "Create index \"TokenSenha_usuarioId_idx_5f01c7d6\" on \"TokenSenha\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TokenSenha_usuarioId_idx_5f01c7d6",
+        "table": "TokenSenha"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TokenSenha_usuarioId_idx_5f01c7d6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TokenSenha_usuarioId_idx_5f01c7d6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"TokenSenha_usuarioId_idx_5f01c7d6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TokenSenha_usuarioId_idx_5f01c7d6\"",
+        "sql": "CREATE INDEX \"TokenSenha_usuarioId_idx_5f01c7d6\" ON \"public\".\"TokenSenha\" (\"usuarioId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TokenSenha_usuarioId_idx_5f01c7d6\" exists on \"TokenSenha\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"TokenSenha_usuarioId_idx_5f01c7d6\"",
+          "i",
+          "I",
+          "\"public\".\"TokenSenha\"",
+          "btree",
+          "[\"usuarioId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TokenSenha.TokenSenha_usuarioId_fkey",
+    "label": "Add foreign key \"TokenSenha_usuarioId_fkey\" on \"TokenSenha\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TokenSenha_usuarioId_fkey",
+        "table": "TokenSenha"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TokenSenha_usuarioId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TokenSenha_usuarioId_fkey",
+          "public",
+          "\"public\".\"TokenSenha\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"TokenSenha_usuarioId_fkey\" on \"TokenSenha\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TokenSenha_usuarioId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TokenSenha\"\nADD CONSTRAINT \"TokenSenha_usuarioId_fkey\"\nFOREIGN KEY (\"usuarioId\")\nREFERENCES \"public\".\"Usuario\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TokenSenha_usuarioId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "TokenSenha_usuarioId_fkey",
+          "public",
+          "\"public\".\"TokenSenha\"",
+          "f",
+          "[\"usuarioId\"]",
+          "\"public\".\"Usuario\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

@@ -1,12 +1,16 @@
 import { Router } from "express";
 import cookieParser from "cookie-parser";
 import { rateLimit } from "express-rate-limit";
-import type { IAuthService } from "../interfaces/auth.interfaces.js";
+import { env } from "../../../config/env.js";
+import type { EnviadorEmail } from "../../../shared/email/enviador.js";
 import { AuthController } from "../controllers/auth.controller.js";
 import { AuthService } from "../services/auth.service.js";
+import { LinkSenha } from "../providers/link-senha.provider.js";
 import { HashProvider } from "../providers/hash.provider.js";
 import { RefreshTokenProvider } from "../providers/refresh-token.provider.js";
 import { SessaoRepository } from "../repositories/sessao.repository.js";
+import { SenhaRepository } from "../repositories/senha.repository.js";
+import { SenhaService } from "../services/senha.service.js";
 // Instâncias e middleware prontos, os mesmos que os outros módulos vão usar
 import { autenticar, tokenProvider, usuarioRepository } from "../autenticar.js";
 
@@ -14,22 +18,19 @@ import { autenticar, tokenProvider, usuarioRepository } from "../autenticar.js";
  * Rotas de autenticação (SRP).
  * Configura as dependências e expõe o login e o usuário logado.
  */
-export function authRoutes(authService?: IAuthService): Router {
+export function authRoutes(email: EnviadorEmail): Router {
   const router = Router();
   // Preenche o req.cookies, de onde vem o refresh token
   router.use(cookieParser());
 
-  const service =
-    authService ??
-    new AuthService(
-      usuarioRepository,
-      new HashProvider(),
-      tokenProvider,
-      new SessaoRepository(),
-      new RefreshTokenProvider(),
-    );
+  const hash = new HashProvider();
+  const aleatorio = new RefreshTokenProvider(); // também gera o token dos links de senha
+  const service = new AuthService(usuarioRepository, hash, tokenProvider, new SessaoRepository(), aleatorio);
+  const senhaRepository = new SenhaRepository();
+  const links = new LinkSenha(senhaRepository, aleatorio, env.APP_URL);
+  const senhas = new SenhaService(senhaRepository, hash, aleatorio, links, email, service);
 
-  const controller = new AuthController(service);
+  const controller = new AuthController(service, senhas);
 
   // Só as tentativas que falham contam
   const opcoes = {
@@ -47,6 +48,23 @@ export function authRoutes(authService?: IAuthService): Router {
 
   // Sem cookie não há token a adivinhar: é só alguém sem sessão abrindo o site, e não conta
   const limiteRefresh = rateLimit({ ...opcoes, limit: 30, skip: (req) => !req.cookies?.refreshToken });
+
+  // Pedido de link: conta toda tentativa, porque todas respondem 200
+  const todas = { ...opcoes, skipSuccessfulRequests: false };
+  const limiteEsqueciIp = rateLimit({ ...todas, limit: 10 });
+  const limiteEsqueciConta = rateLimit({
+    ...todas,
+    limit: 3,
+    keyGenerator: (req) => String(req.body?.email ?? "").trim().toLowerCase(),
+  });
+  const limiteDefinir = rateLimit({ ...opcoes, limit: 10 });
+  // Freia quem, com a sessão de outra pessoa, tenta adivinhar a senha atual
+  const limiteTrocar = rateLimit({ ...opcoes, limit: 5, keyGenerator: (req) => String(req.usuario!.id) });
+
+  // Públicas: quem esqueceu a senha ou foi convidado ainda não entra
+  router.post("/esqueci-senha", limiteEsqueciIp, limiteEsqueciConta, controller.esqueciSenha.bind(controller));
+  router.post("/definir-senha", limiteDefinir, controller.definirSenha.bind(controller));
+  router.post("/senha", autenticar, limiteTrocar, controller.trocarSenha.bind(controller));
 
   // Pública: é aqui que o usuário consegue o token
   router.post("/login", limitePorIp, limitePorConta, controller.login.bind(controller));

@@ -118,3 +118,20 @@ export async function sair(): Promise<void> {
   encerrarNestaAba()
   abas.postMessage('saiu')
 }
+
+// A resposta é a mesma, exista o e-mail ou não
+export const esqueciSenha = (email: string) =>
+  requisitar<null>('/auth/esqueci-senha', { method: 'POST', body: JSON.stringify({ email }) })
+
+// Pelo link do e-mail, sem sessão
+export const definirSenha = (token: string, novaSenha: string) =>
+  requisitar<void>('/auth/definir-senha', { method: 'POST', body: JSON.stringify({ token, novaSenha }) })
+
+// A troca derruba as sessões: a API devolve uma nova para esta continuar
+export async function trocarSenha(senhaAtual: string, novaSenha: string): Promise<void> {
+  const sessao = await chamarApi<Sessao>('/auth/senha', {
+    method: 'POST',
+    body: JSON.stringify({ senhaAtual, novaSenha }),
+  })
+  accessToken = sessao.accessToken
+}

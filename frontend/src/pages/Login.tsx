@@ -1,6 +1,10 @@
 import { useRef, useState, type SubmitEvent } from 'react'
+import { Link, useLocation } from 'react-router'
 import { ApiError, entrar, type Usuario } from '../api/api'
-import { BOTAO, CAMPO, CARTAO, ERRO, FOCO, FUNDO } from '../estilos'
+import Aviso from '../components/Aviso'
+import CampoSenha from '../components/CampoSenha'
+import TelaPublica from '../components/TelaPublica'
+import { BOTAO, CAMPO, ERRO, FOCO } from '../estilos'
 
 type Erros = { email?: string; senha?: string }
 
@@ -14,21 +18,11 @@ function validar(email: string, senha: string): Erros {
   return erros
 }
 
-// Olho aberto: mostrar a senha. Olho riscado: ocultar
-function IconeOlho({ riscado }: { riscado: boolean }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-      <circle cx="12" cy="12" r="3" />
-      {riscado && <path d="M4 4l16 16" />}
-    </svg>
-  )
-}
-
 export default function Login({ aoEntrar }: { aoEntrar: (usuario: Usuario) => void }) {
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
-  const [mostrarSenha, setMostrarSenha] = useState(false)
+  // Aviso deixado pela tela de criar a senha
+  const aviso: string | undefined = useLocation().state?.aviso
   const [erros, setErros] = useState<Erros>({})
   const [erroGeral, setErroGeral] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -57,10 +51,12 @@ export default function Login({ aoEntrar }: { aoEntrar: (usuario: Usuario) => vo
   }
 
   return (
-    <main className={`${FUNDO} grid place-items-center p-6`}>
-      <div className={`${CARTAO} w-full max-w-sm p-6 sm:p-8`}>
-        <h1 className="text-3xl font-semibold text-principal">DashPulse</h1>
-        <p className="mt-2 text-suave">Entre com seu e-mail e senha.</p>
+    <TelaPublica subtitulo="Entre com seu e-mail e senha.">
+      {aviso && (
+        <div className="mt-6">
+          <Aviso texto={aviso} />
+        </div>
+      )}
 
         {/* noValidate: os avisos são os nossos, não os balões do navegador */}
         <form noValidate onSubmit={enviar} className="mt-8 space-y-5">
@@ -86,40 +82,15 @@ export default function Login({ aoEntrar }: { aoEntrar: (usuario: Usuario) => vo
             )}
           </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="senha" className="block font-medium">
-              Senha
-            </label>
-            <div className="relative">
-              <input
-                ref={campoSenha}
-                id="senha"
-                type={mostrarSenha ? 'text' : 'password'}
-                autoComplete="current-password"
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
-                aria-invalid={erros.senha ? true : undefined}
-                aria-describedby={erros.senha ? 'erro-senha' : undefined}
-                className={`${CAMPO} ${FOCO} pr-12`}
-              />
-              {/* Só ícone na tela: o nome do botão para o leitor de tela vem do aria-label */}
-              <button
-                type="button"
-                onClick={() => setMostrarSenha(!mostrarSenha)}
-                aria-controls="senha"
-                aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
-                title={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
-                className={`absolute top-0 right-0 grid size-11 cursor-pointer place-items-center rounded-md ${FOCO}`}
-              >
-                <IconeOlho riscado={mostrarSenha} />
-              </button>
-            </div>
-            {erros.senha && (
-              <p id="erro-senha" className={ERRO}>
-                {erros.senha}
-              </p>
-            )}
-          </div>
+          <CampoSenha
+            ref={campoSenha}
+            id="senha"
+            rotulo="Senha"
+            autoComplete="current-password"
+            valor={senha}
+            aoMudar={setSenha}
+            erro={erros.senha}
+          />
 
           {/* Fica sempre na página: o leitor de tela só anuncia o que muda numa região que já existe */}
           <p role="alert" className={`${ERRO} empty:hidden`}>
@@ -134,8 +105,11 @@ export default function Login({ aoEntrar }: { aoEntrar: (usuario: Usuario) => vo
           >
             {enviando ? 'Entrando…' : 'Entrar'}
           </button>
+
+          <Link to="/esqueci-senha" className={`block text-center text-principal underline underline-offset-4 ${FOCO}`}>
+            Esqueci a senha
+          </Link>
         </form>
-      </div>
-    </main>
+    </TelaPublica>
   )
 }

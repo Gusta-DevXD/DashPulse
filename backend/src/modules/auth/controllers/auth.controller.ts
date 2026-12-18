@@ -1,6 +1,6 @@
 import type { CookieOptions, Request, Response } from "express";
 import type { LoginInput } from "../dto/login.dto.js";
-import type { IAuthService, SessaoAberta } from "../interfaces/auth.interfaces.js";
+import type { IAuthService, ISenhaService, SessaoAberta } from "../interfaces/auth.interfaces.js";
 import { DURACAO_SESSAO_MS } from "../services/auth.service.js";
 
 const COOKIE = "refreshToken";
@@ -12,7 +12,27 @@ const OPCOES_COOKIE: CookieOptions = { httpOnly: true, secure: true, sameSite: "
  * Responsável apenas por receber a requisição HTTP, chamar o serviço e retornar a resposta.
  */
 export class AuthController {
-  constructor(private readonly authService: IAuthService) {}
+  constructor(
+    private readonly authService: IAuthService,
+    private readonly senhaService: ISenhaService,
+  ) {}
+
+  // A resposta é sempre a mesma, exista o e-mail ou não
+  esqueciSenha(req: Request, res: Response): Response {
+    this.senhaService.pedirRedefinicao(req.body, req.ip);
+    return res.status(200).json({ ok: true, data: null });
+  }
+
+  async definirSenha(req: Request, res: Response): Promise<Response> {
+    await this.senhaService.definir(req.body, req.ip);
+    return res.status(204).end();
+  }
+
+  // Devolve uma sessão nova: as anteriores caem junto com a senha antiga
+  async trocarSenha(req: Request, res: Response): Promise<Response> {
+    const sessao = await this.senhaService.trocar(req.usuario!.id, req.body, req.ip);
+    return this.responderSessao(res, sessao);
+  }
 
   async login(req: Request, res: Response): Promise<Response> {
     // Erros sobem para o errorHandler global (o Express 5 encaminha rejeições).

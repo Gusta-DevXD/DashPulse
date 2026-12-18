@@ -1,13 +1,15 @@
 import express, { type Express } from "express";
 import { env } from "./config/env.js";
 import { pool } from "./shared/database/pool.js";
+import { criarEnviadorEmail, type EnviadorEmail } from "./shared/email/enviador.js";
 import { errorHandler } from "./shared/middlewares/error-handler.js";
 import { authRoutes } from "./modules/auth/routes/auth.routes.js";
 import { cargoRoutes } from "./modules/cargo/routes/cargo.routes.js";
 import { colaboradorRoutes } from "./modules/colaborador/routes/colaborador.routes.js";
+import { usuarioRoutes } from "./modules/usuario/routes/usuario.routes.js";
 
 // Monta a API sem abrir a porta: o server.ts dá o listen, e os testes também usam
-export function criarApp(): Express {
+export function criarApp({ email = criarEnviadorEmail() }: { email?: EnviadorEmail } = {}): Express {
   const app = express();
   app.disable("x-powered-by"); // não anuncia o framework
   app.set("trust proxy", env.TRUST_PROXY);
@@ -28,9 +30,10 @@ export function criarApp(): Express {
     }
   });
 
-  app.use("/api/auth", authRoutes());
+  app.use("/api/auth", authRoutes(email));
   app.use("/api/cargos", cargoRoutes());
   app.use("/api/colaboradores", colaboradorRoutes());
+  app.use("/api/usuarios", usuarioRoutes(email));
 
   // Nenhuma rota acima atendeu: 404 no mesmo formato das outras respostas
   app.use((_req, res) => {

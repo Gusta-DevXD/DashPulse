@@ -26,7 +26,7 @@ O model `Usuario` já está definido no arquivo `backend/prisma/schema.prisma`:
 |---|---|---|---|
 | `id` | Int | `@id @default(autoincrement())` | Chave primária |
 | `email` | String | `@unique` | Obrigatório, único |
-| `senhaHash` | String | Obrigatório | Senha armazenada em hash (bcrypt) |
+| `senhaHash` | String | Opcional | Senha armazenada em hash (bcrypt). Vazio: convite ainda não aceito, veja [READMEusuario.md](READMEusuario.md) |
 | `perfil` | Enum `Perfil` | Obrigatório | Valores: ADMIN, FINANCEIRO, RH, FUNCIONARIO, GESTOR |
 | `ativo` | Boolean | `@default(true)` | Indica se o usuário está ativo |
 | `criadoEm` | DateTime | `@default(now())` | Data de criação automática |
@@ -130,7 +130,7 @@ O banco guarda só o hash SHA-256 do refresh token, na tabela `SessaoRefresh` (`
 **Renovação (`POST /api/auth/refresh`).** O `AuthService.renovar` confere, nesta ordem, e qualquer falha responde o mesmo `401`:
 
 1. Há cookie e o hash existe no banco.
-2. O usuário está ativo e a `versaoSessao` é a mesma da emissão. Logout, seed e uma futura troca de senha revogam os refresh tokens por aqui.
+2. O usuário está ativo e a `versaoSessao` é a mesma da emissão. Logout, seed, definição ou troca de senha e mudanças feitas pelo admin revogam os refresh tokens por aqui.
 3. A sessão não expirou.
 4. O token ainda não foi usado. Se foi há **mais de 10s**, alguém tem uma cópia: todas as sessões do usuário são encerradas e a auditoria grava `TOKEN_REUTILIZADO` com o IP. Se foi há menos de 10s (duas abas renovando juntas), só o `401`.
 5. O token é marcado como usado e o novo é criado, na mesma transação.

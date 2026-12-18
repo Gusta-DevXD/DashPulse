@@ -17,13 +17,14 @@ enum TipoContrato {
 model Usuario {
   id          Int          @id @default(autoincrement())
   email       String       @unique
-  senhaHash   String
+  senhaHash   String? // vazio até a pessoa criar a senha pelo link do convite
   perfil      Perfil
   ativo       Boolean      @default(true)
   criadoEm    DateTime     @default(now())
   versaoSessao Int         @default(0) // o token leva este número; somar 1 derruba as sessões abertas
   colaborador Colaborador?
   sessoes     SessaoRefresh[]
+  tokensSenha TokenSenha[]
 }
 
 model Cargo {
@@ -74,4 +75,16 @@ model SessaoRefresh {
   criadoEm     DateTime  @default(now())
 
   @@index([usuarioId]) // usado para limpar as sessões expiradas do usuário
+}
+
+// Link para criar ou redefinir a senha. Vale uma vez: a linha é apagada no uso
+model TokenSenha {
+  id        Int      @id @default(autoincrement())
+  usuarioId Int
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique // SHA-256 do token que vai no link
+  expiraEm  DateTime
+  criadoEm  DateTime @default(now())
+
+  @@index([usuarioId])
 }

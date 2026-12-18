@@ -311,10 +311,10 @@ Nas próximas vezes, basta `git push`.
 - ✅ **Base do front-end e login**: proxy para a API, Tailwind, login, renovação da sessão e logout
 - ✅ **Testes no GitHub Actions**
 - ✅ **Telas de cargos e colaboradores** (RF13, RF15), com menu por perfil
+- ✅ **Usuários e senhas** (RF04, RF06): convite e redefinição por e-mail, troca de senha, histórico de acessos e primeiro admin, veja [READMEusuario.md](READMEusuario.md)
 
 ### O que falta para o MVP (v0.1.0, primeira versão em uso)
 
-3. **Usuários e senhas** (RF04, RF06): criar usuários, ligar cada um ao seu colaborador, trocar e redefinir senha e criar o primeiro admin em produção
 4. **Colocar no ar**: hospedagem da API e do banco, backup com restauração testada e importação dos colaboradores
 
 A acessibilidade (RF44) vale desde a primeira tela.

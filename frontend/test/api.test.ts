@@ -82,3 +82,14 @@ test('se o logout não chega à API, o erro sobe e a sessão continua', async ()
   await expect(api.sair()).rejects.toMatchObject({ status: 0 })
   expect(aviso).not.toHaveBeenCalled()
 })
+
+test('depois de trocar a senha, passa a usar o token novo', async () => {
+  fetchFalso
+    .mockResolvedValueOnce(sessao('velho'))
+    .mockResolvedValueOnce(sessao('novo'))
+    .mockResolvedValueOnce(ok([]))
+  await api.entrar('a@b.com', '123456')
+  await api.trocarSenha('123456', 'senha-nova-1')
+  await api.chamarApi('/cargos')
+  expect(autorizacao(2)).toBe('Bearer novo')
+})

@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import type { AddressInfo } from "node:net";
+import { setTimeout as esperar } from "node:timers/promises";
 import bcrypt from "bcrypt";
 import { criarApp } from "../../src/app.js";
 import { env } from "../../src/config/env.js";
 import type { Perfil } from "../../src/modules/auth/interfaces/auth.interfaces.js";
+import type { Email } from "../../src/shared/email/enviador.js";
 import { pool } from "../../src/shared/database/pool.js";
 import { urlDeTeste } from "../trava.js";
 
@@ -12,7 +14,7 @@ export const SENHA = "segredo1";
 
 export async function limparBanco() {
   urlDeTeste(env.DATABASE_URL); // a trava fica junto do comando que apaga
-  await pool.query(`TRUNCATE "SessaoRefresh", "LogAuditoria", "Colaborador", "Cargo", "Usuario" RESTART IDENTITY CASCADE`);
+  await pool.query(`TRUNCATE "TokenSenha", "SessaoRefresh", "LogAuditoria", "Colaborador", "Cargo", "Usuario" RESTART IDENTITY CASCADE`);
 }
 
 export async function criarUsuario(perfil: Perfil = "ADMIN", { ativo = true } = {}) {
@@ -35,7 +37,9 @@ interface Pedido {
 
 // Sobe uma API nova numa porta livre. Cada uma começa com o limite de tentativas zerado
 export async function subirApi() {
-  const servidor = criarApp().listen(0, "127.0.0.1");
+  // E-mails "enviados" ficam na memória para o teste ler o link
+  const emails: Email[] = [];
+  const servidor = criarApp({ email: { enviar: async (email) => void emails.push(email) } }).listen(0, "127.0.0.1");
   await once(servidor, "listening");
   const base = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`;
 
@@ -67,7 +71,7 @@ export async function subirApi() {
     servidor.close();
   }
 
-  return { pedir, fechar };
+  return { pedir, fechar, emails };
 }
 
 export type Api = Awaited<ReturnType<typeof subirApi>>;
@@ -113,10 +117,16 @@ export const mudarStatus = (api: Api, token: string, id: number, ativo: unknown)
   api.pedir(`/api/colaboradores/${id}/status`, { metodo: "PATCH", token, corpo: { ativo } });
 
 // Só os registros de uma entidade: o login também é auditado
-export async function auditoriaDe(entidade: "Cargo" | "Colaborador") {
+export async function auditoriaDe(entidade: "Cargo" | "Colaborador" | "Usuario") {
   const { rows } = await pool.query(
     `SELECT "usuarioId", acao, "entidadeId", detalhes FROM "LogAuditoria" WHERE entidade = $1 ORDER BY id`,
     [entidade],
   );
   return rows;
+}
+
+// O envio pode acontecer depois da resposta: espera o e-mail de número "n" e tira o token do link
+export async function tokenDoEmail(api: Api, n = 1): Promise<string> {
+  for (let i = 0; i < 100 && api.emails.length < n; i++) await esperar(20);
+  return api.emails[n - 1]!.texto.match(/#token=([\w-]+)/)![1]!;
 }
