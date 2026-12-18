@@ -1,13 +1,22 @@
 import type { Perfil } from './api/api'
 
+// Nomes dos perfis como aparecem na tela
+export const NOMES_PERFIS: Record<Perfil, string> = {
+  ADMIN: 'Administrador',
+  FINANCEIRO: 'Financeiro',
+  RH: 'RH',
+  GESTOR: 'Gestor',
+  FUNCIONARIO: 'Funcionário',
+}
+
 // Quem consulta cargos e colaboradores, igual às rotas da API
 const CONSULTA: Perfil[] = ['ADMIN', 'RH', 'FINANCEIRO', 'GESTOR']
 
-// Telas do menu. Sem "perfis", todos veem
-const PAGINAS: { caminho: string; nome: string; perfis?: Perfil[] }[] = [
-  { caminho: '/', nome: 'Início' },
-  { caminho: '/colaboradores', nome: 'Colaboradores', perfis: CONSULTA },
-  { caminho: '/cargos', nome: 'Cargos', perfis: CONSULTA },
+// Telas do menu, na ordem em que aparecem. Sem "perfis", todos veem
+const PAGINAS: { caminho: string; nome: string; grupo: string; perfis?: Perfil[] }[] = [
+  { caminho: '/', nome: 'Início', grupo: 'Geral' },
+  { caminho: '/colaboradores', nome: 'Colaboradores', grupo: 'Recursos humanos', perfis: CONSULTA },
+  { caminho: '/cargos', nome: 'Cargos', grupo: 'Recursos humanos', perfis: CONSULTA },
 ]
 
 // Só organiza a tela: quem barra o acesso de verdade é a API

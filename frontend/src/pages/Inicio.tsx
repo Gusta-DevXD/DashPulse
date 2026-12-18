@@ -1,14 +1,6 @@
-import type { Perfil, Usuario } from '../api/api'
+import type { Usuario } from '../api/api'
 import { CARTAO } from '../estilos'
-
-// Nomes dos perfis como aparecem na tela
-const PERFIS: Record<Perfil, string> = {
-  ADMIN: 'Administrador',
-  FINANCEIRO: 'Financeiro',
-  RH: 'RH',
-  GESTOR: 'Gestor',
-  FUNCIONARIO: 'Funcionário',
-}
+import { NOMES_PERFIS } from '../paginas'
 
 // Conteúdo da página inicial; o cabeçalho e o menu vêm do Layout
 export default function Inicio({ usuario }: { usuario: Usuario }) {
@@ -33,7 +25,7 @@ export default function Inicio({ usuario }: { usuario: Usuario }) {
           </div>
           <div>
             <dt className="text-sm text-suave">Perfil</dt>
-            <dd className="font-medium">{PERFIS[usuario.perfil]}</dd>
+            <dd className="font-medium">{NOMES_PERFIS[usuario.perfil]}</dd>
           </div>
         </dl>
       </section>
