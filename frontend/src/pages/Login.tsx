@@ -1,5 +1,6 @@
 import { useRef, useState, type SubmitEvent } from 'react'
 import { ApiError, entrar, type Usuario } from '../api/api'
+import { BOTAO, ERRO, FOCO, FUNDO } from '../estilos'
 
 type Erros = { email?: string; senha?: string }
 
@@ -15,9 +16,18 @@ function validar(email: string, senha: string): Erros {
 
 // text-base (16px) evita o zoom automático no celular; h-11 dá 44px de alvo de toque
 const CAMPO =
-  'h-11 w-full rounded-md border border-slate-500 bg-white px-3 text-base aria-invalid:border-red-700 dark:bg-slate-900 dark:aria-invalid:border-red-400'
-const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400'
-const ERRO = 'text-sm text-red-700 dark:text-red-400'
+  'h-11 w-full rounded-md border border-slate-500 bg-white px-3 text-base aria-invalid:border-red-700 dark:bg-neutral-950 dark:aria-invalid:border-red-400'
+
+// Olho aberto: mostrar a senha. Olho riscado: ocultar
+function IconeOlho({ riscado }: { riscado: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+      {riscado && <path d="M4 4l16 16" />}
+    </svg>
+  )
+}
 
 export default function Login({ aoEntrar }: { aoEntrar: (usuario: Usuario) => void }) {
   const [email, setEmail] = useState('')
@@ -51,10 +61,10 @@ export default function Login({ aoEntrar }: { aoEntrar: (usuario: Usuario) => vo
   }
 
   return (
-    <main className="grid min-h-svh place-items-center bg-white p-6 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <main className={`${FUNDO} grid place-items-center p-6`}>
       <div className="w-full max-w-sm">
         <h1 className="text-3xl font-semibold">DashPulse</h1>
-        <p className="mt-2 text-slate-600 dark:text-slate-400">Entre com seu e-mail e senha.</p>
+        <p className="mt-2 opacity-70">Entre com seu e-mail e senha.</p>
 
         {/* noValidate: os avisos são os nossos, não os balões do navegador */}
         <form noValidate onSubmit={enviar} className="mt-8 space-y-5">
@@ -84,7 +94,7 @@ export default function Login({ aoEntrar }: { aoEntrar: (usuario: Usuario) => vo
             <label htmlFor="senha" className="block font-medium">
               Senha
             </label>
-            <div className="flex gap-2">
+            <div className="relative">
               <input
                 ref={campoSenha}
                 id="senha"
@@ -94,16 +104,18 @@ export default function Login({ aoEntrar }: { aoEntrar: (usuario: Usuario) => vo
                 onChange={(e) => setSenha(e.target.value)}
                 aria-invalid={erros.senha ? true : undefined}
                 aria-describedby={erros.senha ? 'erro-senha' : undefined}
-                className={`${CAMPO} ${FOCO}`}
+                className={`${CAMPO} ${FOCO} pr-12`}
               />
+              {/* Só ícone na tela: o nome do botão para o leitor de tela vem do aria-label */}
               <button
                 type="button"
                 onClick={() => setMostrarSenha(!mostrarSenha)}
                 aria-controls="senha"
-                className={`h-11 w-24 shrink-0 cursor-pointer rounded-md border border-slate-500 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 ${FOCO}`}
+                aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+                title={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+                className={`absolute top-0 right-0 grid size-11 cursor-pointer place-items-center rounded-md ${FOCO}`}
               >
-                {mostrarSenha ? 'Ocultar' : 'Mostrar'}
-                <span className="sr-only"> senha</span>
+                <IconeOlho riscado={mostrarSenha} />
               </button>
             </div>
             {erros.senha && (
@@ -122,7 +134,7 @@ export default function Login({ aoEntrar }: { aoEntrar: (usuario: Usuario) => vo
           <button
             type="submit"
             aria-disabled={enviando}
-            className={`h-11 w-full cursor-pointer rounded-md bg-blue-700 font-medium text-white hover:bg-blue-800 aria-disabled:cursor-wait aria-disabled:opacity-70 dark:bg-blue-400 dark:text-slate-950 dark:hover:bg-blue-300 ${FOCO}`}
+            className={`${BOTAO} w-full ${FOCO}`}
           >
             {enviando ? 'Entrando…' : 'Entrar'}
           </button>

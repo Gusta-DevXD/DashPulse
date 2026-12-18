@@ -1,13 +1,54 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
-import type { Usuario } from './api/api'
+import { aoEncerrarSessao, ApiError, renovarSessao, type Usuario } from './api/api'
+import { BOTAO, FOCO, FUNDO } from './estilos'
 import Inicio from './pages/Inicio'
 import Login from './pages/Login'
 
 // Todas as telas do sistema são declaradas aqui
 export default function App() {
-  // Por enquanto some ao recarregar; a etapa 4 recupera a sessão pelo cookie
-  const [usuario, setUsuario] = useState<Usuario | null>(null)
+  // undefined: ainda verificando a sessão; null: sem sessão
+  const [usuario, setUsuario] = useState<Usuario | null | undefined>(undefined)
+  const [falha, setFalha] = useState('')
+
+  // Ao abrir ou recarregar a página, o cookie devolve a sessão
+  const recuperar = useCallback(() => {
+    renovarSessao().then(setUsuario, (erro) =>
+      setFalha(erro instanceof ApiError ? erro.message : 'Não foi possível abrir o sistema.'),
+    )
+  }, [])
+
+  useEffect(recuperar, [recuperar])
+  // Logout nesta ou em outra aba, ou sessão expirada: volta para o login
+  useEffect(() => aoEncerrarSessao(() => setUsuario(null)), [])
+
+  if (usuario === undefined) {
+    return (
+      <main className={`${FUNDO} grid place-items-center p-6 text-center`}>
+        {falha ? (
+          <div className="space-y-4">
+            <p role="alert">{falha}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setFalha('')
+                recuperar()
+              }}
+              className={`${BOTAO} ${FOCO}`}
+            >
+              Tentar novamente
+            </button>
+            {/* O limite de renovações não vale para o login: dá para seguir por ele */}
+            <button type="button" onClick={() => setUsuario(null)} className={`mx-auto block h-11 cursor-pointer underline ${FOCO}`}>
+              Entrar com e-mail e senha
+            </button>
+          </div>
+        ) : (
+          <p role="status">Carregando…</p>
+        )}
+      </main>
+    )
+  }
 
   return (
     <Routes>

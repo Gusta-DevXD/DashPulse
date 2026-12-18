@@ -4,3 +4,8 @@
 :root {
   color-scheme: light dark;
 }
+
+/* O Edge desenha um olho próprio no campo de senha: fica só o nosso */
+input::-ms-reveal {
+  display: none;
+}
