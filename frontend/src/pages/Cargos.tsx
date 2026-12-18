@@ -1,12 +1,19 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router'
 import { ApiError } from '../api/api'
 import { listarCargos, type Cargo } from '../api/cargos'
+import Falha from '../components/Falha'
 import { dinheiro } from '../formato'
-import { BOTAO, ERRO, FOCO } from '../estilos'
+import { BOTAO, FOCO } from '../estilos'
 
 const CELULA = 'px-4 py-3 align-top'
 
-export default function Cargos() {
+// Fora do componente, a função é sempre a mesma: o foco vai para o aviso uma vez só
+const focar = (elemento: HTMLElement | null) => elemento?.focus()
+
+export default function Cargos({ podeAlterar }: { podeAlterar: boolean }) {
+  // Aviso deixado pelo formulário ("Cargo criado.")
+  const aviso: string | undefined = useLocation().state?.aviso
   // null: ainda carregando
   const [cargos, setCargos] = useState<Cargo[] | null>(null)
   const [erro, setErro] = useState('')
@@ -24,26 +31,32 @@ export default function Cargos() {
 
   return (
     <>
-      <h1 id="titulo-cargos" className="text-3xl font-semibold">
-        Cargos
-      </h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 id="titulo-cargos" className="text-3xl font-semibold">
+          Cargos
+        </h1>
+        {podeAlterar && (
+          <Link to="/cargos/novo" className={`${BOTAO} inline-flex items-center ${FOCO}`}>
+            Novo cargo
+          </Link>
+        )}
+      </div>
+
+      {/* Recebe o foco ao voltar do formulário, para o leitor de tela ler */}
+      {aviso && (
+        <p ref={focar} tabIndex={-1} role="status" className={`rounded-md border border-green-500 p-3 ${FOCO}`}>
+          {aviso}
+        </p>
+      )}
 
       {erro ? (
-        <div className="space-y-4">
-          <p role="alert" className={ERRO}>
-            {erro}
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setErro('')
-              carregar()
-            }}
-            className={`${BOTAO} ${FOCO}`}
-          >
-            Tentar novamente
-          </button>
-        </div>
+        <Falha
+          mensagem={erro}
+          aoTentar={() => {
+            setErro('')
+            carregar()
+          }}
+        />
       ) : !cargos ? (
         <p role="status">Carregando…</p>
       ) : cargos.length === 0 ? (
@@ -76,7 +89,13 @@ export default function Cargos() {
               {cargos.map((cargo) => (
                 <tr key={cargo.id}>
                   <th scope="row" className={`${CELULA} font-medium`}>
-                    {cargo.nome}
+                    {podeAlterar ? (
+                      <Link to={`/cargos/${cargo.id}`} className={`underline underline-offset-4 ${FOCO}`}>
+                        {cargo.nome}
+                      </Link>
+                    ) : (
+                      cargo.nome
+                    )}
                     {/* wrap-anywhere: um texto longo sem espaços não estica a tabela */}
                     {cargo.descricao && <span className="block text-sm font-normal wrap-anywhere opacity-70">{cargo.descricao}</span>}
                     {/* No celular a coluna do salário não cabe: o valor vem abaixo do nome */}

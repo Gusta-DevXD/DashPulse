@@ -14,3 +14,6 @@ const PAGINAS: { caminho: string; nome: string; perfis?: Perfil[] }[] = [
 export function paginasDe(perfil: Perfil) {
   return PAGINAS.filter((pagina) => !pagina.perfis || pagina.perfis.includes(perfil))
 }
+
+// Quem cria, edita e exclui cargos e colaboradores, igual às rotas da API
+export const podeAlterar = (perfil: Perfil) => perfil === 'ADMIN' || perfil === 'RH'

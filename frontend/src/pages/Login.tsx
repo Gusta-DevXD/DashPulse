@@ -1,6 +1,6 @@
 import { useRef, useState, type SubmitEvent } from 'react'
 import { ApiError, entrar, type Usuario } from '../api/api'
-import { BOTAO, ERRO, FOCO, FUNDO } from '../estilos'
+import { BOTAO, CAMPO, ERRO, FOCO, FUNDO } from '../estilos'
 
 type Erros = { email?: string; senha?: string }
 
@@ -13,11 +13,6 @@ function validar(email: string, senha: string): Erros {
   else if (senha.length < 6) erros.senha = 'A senha tem no mínimo 6 caracteres.'
   return erros
 }
-
-// text-base (16px) evita o zoom automático no celular; h-11 dá 44px de alvo de toque.
-// No tema escuro a sombra é esverdeada: uma sombra preta sumiria no fundo preto
-const CAMPO =
-  'h-11 w-full rounded-md border border-slate-500 bg-white px-3 text-base shadow-md aria-invalid:border-red-700 dark:bg-neutral-950 dark:shadow-green-500/20 dark:aria-invalid:border-red-400'
 
 // Olho aberto: mostrar a senha. Olho riscado: ocultar
 function IconeOlho({ riscado }: { riscado: boolean }) {

@@ -3,11 +3,12 @@ import { Navigate, Route, Routes } from 'react-router'
 import { aoEncerrarSessao, ApiError, renovarSessao, type Usuario } from './api/api'
 import Layout from './components/Layout'
 import { BOTAO, FOCO, FUNDO } from './estilos'
+import CargoForm from './pages/CargoForm'
 import Cargos from './pages/Cargos'
 import EmBreve from './pages/EmBreve'
 import Inicio from './pages/Inicio'
 import Login from './pages/Login'
-import { paginasDe } from './paginas'
+import { paginasDe, podeAlterar } from './paginas'
 
 // Todas as telas do sistema são declaradas aqui
 export default function App() {
@@ -65,7 +66,7 @@ export default function App() {
   }
 
   // Telas já prontas; as demais do menu mostram "em construção"
-  const telas: Record<string, ReactNode> = { '/': <Inicio usuario={usuario} />, '/cargos': <Cargos /> }
+  const telas: Record<string, ReactNode> = { '/': <Inicio usuario={usuario} />, '/cargos': <Cargos podeAlterar={podeAlterar(usuario.perfil)} /> }
 
   // Só existem as rotas das telas do perfil: o resto, inclusive /login, volta ao início
   return (
@@ -74,6 +75,12 @@ export default function App() {
         {paginasDe(usuario.perfil).map(({ caminho, nome }) => (
           <Route key={caminho} path={caminho} element={telas[caminho] ?? <EmBreve titulo={nome} />} />
         ))}
+        {podeAlterar(usuario.perfil) && (
+          <>
+            <Route path="/cargos/novo" element={<CargoForm />} />
+            <Route path="/cargos/:id" element={<CargoForm />} />
+          </>
+        )}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
