@@ -46,45 +46,51 @@ Usuário → Front-end → API REST → Autenticação e permissões
 | RF03 | Acesso | Cinco perfis (Adm, Financeiro, RH, Gestor, Funcionário) | MVP |
 | RF04 | Acesso | O Adm gerencia usuários e permissões | MVP |
 | RF05 | Acesso | Registro de quem criou, editou ou excluiu informações | MVP |
-| RF06 | Acesso | Histórico de acessos | Fase 2 |
-| RF07 | Dashboard | Dashboard inicial próprio de cada perfil, com cards de indicadores | MVP |
-| RF08 | Dashboard | Clique em indicador leva à página do módulo responsável | MVP |
+| RF06 | Acesso | Histórico de acessos | MVP |
+| RF07 | Dashboard | Dashboard inicial próprio de cada perfil, com cards de indicadores | Fase 2 |
+| RF08 | Dashboard | Clique em indicador leva à página do módulo responsável | Fase 2 |
 | RF09 | Dashboard | Gráficos de despesas e pagamentos | Fase 2 |
 | RF10 | Dashboard | Notificações de pendências e vencimentos | Fase 2 |
 | RF11 | Dashboard | Últimas alterações e demandas próximas | Fase 2 |
 | RF12 | Colaboradores | Cadastro (dados pessoais, contrato, status, data de admissão) | MVP |
 | RF13 | Colaboradores | Pesquisar por nome, editar, ativar e desativar | MVP |
-| RF14 | Colaboradores | Anexar documentos e contrato | MVP |
+| RF14 | Colaboradores | Anexar documentos e contrato | Fase 2 |
 | RF15 | Cargos | Cadastro com descrição, salário de referência e carga horária | MVP |
 | RF16 | Cargos | Histórico de alterações | Fase 2 |
 | RF17 | Férias | Registrar férias e afastamentos, exibidos no calendário | Fase 2 |
 | RF18 | Exames e ASO | Registrar exames com data de realização e vencimento | Fase 2 |
 | RF19 | Exames e ASO | Status (vencido, pendente, realizado) e histórico | Fase 2 |
 | RF20 | Exames e ASO | Notificar vencimentos próximos | Fase 2 |
-| RF21 | Ponto | Registrar entrada, saída e intervalos (controle manual) | MVP |
-| RF22 | Ponto | Consultar marcações por funcionário (admin) | MVP |
+| RF21 | Ponto | Registrar entrada, saída e intervalos (controle manual) | Não fazer |
+| RF22 | Ponto | Consultar marcações por funcionário (admin) | Fase 2 |
 | RF23 | Ponto | Corrigir marcação mediante autorização | Fase 2 |
-| RF24 | Ponto | Consultar o espelho de ponto | MVP |
-| RF25 | Ponto | Integração com relógio físico, importação de arquivos e registro por aplicativo (inclusive home office) | 2ª etapa |
+| RF24 | Ponto | Consultar o espelho de ponto | Fase 2 |
+| RF25 | Ponto | Integração com relógio físico, importação de arquivos e registro por aplicativo (inclusive home office) | Fase 2 (só importar o arquivo); o resto na 2ª etapa |
 | RF26 | Banco de horas | Registrar horas positivas e negativas e fazer ajustes manuais | Fase 2 |
 | RF27 | Banco de horas | Registrar compensações e gerar relatórios por período | Fase 2 |
 | RF28 | Faltas | Lançar faltas e atestados, com anexo do comprovante | Fase 2 |
 | RF29 | Horas | Planilha de horas mensal por colaborador, exportável em .xlsx | Fase 2 |
-| RF30 | Pagamentos | Calcular valor previsto (horas trabalhadas, faltas, atrasos, extras e descontos) | Fase 2 |
-| RF31 | Pagamentos | Versão inicial manual, informando início e fim do mês | Fase 2 |
-| RF32 | Pagamentos | Cálculo automático a partir do banco de horas e do contrato | 2ª etapa |
+| RF30 | Pagamentos | Calcular valor previsto (horas trabalhadas, faltas, atrasos, extras e descontos) | Não fazer |
+| RF31 | Pagamentos | Versão inicial manual, informando início e fim do mês | Não fazer |
+| RF32 | Pagamentos | Cálculo automático a partir do banco de horas e do contrato | Não fazer |
 | RF33 | Vales e benefícios | Cadastro de tipos, com valor diário ou mensal | Fase 2 |
 | RF34 | Vales e benefícios | Cálculo diferente por benefício (ex.: transporte = 5,50 × 21 dias) | Fase 2 |
 | RF35 | Vales e benefícios | Controle de pagamentos, histórico de concessões e relatório por funcionário | Fase 2 |
-| RF36 | Contas a pagar | Cadastro com descrição, valores, vencimento, status e forma de pagamento | Fase 2 |
-| RF37 | Contas a pagar | Alerta na tela inicial para despesas perto do vencimento | Fase 2 |
-| RF38 | Comprovantes | Anexar comprovantes às despesas e aos pagamentos | Fase 2 |
-| RF39 | Calendário | Exibir férias, exames, pagamentos, contas e reuniões, nas visões mensal, semanal e diária | Fase 2 |
-| RF40 | Calendário | Criar, editar, excluir e filtrar eventos, com lembretes e registro de quem criou | Fase 2 |
-| RF41 | Relatórios | Relatórios gerais (Adm) | Fase 2 |
+| RF36 | Contas a pagar | Cadastro com descrição, valores, vencimento, status e forma de pagamento | Cortado\* |
+| RF37 | Contas a pagar | Alerta na tela inicial para despesas perto do vencimento | Cortado\* |
+| RF38 | Comprovantes | Anexar comprovantes às despesas e aos pagamentos | Cortado\* |
+| RF39 | Calendário | Exibir férias, exames, pagamentos, contas e reuniões, nas visões mensal, semanal e diária | Fase 2 (só visão) |
+| RF40 | Calendário | Criar, editar, excluir e filtrar eventos, com lembretes e registro de quem criou | Não fazer |
+| RF41 | Relatórios | Relatórios gerais (Adm) | Sob demanda |
 | RF42 | Funcionário | Consultar apenas os próprios dados | Fase 2 |
 | RF43 | Funcionário | Fazer solicitações e ver notificações | Fase 2 |
-| RF44 | Geral | Configurações do sistema e opções de acessibilidade | Fase 2 |
+| RF44 | Geral | Configurações do sistema e opções de acessibilidade | MVP (acessibilidade); configurações na Fase 2 |
+
+**Fora do plano**
+- RF21: a empresa já tem relógio de ponto.
+- RF30 a RF32: a folha de pagamento fica com a contabilidade; o sistema exporta as horas (RF29).
+- RF36 a RF38*: contas a pagar é outro produto. Volta se a empresa não tiver sistema financeiro.
+- RF40: reuniões e lembretes ficam no Google Agenda ou Outlook.
 
 ---
 
@@ -301,20 +307,32 @@ Nas próximas vezes, basta `git push`.
 - ✅ **API de Colaboradores** (RF12, RF13), veja [READMEcolaborador.md](READMEcolaborador.md)
 - ✅ **Registro de auditoria** (RF05) nos módulos atuais; os novos também precisam registrar
 - ✅ **Ajustes de estabilidade** da API
+- ✅ **Testes automatizados** do backend
 
-### O que falta para o MVP
+### O que falta para o MVP (v0.1.0, primeira versão em uso)
 
-1. **Base do front-end e login**: proxy para a API (o cookie de sessão exige a mesma origem), habilitar o Tailwind, tela de login, renovação da sessão e logout
-2. **Menu lateral por perfil e telas de cargos e colaboradores** (RF13, RF15)
-3. **Usuários e permissões** (RF04): o Adm criar e gerenciar usuários, ligar cada um ao seu colaborador e trocar senha. Hoje só existe o admin do seed
-4. **Documentos e contrato do colaborador** (RF14)
-5. **Ponto** (RF21, RF22, RF24): registrar entrada, saída e intervalos, consultar por funcionário e ver o espelho
-6. **Dashboard por perfil** (RF07, RF08): cards de indicadores que levam ao módulo
+1. **Base do front-end e login**: proxy para a API, Tailwind, login, renovação da sessão e logout. Junto, os testes no GitHub Actions
+2. **Telas de cargos e colaboradores** (RF13, RF15), com menu por perfil
+3. **Usuários e senhas** (RF04, RF06): criar usuários, ligar cada um ao seu colaborador, trocar e redefinir senha e criar o primeiro admin em produção
+4. **Colocar no ar**: hospedagem da API e do banco, backup com restauração testada e importação dos colaboradores
+
+A acessibilidade (RF44) vale desde a primeira tela.
 
 ### Depois do MVP
 
-- **Fase 2**: RF06, RF09 a RF11, RF16 a RF20, RF23, RF26 a RF31 e RF33 a RF44
-- **2ª etapa**: RF25 (relógio físico e aplicativo de ponto) e RF32 (cálculo automático de pagamentos)
+5. **Férias, exames e alertas** (RF17 a RF20): tela de pendências com vencimentos de férias, ASO, experiência e estágio
+6. **Horas** (RF22 a RF25, RF28, RF29): importar o arquivo do relógio, faltas, ajustes, espelho de conferência e planilha mensal. O espelho oficial continua fora do sistema
+7. **Anexos** (RF14 e comprovantes do RF28), com as regras da LGPD para dados de saúde
+8. **Conforme o uso mostrar**: vales (RF33 a RF35), banco de horas (RF26, RF27), dashboard (RF07 a RF11), histórico de cargos (RF16), calendário (RF39) e acesso do funcionário (RF42, RF43)
+
+### A confirmar com a empresa
+
+1. Modelo do relógio, se exporta o arquivo AFD e se vem com programa de tratamento
+2. O que a folha de horas em papel registra que o relógio não registra
+3. Quem faz a folha de pagamento e o que precisa receber por mês
+4. Número de funcionários
+5. Se há sistema financeiro e acordo de banco de horas
+6. Se os funcionários vão entrar no sistema
 
 ---
 
