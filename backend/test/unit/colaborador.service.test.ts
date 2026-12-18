@@ -22,6 +22,9 @@ function montar(
     async listar() { return { itens: [BIA], total: 1 }; },
     async buscarPorId() { return BIA; },
     async criar(_dados, _usuario, validar) { validar(carga, situacao); return BIA; },
+    async importar(lista, _usuario, avaliar) {
+      return avaliar(new Map(carga === null ? [] : [[1, carga]]), new Set()) ? lista.length : 0;
+    },
     async editar(_id, _dados, _usuario, validar) { validar(carga, situacao); return BIA; },
     async alterarStatus(_id, _ativo, _usuario, validar) { validar(carga, situacao); return BIA; },
     ...trocas,
@@ -84,6 +87,40 @@ describe("ColaboradorService", () => {
     await assert.rejects(montar({ carga: 31, situacao: ESTAGIARIO }).alterarStatus("1", { ativo: true }, 1), esperado);
     await montar({ carga: 31, situacao: { ...ESTAGIARIO, ativo: false } }).editar("1", DADOS, 1);
     await montar({ carga: 44 }).criar(DADOS, 1); // CLT não tem esse limite
+  });
+
+  it("junta os erros de toda a lista na importação", async () => {
+    const colaboradores = [
+      DADOS,
+      { ...DADOS, nome: "", salario: 0 },
+      { ...DADOS, cargoId: 2 }, // CPF igual ao do primeiro e cargo inexistente
+      { ...DADOS, cpf: "11144477735", tipoContrato: "ESTAGIO", dataFim: "2026-01-10" },
+    ];
+    const r = await montar().importar({ confirmar: true, colaboradores }, 1);
+
+    assert.equal(r.importados, 0);
+    assert.deepEqual(r.erros, [
+      { indice: 1, mensagem: "Informe o nome do colaborador." },
+      { indice: 1, mensagem: "O salário deve ser maior que zero." },
+      { indice: 2, mensagem: "Este CPF aparece mais de uma vez na lista." },
+      { indice: 2, mensagem: "Cargo não encontrado." },
+      { indice: 3, mensagem: "Estagiário não pode ocupar cargo com mais de 30 horas semanais." },
+    ]);
+  });
+
+  it("só importa com confirmar, e de 1 a 200 pessoas", async () => {
+    const service = montar();
+    assert.deepEqual(await service.importar({ confirmar: false, colaboradores: [DADOS] }, 1), { importados: 0, erros: [] });
+    assert.deepEqual(await service.importar({ confirmar: true, colaboradores: [DADOS] }, 1), { importados: 1, erros: [] });
+
+    for (const corpo of [undefined, { colaboradores: [DADOS] }, { confirmar: true, colaboradores: [] }, { confirmar: true, colaboradores: Array(201).fill(DADOS) }]) {
+      await assert.rejects(service.importar(corpo, 1), { status: 400 });
+    }
+  });
+
+  it("traduz o CPF cadastrado por outra pessoa durante a importação", async () => {
+    const service = montar({}, { importar: async () => { throw Object.assign(new Error("banco"), { code: "23505" }); } });
+    await assert.rejects(service.importar({ confirmar: true, colaboradores: [DADOS] }, 1), { status: 409, codigo: "CPF_REPETIDO" });
   });
 
   it("exige ativo booleano no status", async () => {

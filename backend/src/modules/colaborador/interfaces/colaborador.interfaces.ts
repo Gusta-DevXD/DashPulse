@@ -38,11 +38,22 @@ export type ValidarCargo = (
   colaborador: Pick<Colaborador, "tipoContrato" | "ativo">,
 ) => void;
 
+// Resultado da importação. O indice é a posição na lista enviada, a partir de 0
+export interface Importacao {
+  importados: number; // 0 se houve erro ou se foi só conferência
+  erros: { indice: number; mensagem: string }[];
+}
+
+// O repository lê, na transação, a carga horária dos cargos (por id) e os CPFs
+// já cadastrados, e o service decide: true = gravar todos, false = não gravar nada
+export type AvaliarImportacao = (cargas: Map<number, number>, cpfsCadastrados: Set<string>) => boolean;
+
 // Acesso ao banco. O usuarioId vai nas alterações para a auditoria
 export interface IColaboradorRepository {
   listar(filtro: FiltroColaborador): Promise<{ itens: Colaborador[]; total: number }>;
   buscarPorId(id: number): Promise<Colaborador | null>;
   criar(dados: ColaboradorInput, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador>;
+  importar(lista: ColaboradorInput[], usuarioId: number, avaliar: AvaliarImportacao): Promise<number>; // quantos gravou
   editar(id: number, dados: ColaboradorInput, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador | null>; // null = não existe
   // validarCargo só é chamado ao reativar
   alterarStatus(id: number, ativo: boolean, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador | null>; // null = não existe
@@ -53,6 +64,7 @@ export interface IColaboradorService {
   listar(filtro: unknown, perfil: Perfil): Promise<Pagina<ColaboradorConsulta>>;
   buscarPorId(id: unknown, perfil: Perfil): Promise<ColaboradorConsulta>;
   criar(dados: unknown, usuarioId: number): Promise<Colaborador>;
+  importar(dados: unknown, usuarioId: number): Promise<Importacao>;
   editar(id: unknown, dados: unknown, usuarioId: number): Promise<Colaborador>;
   alterarStatus(id: unknown, dados: unknown, usuarioId: number): Promise<Colaborador>;
 }

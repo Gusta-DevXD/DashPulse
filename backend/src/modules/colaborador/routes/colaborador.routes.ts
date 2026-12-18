@@ -22,6 +22,7 @@ export function colaboradorRoutes(colaboradorService?: IColaboradorService): Rou
   router.get("/", autenticar, podeConsultar, controller.listar.bind(controller));
   router.get("/:id", autenticar, podeConsultar, controller.buscarPorId.bind(controller));
   router.post("/", autenticar, podeAlterar, controller.criar.bind(controller));
+  router.post("/importar", autenticar, podeAlterar, controller.importar.bind(controller));
   router.put("/:id", autenticar, podeAlterar, controller.editar.bind(controller));
   router.patch("/:id/status", autenticar, podeAlterar, controller.alterarStatus.bind(controller));
 
