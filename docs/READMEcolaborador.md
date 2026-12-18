@@ -81,4 +81,3 @@ Estagiários desativados não contam.
 - Vínculo com o usuário de login
 - Acesso do funcionário aos próprios dados (RF42)
 - Histórico de salário
-- Front-end

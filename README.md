@@ -2,7 +2,7 @@
 
 Sistema web de gestão de **RH e financeiro** para empresas. Reúne colaboradores, cargos, ponto, férias, exames, pagamentos, vales, contas a pagar e calendário, com acesso por perfil de usuário.
 
-> **Status:** em desenvolvimento. O login (API e tela), a proteção de rotas por token e perfil e a API de cargos e colaboradores já funcionam. As telas de cadastro e os demais módulos estão planejados.
+> **Status:** em desenvolvimento. O login, a proteção de rotas por token e perfil e o cadastro de cargos e colaboradores (API e telas) já funcionam. Os demais módulos estão planejados.
 
 ## Sumário
 - [Tecnologias](#tecnologias)
@@ -18,7 +18,7 @@ Sistema web de gestão de **RH e financeiro** para empresas. Reúne colaboradore
 
 | Camada | Tecnologias |
 |---|---|
-| Front-end | React 19, Vite, Tailwind CSS 4, React Router; testes com Vitest (telas em construção) |
+| Front-end | React 19, Vite, Tailwind CSS 4, React Router; testes com Vitest |
 | Back-end | Node.js, TypeScript, Express 5, Zod |
 | Autenticação | bcrypt (hash de senha), jsonwebtoken (JWT) |
 | Banco de dados | PostgreSQL 16 |
@@ -46,6 +46,17 @@ Nas rotas protegidas, o middleware `autenticar` confere o token e o `autorizar` 
 | RH | Cadastro, exames, férias, faltas e pontos |
 | Gestor | Consultas e aprovações de colaboradores |
 | Funcionário | Apenas os próprios dados |
+
+**Telas**
+
+Quem tem o perfil Admin, RH, Financeiro ou Gestor vê no menu:
+
+| Tela | O que faz | Admin e RH também |
+|---|---|---|
+| Colaboradores | Lista com busca por nome, filtro por situação e paginação | Criam, editam, desativam e reativam |
+| Cargos | Lista dos cargos | Criam, editam e excluem |
+
+O perfil Funcionário vê apenas a página inicial. O menu só organiza a tela: quem barra o acesso é a API. As telas seguem o tema claro ou escuro do sistema operacional.
 
 **Módulos planejados:** férias e afastamentos, exames e ASO, ponto e banco de horas, faltas e atestados, pagamentos, vales e benefícios, contas a pagar, comprovantes, calendário e relatórios.
 
@@ -172,7 +183,7 @@ Os testes de rota **apagam todas as tabelas**, por isso usam um banco separado, 
 
 Para conferir os tipos dos testes: `npx tsc -p test`.
 
-No front-end, `npm test` confere o cliente da API (login, renovação da sessão e logout). Ele não precisa da API nem do banco.
+No front-end, `npm test` confere o cliente da API (login, renovação da sessão e logout), o menu por perfil, a validação dos formulários, o filtro da lista e a formatação de valores. Ele não precisa da API nem do banco.
 
 No GitHub, o workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda a checagem de tipos e os testes do back-end, e o lint, os testes e o build do front-end, a cada pull request e a cada envio para a `main`.
 
@@ -287,7 +298,10 @@ Erros: 400 (dados ou id inválidos), 401 (sem token válido), 403 (perfil sem pe
 
 ## Próximos passos
 
-1. Front-end: menu lateral por perfil e telas de cargos e colaboradores.
+1. Usuários e senhas: criar usuários, ligar cada um ao seu colaborador, trocar e redefinir senha.
+2. Colocar no ar: hospedagem, backup e importação dos colaboradores.
+
+A ordem completa está em [docs/readmeDashPulse.md](docs/readmeDashPulse.md).
 
 ## Versionamento e Contribuição 🤝
 
