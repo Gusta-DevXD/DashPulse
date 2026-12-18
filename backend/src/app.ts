@@ -1,21 +1,27 @@
 import express, { type Express } from "express";
-import { env } from "./config/env.js";
+import { env, producao } from "./config/env.js";
 import { pool } from "./shared/database/pool.js";
 import { criarEnviadorEmail, type EnviadorEmail } from "./shared/email/enviador.js";
 import { errorHandler } from "./shared/middlewares/error-handler.js";
+import { telas } from "./shared/telas/telas.js";
 import { authRoutes } from "./modules/auth/routes/auth.routes.js";
 import { cargoRoutes } from "./modules/cargo/routes/cargo.routes.js";
 import { colaboradorRoutes } from "./modules/colaborador/routes/colaborador.routes.js";
 import { usuarioRoutes } from "./modules/usuario/routes/usuario.routes.js";
 
 // Monta a API sem abrir a porta: o server.ts dá o listen, e os testes também usam
-export function criarApp({ email = criarEnviadorEmail() }: { email?: EnviadorEmail } = {}): Express {
+export function criarApp({
+  email = criarEnviadorEmail(),
+  pastaTelas = env.PASTA_TELAS,
+}: { email?: EnviadorEmail; pastaTelas?: string | undefined } = {}): Express {
   const app = express();
   app.disable("x-powered-by"); // não anuncia o framework
   app.set("trust proxy", env.TRUST_PROXY);
   app.use((_req, res, next) => {
     // As respostas têm dados pessoais e salários: não guardar em cache
     res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    // O navegador passa a usar só https neste endereço, por um ano
+    if (producao) res.set("Strict-Transport-Security", "max-age=31536000");
     next();
   });
   app.use(express.json());
@@ -34,6 +40,9 @@ export function criarApp({ email = criarEnviadorEmail() }: { email?: EnviadorEma
   app.use("/api/cargos", cargoRoutes());
   app.use("/api/colaboradores", colaboradorRoutes());
   app.use("/api/usuarios", usuarioRoutes(email));
+
+  // Em produção a API também entrega as telas; no desenvolvimento, quem entrega é o Vite
+  if (pastaTelas) app.use(telas(pastaTelas));
 
   // Nenhuma rota acima atendeu: 404 no mesmo formato das outras respostas
   app.use((_req, res) => {
