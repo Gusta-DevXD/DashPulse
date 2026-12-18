@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { data, dinheiro, lerDinheiro } from './formato'
+import { data, dinheiro, lerDinheiro } from '../src/formato'
 
 test('mostra o dinheiro em reais', () => {
   // O Intl separa o "R$" com um espaço que não quebra a linha

@@ -50,7 +50,7 @@ npm run lint                  # eslint; o backend não tem linter
 npm test                      # vitest run
 ```
 
-O backend usa `node:test` com `tsx`; o frontend usa Vitest. `test/unit/` testa as regras sem banco. `test/api/` sobe a API com `criarApp()` numa porta livre, contra o banco `gestao_teste`, que `test/preparar-banco.ts` cria e migra. Os testes de rota apagam todas as tabelas, e `test/trava.ts` só aceita um banco local terminado em `_teste`. Eles rodam um arquivo por vez porque dividem o banco; as funções de apoio ficam em `test/api/ajuda.ts`.
+O backend usa `node:test` com `tsx`; o frontend usa Vitest. Os testes do frontend ficam em `frontend/test/`, um arquivo por parte testada, fora do `src/`. `test/unit/` testa as regras sem banco. `test/api/` sobe a API com `criarApp()` numa porta livre, contra o banco `gestao_teste`, que `test/preparar-banco.ts` cria e migra. Os testes de rota apagam todas as tabelas, e `test/trava.ts` só aceita um banco local terminado em `_teste`. Eles rodam um arquivo por vez porque dividem o banco; as funções de apoio ficam em `test/api/ajuda.ts`.
 
 O CI (`.github/workflows/ci.yml`) roda, em pull requests e na `main`, os tipos e testes do backend (com PostgreSQL) e o lint, os testes e o build do frontend.
 
@@ -143,7 +143,7 @@ src/
 ├── api/           # api.ts chama a API, com a sessão; um arquivo por módulo usa o chamarApi
 ├── pages/         # uma tela por arquivo
 ├── components/    # Layout (menu), Titulo, Campo, Falha, Aviso
-├── *Form.ts       # validação dos formulários, fora das telas e testada
+├── *Form.ts       # validação dos formulários, fora das telas com teste em test/
 ├── paginas.ts     # telas do menu e o que cada perfil pode
 ├── estilos.ts     # classes do Tailwind repetidas entre as telas
 └── App.tsx        # rotas e recuperação da sessão

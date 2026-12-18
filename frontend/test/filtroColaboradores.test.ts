@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { consultaDe, enderecoDe, filtroDe } from './filtroColaboradores'
+import { consultaDe, enderecoDe, filtroDe } from '../src/filtroColaboradores'
 
 const de = (texto: string) => filtroDe(new URLSearchParams(texto))
 

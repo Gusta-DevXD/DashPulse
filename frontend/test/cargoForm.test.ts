@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { camposDe, CARGO_VAZIO, validarCargo } from './cargoForm'
+import { camposDe, CARGO_VAZIO, validarCargo } from '../src/cargoForm'
 
 test('converte o que foi digitado para o formato da API', () => {
   const { erros, dados } = validarCargo({ nome: ' Analista ', descricao: '', salario: '3.500,50', carga: '40' })

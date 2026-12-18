@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import type { Perfil } from './api/api'
-import { paginasDe } from './paginas'
+import type { Perfil } from '../src/api/api'
+import { paginasDe } from '../src/paginas'
 
 const nomes = (perfil: Perfil) => paginasDe(perfil).map((pagina) => pagina.nome)
 

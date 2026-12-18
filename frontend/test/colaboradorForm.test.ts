@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { camposDe, COLABORADOR_VAZIO, validarColaborador, type CamposColaborador } from './colaboradorForm'
+import { camposDe, COLABORADOR_VAZIO, validarColaborador, type CamposColaborador } from '../src/colaboradorForm'
 
 const preenchido: CamposColaborador = {
   ...COLABORADOR_VAZIO,
