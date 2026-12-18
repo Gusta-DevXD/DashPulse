@@ -3,11 +3,13 @@ import { NavLink, Outlet } from 'react-router'
 import { ApiError, sair, type Usuario } from '../api/api'
 import { NOMES_PERFIS, paginasDe } from '../paginas'
 import { BOTAO_SECUNDARIO, ERRO, FOCO, FUNDO } from '../estilos'
+import { escolherTema, temaSalvo, type Tema } from '../tema'
 
 // Moldura das telas de quem está logado: cabeçalho, menu e a tela da rota atual (Outlet)
 export default function Layout({ usuario }: { usuario: Usuario }) {
   const [saindo, setSaindo] = useState(false)
   const [erro, setErro] = useState('')
+  const [tema, setTema] = useState(temaSalvo)
 
   async function aoSair() {
     if (saindo) return
@@ -33,6 +35,27 @@ export default function Layout({ usuario }: { usuario: Usuario }) {
     </button>
   )
 
+  function mudarTema(novo: Tema) {
+    escolherTema(novo)
+    setTema(novo)
+  }
+
+  // Como o botão de sair, aparece num lugar no celular e em outro na tela larga
+  const seletorTema = (classes: string) => (
+    <label className={`items-center justify-between gap-2 text-sm ${classes}`}>
+      Tema
+      <select
+        value={tema}
+        onChange={(e) => mudarTema(e.target.value as Tema)}
+        className={`h-11 cursor-pointer rounded-md border border-borda bg-cartao px-2 ${FOCO}`}
+      >
+        <option value="auto">Automático</option>
+        <option value="claro">Claro</option>
+        <option value="escuro">Escuro</option>
+      </select>
+    </label>
+  )
+
   return (
     <div className={`${FUNDO} flex flex-col md:flex-row`}>
       {/* Só aparece com o foco do teclado: pula o menu */}
@@ -47,7 +70,10 @@ export default function Layout({ usuario }: { usuario: Usuario }) {
       <header className="border-b border-linha bg-cartao md:sticky md:top-0 md:flex md:h-svh md:w-60 md:shrink-0 md:flex-col md:overflow-y-auto md:border-r md:border-b-0">
         <div className="flex items-center justify-between gap-4 px-6 py-3 md:py-5">
           <span className="text-xl font-semibold text-principal">DashPulse</span>
-          {botaoSair('md:hidden')}
+          <div className="flex items-center gap-3 md:hidden">
+            {seletorTema('flex')}
+            {botaoSair('')}
+          </div>
         </div>
 
         <nav aria-label="Menu principal" className="flex flex-wrap gap-1 px-3 pb-3 md:flex-col md:gap-4">
@@ -87,6 +113,7 @@ export default function Layout({ usuario }: { usuario: Usuario }) {
             <p className="text-sm font-medium break-all">{usuario.email}</p>
             <p className="text-sm text-suave">{NOMES_PERFIS[usuario.perfil]}</p>
           </div>
+          {seletorTema('flex')}
           {botaoSair('w-full justify-center')}
         </div>
       </header>

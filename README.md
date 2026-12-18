@@ -56,7 +56,7 @@ Quem tem o perfil Admin, RH, Financeiro ou Gestor vê no menu:
 | Colaboradores | Lista com busca por nome, filtro por situação e paginação | Criam, editam, desativam e reativam |
 | Cargos | Lista dos cargos | Criam, editam e excluem |
 
-O perfil Funcionário vê apenas a página inicial. O menu só organiza a tela: quem barra o acesso é a API. As telas seguem o tema claro ou escuro do sistema operacional.
+O perfil Funcionário vê apenas a página inicial. O menu só organiza a tela: quem barra o acesso é a API. As telas seguem o tema do sistema operacional, ou o escolhido no menu (Claro, Escuro ou Automático), que fica guardado no navegador.
 
 **Módulos planejados:** férias e afastamentos, exames e ASO, ponto e banco de horas, faltas e atestados, pagamentos, vales e benefícios, contas a pagar, comprovantes, calendário e relatórios.
 
