@@ -37,6 +37,8 @@ CMD ["node_modules/.bin/prisma", "db", "migrate"]
 # Backup do banco: usa o pg_dump e o gpg que a imagem do PostgreSQL já traz
 FROM postgres:${PG_VERSAO} AS backup
 COPY backup/ /backup/
+# A lista de tabelas que o teste exige vem dos models
+COPY backend/prisma/schema.prisma /backup/
 # Um volume novo montado aqui já nasce com este dono
 RUN mkdir /backups && chown postgres:postgres /backups
 USER postgres
