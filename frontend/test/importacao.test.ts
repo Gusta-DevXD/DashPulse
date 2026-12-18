@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { decodificar, lerPlanilha, separar } from '../src/importacao'
+import { decodificar, juntarProblemas, lerPlanilha, separar } from '../src/importacao'
 
 const CARGOS = [
   { id: 1, nome: 'Analista' },
@@ -69,6 +69,17 @@ test('junta os erros de todas as linhas, com o número da planilha', () => {
     '4: Informe um valor maior que zero, como 3.500,00.',
     '4: O contrato deve ser CLT ou Estágio.',
     '5: O estágio precisa de data de término.',
+  ])
+})
+
+test('junta os erros da API na linha certa, mesmo com linhas puladas', () => {
+  // A linha 2 está em branco e a 3 tem erro: a lista enviada começa na linha 4
+  const leitura = ler(';;;;;;;;', ANA.replace('CLT', 'PJ'), ANA, ANA)
+  const juntos = juntarProblemas(leitura, [{ indice: 1, mensagem: 'CPF repetido.' }, { indice: 0, mensagem: 'CPF inválido.' }])
+  expect(juntos.map((p) => `${p.linha}: ${p.mensagem}`)).toEqual([
+    '3: O contrato deve ser CLT ou Estágio.',
+    '4: CPF inválido.',
+    '5: CPF repetido.',
   ])
 })
 

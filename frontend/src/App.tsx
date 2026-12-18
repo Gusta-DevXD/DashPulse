@@ -9,6 +9,7 @@ import Cargos from './pages/Cargos'
 import Colaboradores from './pages/Colaboradores'
 import DefinirSenha from './pages/DefinirSenha'
 import EsqueciSenha from './pages/EsqueciSenha'
+import ImportarColaboradores from './pages/ImportarColaboradores'
 import Inicio from './pages/Inicio'
 import Login from './pages/Login'
 import TrocarSenha from './pages/TrocarSenha'
@@ -97,6 +98,7 @@ export default function App() {
             <Route path="/cargos/novo" element={<CargoForm />} />
             <Route path="/cargos/:id" element={<CargoForm />} />
             <Route path="/colaboradores/novo" element={<ColaboradorForm />} />
+            <Route path="/colaboradores/importar" element={<ImportarColaboradores />} />
             <Route path="/colaboradores/:id" element={<ColaboradorForm />} />
           </>
         )}

@@ -1,5 +1,5 @@
 import type { Cargo } from './api/cargos'
-import type { DadosColaborador } from './api/colaboradores'
+import type { DadosColaborador, Importacao } from './api/colaboradores'
 import { validarColaborador, type CamposColaborador } from './colaboradorForm'
 
 // "linha" é o número que aparece na planilha, para a pessoa achar o erro
@@ -131,4 +131,11 @@ export function lerPlanilha(texto: string, cargos: Pick<Cargo, 'id' | 'nome'>[])
   if (!pessoas.length && !problemas.length) return recusar('A planilha não tem nenhum colaborador.')
   if (pessoas.length > MAXIMO) return recusar(`Importe no máximo ${MAXIMO} colaboradores por vez.`)
   return { pessoas, problemas, ignoradas }
+}
+
+// Soma os erros da API aos da leitura, na ordem da planilha. A API devolve a posição
+// na lista enviada, e aqui ela volta a ser o número da linha
+export function juntarProblemas(leitura: Leitura, erros: Importacao['erros']): Problema[] {
+  const daApi = erros.map(({ indice, mensagem }) => ({ linha: leitura.pessoas[indice].linha, mensagem }))
+  return [...leitura.problemas, ...daApi].sort((a, b) => a.linha - b.linha)
 }
