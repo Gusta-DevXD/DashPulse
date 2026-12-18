@@ -1,9 +1,15 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { aoEncerrarSessao, ApiError, renovarSessao, type Usuario } from './api/api'
+import Layout from './components/Layout'
 import { BOTAO, FOCO, FUNDO } from './estilos'
+import CargoForm from './pages/CargoForm'
+import ColaboradorForm from './pages/ColaboradorForm'
+import Cargos from './pages/Cargos'
+import Colaboradores from './pages/Colaboradores'
 import Inicio from './pages/Inicio'
 import Login from './pages/Login'
+import { paginasDe, podeAlterar } from './paginas'
 
 // Todas as telas do sistema são declaradas aqui
 export default function App() {
@@ -50,10 +56,40 @@ export default function App() {
     )
   }
 
+  // Sem sessão, qualquer endereço leva ao login
+  if (!usuario) {
+    return (
+      <Routes>
+        <Route path="/login" element={<Login aoEntrar={setUsuario} />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    )
+  }
+
+  // A tela de cada item do menu
+  const telas: Record<string, ReactNode> = {
+    '/': <Inicio usuario={usuario} />,
+    '/cargos': <Cargos podeAlterar={podeAlterar(usuario.perfil)} />,
+    '/colaboradores': <Colaboradores podeAlterar={podeAlterar(usuario.perfil)} />,
+  }
+
+  // Só existem as rotas das telas do perfil: o resto, inclusive /login, volta ao início
   return (
     <Routes>
-      <Route path="/login" element={usuario ? <Navigate to="/" replace /> : <Login aoEntrar={setUsuario} />} />
-      <Route path="*" element={usuario ? <Inicio usuario={usuario} /> : <Navigate to="/login" replace />} />
+      <Route element={<Layout usuario={usuario} />}>
+        {paginasDe(usuario.perfil).map(({ caminho }) => (
+          <Route key={caminho} path={caminho} element={telas[caminho]} />
+        ))}
+        {podeAlterar(usuario.perfil) && (
+          <>
+            <Route path="/cargos/novo" element={<CargoForm />} />
+            <Route path="/cargos/:id" element={<CargoForm />} />
+            <Route path="/colaboradores/novo" element={<ColaboradorForm />} />
+            <Route path="/colaboradores/:id" element={<ColaboradorForm />} />
+          </>
+        )}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
     </Routes>
   )
 }

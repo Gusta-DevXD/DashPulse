@@ -2,7 +2,7 @@
 
 Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar neste repositório.
 
-O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil e os CRUDs de cargos e colaboradores; o frontend tem a tela de login, a sessão, o logout e uma página inicial. As telas de cadastro e os demais módulos de negócio ainda não foram implementados.
+O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil e os CRUDs de cargos e colaboradores; o frontend tem login, sessão, logout, página inicial, menu por perfil e as telas de cargos e colaboradores. Os demais módulos de negócio ainda não foram implementados.
 
 ## Documentação
 
@@ -140,15 +140,21 @@ Tailwind 4 e React Router. A API não tem CORS: o `vite.config.ts` faz proxy de 
 
 ```
 src/
-├── api/api.ts     # único ponto de chamada à API, com a sessão
+├── api/           # api.ts chama a API, com a sessão; um arquivo por módulo usa o chamarApi
 ├── pages/         # uma tela por arquivo
+├── components/    # Layout (menu), Titulo, Campo, Falha, Aviso
+├── *Form.ts       # validação dos formulários, fora das telas e testada
+├── paginas.ts     # telas do menu e o que cada perfil pode
 ├── estilos.ts     # classes do Tailwind repetidas entre as telas
 └── App.tsx        # rotas e recuperação da sessão
 ```
 
 - Telas chamam a API por `chamarApi`, que envia o token e, após um 401, renova a sessão e repete a chamada uma vez.
+- Tela nova: entra em `PAGINAS` (`paginas.ts`, com os mesmos perfis da rota da API) e em `telas` (`App.tsx`). O menu e `podeAlterar` só organizam a interface: quem barra o acesso é a API.
+- A validação do formulário só antecipa os erros comuns; a mensagem da API é mostrada na tela. Campos usam o `Campo`, que liga rótulo, dica e erro (RF44).
+- O filtro e a página da lista de colaboradores ficam no endereço (`filtroColaboradores.ts`).
 - O token de acesso fica só na memória; não use `localStorage`. A renovação é uma por vez, inclusive entre abas (`navigator.locks`), e o logout avisa as outras abas (`BroadcastChannel`).
-- O verde (`green-500`) é usado como fundo com texto preto, não como cor de texto sobre fundo claro. As telas têm tema claro e escuro.
+- As cores são tokens em `index.css` (`bg-fundo`, `text-suave`, `bg-principal`...), com tema claro e escuro; não escreva cores do Tailwind direto nas telas (a exceção é o vermelho do botão de excluir).
 
 ## Convenções
 

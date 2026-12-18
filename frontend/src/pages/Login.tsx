@@ -1,6 +1,6 @@
 import { useRef, useState, type SubmitEvent } from 'react'
 import { ApiError, entrar, type Usuario } from '../api/api'
-import { BOTAO, ERRO, FOCO, FUNDO } from '../estilos'
+import { BOTAO, CAMPO, CARTAO, ERRO, FOCO, FUNDO } from '../estilos'
 
 type Erros = { email?: string; senha?: string }
 
@@ -13,10 +13,6 @@ function validar(email: string, senha: string): Erros {
   else if (senha.length < 6) erros.senha = 'A senha tem no mínimo 6 caracteres.'
   return erros
 }
-
-// text-base (16px) evita o zoom automático no celular; h-11 dá 44px de alvo de toque
-const CAMPO =
-  'h-11 w-full rounded-md border border-slate-500 bg-white px-3 text-base aria-invalid:border-red-700 dark:bg-neutral-950 dark:aria-invalid:border-red-400'
 
 // Olho aberto: mostrar a senha. Olho riscado: ocultar
 function IconeOlho({ riscado }: { riscado: boolean }) {
@@ -62,9 +58,9 @@ export default function Login({ aoEntrar }: { aoEntrar: (usuario: Usuario) => vo
 
   return (
     <main className={`${FUNDO} grid place-items-center p-6`}>
-      <div className="w-full max-w-sm">
-        <h1 className="text-3xl font-semibold">DashPulse</h1>
-        <p className="mt-2 opacity-70">Entre com seu e-mail e senha.</p>
+      <div className={`${CARTAO} w-full max-w-sm p-6 sm:p-8`}>
+        <h1 className="text-3xl font-semibold text-principal">DashPulse</h1>
+        <p className="mt-2 text-suave">Entre com seu e-mail e senha.</p>
 
         {/* noValidate: os avisos são os nossos, não os balões do navegador */}
         <form noValidate onSubmit={enviar} className="mt-8 space-y-5">

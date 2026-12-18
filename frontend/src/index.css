@@ -1,8 +1,58 @@
 @import 'tailwindcss';
 
-/* Controles nativos e rolagem acompanham o tema claro ou escuro do sistema */
+/* Cores do sistema: para mudar a paleta, basta mexer aqui.
+   O color-scheme faz controles nativos e rolagem acompanharem o tema */
 :root {
   color-scheme: light dark;
+  --fundo: #f6faf8;
+  --cartao: #ffffff;
+  --texto: #0c1f17;
+  --suave: #43584e;
+  --linha: #dde9e3;
+  --borda: #5f766b;
+  --principal: #047857;
+  --sobre-principal: #ffffff;
+  --principal-hover: #065f46;
+  --principal-fraca: #d1fae5;
+  --erro: #b91c1c;
+  --ok: #166534;
+  --ok-fraco: #dcfce7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #07140f;
+    --cartao: #0f211a;
+    --texto: #e2eee8;
+    --suave: #93ab9f;
+    --linha: #213d31;
+    --borda: #5f766b;
+    --principal: #6ee7b7;
+    --sobre-principal: #07140f;
+    --principal-hover: #a7f3d0;
+    --principal-fraca: #134032;
+    --erro: #f87171;
+    --ok: #86efac;
+    --ok-fraco: #1a3d22;
+  }
+}
+
+/* Cria as classes do Tailwind (bg-fundo, text-suave...). O inline faz cada uma ler a
+   variável do tema atual, então as telas não precisam repetir "dark:" */
+@theme inline {
+  --color-fundo: var(--fundo);
+  --color-cartao: var(--cartao);
+  --color-texto: var(--texto);
+  --color-suave: var(--suave);
+  --color-linha: var(--linha);
+  --color-borda: var(--borda);
+  --color-principal: var(--principal);
+  --color-sobre-principal: var(--sobre-principal);
+  --color-principal-hover: var(--principal-hover);
+  --color-principal-fraca: var(--principal-fraca);
+  --color-erro: var(--erro);
+  --color-ok: var(--ok);
+  --color-ok-fraco: var(--ok-fraco);
 }
 
 /* O Edge desenha um olho próprio no campo de senha: fica só o nosso */

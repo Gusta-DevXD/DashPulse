@@ -1,0 +1,16 @@
+const REAIS = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+
+// A API manda o dinheiro como texto ("3500.00")
+export const dinheiro = (valor: string) => REAIS.format(Number(valor))
+
+// Lê o que a pessoa digita: "3500", "3500,50", "3.500,50" ou com "R$".
+// Ponto só como separador de milhar, para "35.00" não virar 3500. null: valor inválido
+export function lerDinheiro(texto: string): number | null {
+  const limpo = texto.replace(/^\s*R\$/, '').trim()
+  if (!/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(limpo)) return null
+  const valor = Number(limpo.replaceAll('.', '').replace(',', '.'))
+  return valor > 0 && valor <= 99999999.99 ? valor : null
+}
+
+// "2026-03-01" vira "01/03/2026". Sem passar por Date, que mudaria o dia conforme o fuso
+export const data = (iso: string) => iso.split('-').reverse().join('/')

@@ -310,10 +310,10 @@ Nas próximas vezes, basta `git push`.
 - ✅ **Testes automatizados** do backend
 - ✅ **Base do front-end e login**: proxy para a API, Tailwind, login, renovação da sessão e logout
 - ✅ **Testes no GitHub Actions**
+- ✅ **Telas de cargos e colaboradores** (RF13, RF15), com menu por perfil
 
 ### O que falta para o MVP (v0.1.0, primeira versão em uso)
 
-2. **Telas de cargos e colaboradores** (RF13, RF15), com menu por perfil
 3. **Usuários e senhas** (RF04, RF06): criar usuários, ligar cada um ao seu colaborador, trocar e redefinir senha e criar o primeiro admin em produção
 4. **Colocar no ar**: hospedagem da API e do banco, backup com restauração testada e importação dos colaboradores
 
