@@ -11,8 +11,9 @@
     "prisma:generate": "prisma contract emit",
     "prisma:migrate": "prisma db migrate",
     "prisma:seed": "tsx --env-file=.env prisma/seed.ts",
-    "test": "npm run test:unit",
-    "test:unit": "node --import tsx --test \"test/unit/**/*.test.ts\""
+    "test": "npm run test:unit && npm run test:api",
+    "test:unit": "node --import tsx --test \"test/unit/**/*.test.ts\"",
+    "test:api": "node --env-file=.env.test --import tsx test/preparar-banco.ts && node --env-file=.env.test --import tsx --test --test-concurrency=1 \"test/api/**/*.test.ts\""
   },
   "keywords": [],
   "author": "",
