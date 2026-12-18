@@ -1,40 +1,33 @@
 @import 'tailwindcss';
 
 /* Cores do sistema: para mudar a paleta, basta mexer aqui.
-   O color-scheme faz controles nativos e rolagem acompanharem o tema */
+   light-dark(claro, escuro) escolhe pelo color-scheme, que também vale para os controles nativos */
 :root {
   color-scheme: light dark;
-  --fundo: #f6faf8;
-  --cartao: #ffffff;
-  --texto: #0c1f17;
-  --suave: #43584e;
-  --linha: #dde9e3;
-  --borda: #5f766b;
-  --principal: #047857;
-  --sobre-principal: #ffffff;
-  --principal-hover: #065f46;
-  --principal-fraca: #d1fae5;
-  --erro: #b91c1c;
-  --ok: #166534;
-  --ok-fraco: #dcfce7;
+  --fundo: light-dark(#f6faf8, #07140f);
+  --cartao: light-dark(#ffffff, #0f211a);
+  --texto: light-dark(#0c1f17, #e2eee8);
+  --suave: light-dark(#43584e, #93ab9f);
+  --linha: light-dark(#dde9e3, #213d31);
+  --borda: light-dark(#5f766b, #5f766b);
+  --principal: light-dark(#047857, #6ee7b7);
+  --sobre-principal: light-dark(#ffffff, #07140f);
+  --principal-hover: light-dark(#065f46, #a7f3d0);
+  --principal-fraca: light-dark(#d1fae5, #134032);
+  --erro: light-dark(#b91c1c, #f87171);
+  --ok: light-dark(#166534, #86efac);
+  --ok-fraco: light-dark(#dcfce7, #1a3d22);
+  /* No tema escuro a sombra é clara: uma sombra preta sumiria no fundo escuro */
+  --sombra: light-dark(#0000001a, #6ee7b733);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fundo: #07140f;
-    --cartao: #0f211a;
-    --texto: #e2eee8;
-    --suave: #93ab9f;
-    --linha: #213d31;
-    --borda: #5f766b;
-    --principal: #6ee7b7;
-    --sobre-principal: #07140f;
-    --principal-hover: #a7f3d0;
-    --principal-fraca: #134032;
-    --erro: #f87171;
-    --ok: #86efac;
-    --ok-fraco: #1a3d22;
-  }
+/* Escolha feita no menu. Sem ela (automático), segue o sistema operacional */
+:root[data-tema='claro'] {
+  color-scheme: light;
+}
+
+:root[data-tema='escuro'] {
+  color-scheme: dark;
 }
 
 /* Cria as classes do Tailwind (bg-fundo, text-suave...). O inline faz cada uma ler a
@@ -53,6 +46,7 @@
   --color-erro: var(--erro);
   --color-ok: var(--ok);
   --color-ok-fraco: var(--ok-fraco);
+  --color-sombra: var(--sombra);
 }
 
 /* O Edge desenha um olho próprio no campo de senha: fica só o nosso */

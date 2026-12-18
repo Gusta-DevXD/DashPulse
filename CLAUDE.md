@@ -154,7 +154,7 @@ src/
 - A validação do formulário só antecipa os erros comuns; a mensagem da API é mostrada na tela. Campos usam o `Campo`, que liga rótulo, dica e erro (RF44).
 - O filtro e a página da lista de colaboradores ficam no endereço (`filtroColaboradores.ts`).
 - O token de acesso fica só na memória; não use `localStorage`. A renovação é uma por vez, inclusive entre abas (`navigator.locks`), e o logout avisa as outras abas (`BroadcastChannel`).
-- As cores são tokens em `index.css` (`bg-fundo`, `text-suave`, `bg-principal`...), com tema claro e escuro; não escreva cores do Tailwind direto nas telas (a exceção é o vermelho do botão de excluir).
+- As cores são tokens em `index.css` (`bg-fundo`, `text-suave`, `bg-principal`...), com tema claro e escuro (`light-dark()`; a escolha do menu fica em `tema.ts`); não escreva cores do Tailwind direto nas telas (a exceção é o vermelho do botão de excluir).
 
 ## Convenções
 
