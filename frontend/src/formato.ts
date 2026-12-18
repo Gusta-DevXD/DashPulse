@@ -11,3 +11,6 @@ export function lerDinheiro(texto: string): number | null {
   const valor = Number(limpo.replaceAll('.', '').replace(',', '.'))
   return valor > 0 && valor <= 99999999.99 ? valor : null
 }
+
+// "2026-03-01" vira "01/03/2026". Sem passar por Date, que mudaria o dia conforme o fuso
+export const data = (iso: string) => iso.split('-').reverse().join('/')

@@ -5,7 +5,7 @@ import Layout from './components/Layout'
 import { BOTAO, FOCO, FUNDO } from './estilos'
 import CargoForm from './pages/CargoForm'
 import Cargos from './pages/Cargos'
-import EmBreve from './pages/EmBreve'
+import Colaboradores from './pages/Colaboradores'
 import Inicio from './pages/Inicio'
 import Login from './pages/Login'
 import { paginasDe, podeAlterar } from './paginas'
@@ -65,15 +65,19 @@ export default function App() {
     )
   }
 
-  // Telas já prontas; as demais do menu mostram "em construção"
-  const telas: Record<string, ReactNode> = { '/': <Inicio usuario={usuario} />, '/cargos': <Cargos podeAlterar={podeAlterar(usuario.perfil)} /> }
+  // A tela de cada item do menu
+  const telas: Record<string, ReactNode> = {
+    '/': <Inicio usuario={usuario} />,
+    '/cargos': <Cargos podeAlterar={podeAlterar(usuario.perfil)} />,
+    '/colaboradores': <Colaboradores />,
+  }
 
   // Só existem as rotas das telas do perfil: o resto, inclusive /login, volta ao início
   return (
     <Routes>
       <Route element={<Layout usuario={usuario} />}>
-        {paginasDe(usuario.perfil).map(({ caminho, nome }) => (
-          <Route key={caminho} path={caminho} element={telas[caminho] ?? <EmBreve titulo={nome} />} />
+        {paginasDe(usuario.perfil).map(({ caminho }) => (
+          <Route key={caminho} path={caminho} element={telas[caminho]} />
         ))}
         {podeAlterar(usuario.perfil) && (
           <>

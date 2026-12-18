@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { dinheiro, lerDinheiro } from './formato'
+import { data, dinheiro, lerDinheiro } from './formato'
 
 test('mostra o dinheiro em reais', () => {
   // O Intl separa o "R$" com um espaço que não quebra a linha
@@ -9,4 +9,8 @@ test('mostra o dinheiro em reais', () => {
 test('lê o dinheiro digitado, sem adivinhar quando há dúvida', () => {
   expect(['3500', '3500,5', '3.500,50', 'R$ 1.200,00'].map(lerDinheiro)).toEqual([3500, 3500.5, 3500.5, 1200])
   expect(['', '0', '-1', '35.00', '3,500.00', '100000000', 'abc'].map(lerDinheiro)).toEqual(Array(7).fill(null))
+})
+
+test('mostra a data no formato brasileiro', () => {
+  expect(data('2026-03-01')).toBe('01/03/2026')
 })
