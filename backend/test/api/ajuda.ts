@@ -14,7 +14,7 @@ export const SENHA = "segredo1";
 
 export async function limparBanco() {
   urlDeTeste(env.DATABASE_URL); // a trava fica junto do comando que apaga
-  await pool.query(`TRUNCATE "TokenSenha", "SessaoRefresh", "LogAuditoria", "Colaborador", "Cargo", "Usuario" RESTART IDENTITY CASCADE`);
+  await pool.query(`TRUNCATE "TokenSenha", "SessaoRefresh", "LogAuditoria", "Exame", "Colaborador", "Cargo", "Usuario" RESTART IDENTITY CASCADE`);
 }
 
 export async function criarUsuario(perfil: Perfil = "ADMIN", { ativo = true } = {}) {
@@ -117,7 +117,7 @@ export const mudarStatus = (api: Api, token: string, id: number, ativo: unknown)
   api.pedir(`/api/colaboradores/${id}/status`, { metodo: "PATCH", token, corpo: { ativo } });
 
 // Só os registros de uma entidade: o login também é auditado
-export async function auditoriaDe(entidade: "Cargo" | "Colaborador" | "Usuario") {
+export async function auditoriaDe(entidade: "Cargo" | "Colaborador" | "Exame" | "Usuario") {
   const { rows } = await pool.query(
     `SELECT "usuarioId", acao, "entidadeId", detalhes FROM "LogAuditoria" WHERE entidade = $1 ORDER BY id`,
     [entidade],

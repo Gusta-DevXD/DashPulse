@@ -7,6 +7,7 @@ import { telas } from "./shared/telas/telas.js";
 import { authRoutes } from "./modules/auth/routes/auth.routes.js";
 import { cargoRoutes } from "./modules/cargo/routes/cargo.routes.js";
 import { colaboradorRoutes } from "./modules/colaborador/routes/colaborador.routes.js";
+import { exameRoutes } from "./modules/exame/routes/exame.routes.js";
 import { usuarioRoutes } from "./modules/usuario/routes/usuario.routes.js";
 
 // Monta a API sem abrir a porta: o server.ts dá o listen, e os testes também usam
@@ -39,6 +40,7 @@ export function criarApp({
   app.use("/api/auth", authRoutes(email));
   app.use("/api/cargos", cargoRoutes());
   app.use("/api/colaboradores", colaboradorRoutes());
+  app.use("/api/exames", exameRoutes());
   app.use("/api/usuarios", usuarioRoutes(email));
 
   // Em produção a API também entrega as telas; no desenvolvimento, quem entrega é o Vite

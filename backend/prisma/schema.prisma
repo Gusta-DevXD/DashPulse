@@ -51,6 +51,30 @@ model Colaborador {
   cargo        Cargo    @relation(fields: [cargoId], references: [id])
   usuarioId    Int?     @unique
   usuario      Usuario? @relation(fields: [usuarioId], references: [id])
+  exames       Exame[]
+}
+
+// Tipos de ASO previstos na NR-7
+enum TipoExame {
+    ADMISSIONAL
+    PERIODICO
+    RETORNO_TRABALHO
+    MUDANCA_FUNCAO
+    DEMISSIONAL
+}
+
+// Um exame ocupacional. Guarda só as datas, sem resultado clínico (dado de saúde, LGPD).
+// O status (pendente, realizado, vencido) é calculado pelas datas, não gravado
+model Exame {
+  id             Int         @id @default(autoincrement())
+  colaboradorId  Int
+  colaborador    Colaborador @relation(fields: [colaboradorId], references: [id])
+  tipo           TipoExame
+  dataRealizacao DateTime?   // vazia: exame agendado ou ainda por fazer (pendente)
+  dataVencimento DateTime?   // quando precisa ser refeito; o demissional não tem
+  observacao     String?
+
+  @@index([colaboradorId]) // a lista é sempre filtrada por colaborador
 }
 
 model LogAuditoria {

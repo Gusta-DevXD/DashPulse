@@ -2,7 +2,7 @@
 
 Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar neste repositório.
 
-O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos e colaboradores; o frontend tem login, sessão, logout, página inicial, menu por perfil e as telas de usuários, senha, cargos e colaboradores. Os demais módulos de negócio ainda não foram implementados.
+O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores e exames; o frontend tem login, sessão, logout, página inicial, menu por perfil e as telas de usuários, senha, cargos, colaboradores e exames. Os demais módulos de negócio ainda não foram implementados.
 
 ## Documentação
 
@@ -12,6 +12,7 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 - `docs/READMEmiddleware.md`: `autenticar` / `autorizar`, as decisões deles e como proteger uma rota.
 - `docs/READMEusuario.md`: usuários, links de senha, primeiro admin e e-mail.
 - `docs/READMEcargo.md`: rotas, campos e limitações do CRUD de cargos.
+- `docs/READMEexame.md`: exames e ASO: rotas, status calculado e por que só ADMIN e RH acessam.
 - `docs/READMEcolaborador.md`: rotas, campos, regra do estágio, importação por planilha e limitações do CRUD de colaboradores.
 - `docs/READMEbackup.md`: backup criptografado do banco, teste e restauração.
 
@@ -34,7 +35,8 @@ docker compose up -d          # PostgreSQL 16 na porta 5432 (na raiz do reposit�
 
 # backend/ (primeira vez: npm install e copiar .env.example para .env)
 npm run prisma:generate       # prisma contract emit: regenera prisma/schema.json e schema.d.ts
-npm run prisma:migrate        # prisma db migrate
+npx prisma migration plan --name <nome>  # cria a migração a partir do schema.prisma
+npm run prisma:migrate        # prisma db migrate: só aplica as migrações já criadas
 npm run prisma:seed           # cria/atualiza admin@empresa.com / 123456 (ADMIN); só em banco local e fora de NODE_ENV=production
 npm run start:dev             # API em http://localhost:3333
 npm run start:watch           # o mesmo, reiniciando a cada alteração
@@ -108,7 +110,7 @@ src/
 └── server.ts            # chama criarApp() e abre a porta
 ```
 
-Há quatro módulos: `auth`, `usuario`, `cargo` e `colaborador`. Use `cargo` como modelo para um CRUD:
+Há cinco módulos: `auth`, `usuario`, `cargo`, `colaborador` e `exame`. Use `cargo` como modelo para um CRUD:
 
 - `cargoRoutes(cargoService?)` cria o repository e o service, injeta pelos construtores e aceita um service substituto.
 - Services dependem apenas de `interfaces/`, não de classes concretas. Peça só os métodos usados (`Pick<...>`, como em `criarAutenticar`).

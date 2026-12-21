@@ -9,6 +9,8 @@ import Cargos from './pages/Cargos'
 import Colaboradores from './pages/Colaboradores'
 import DefinirSenha from './pages/DefinirSenha'
 import EsqueciSenha from './pages/EsqueciSenha'
+import ExameForm from './pages/ExameForm'
+import Exames from './pages/Exames'
 import ImportarColaboradores from './pages/ImportarColaboradores'
 import Inicio from './pages/Inicio'
 import Login from './pages/Login'
@@ -82,6 +84,7 @@ export default function App() {
     '/': <Inicio usuario={usuario} />,
     '/cargos': <Cargos podeAlterar={podeAlterar(usuario.perfil)} />,
     '/colaboradores': <Colaboradores podeAlterar={podeAlterar(usuario.perfil)} />,
+    '/exames': <Exames />,
     '/usuarios': <Usuarios />,
     '/trocar-senha': <TrocarSenha />,
   }
@@ -100,6 +103,9 @@ export default function App() {
             <Route path="/colaboradores/novo" element={<ColaboradorForm />} />
             <Route path="/colaboradores/importar" element={<ImportarColaboradores />} />
             <Route path="/colaboradores/:id" element={<ColaboradorForm />} />
+            {/* Quem altera cargos (ADMIN e RH) é quem acessa os exames */}
+            <Route path="/exames/novo" element={<ExameForm />} />
+            <Route path="/exames/:id" element={<ExameForm />} />
           </>
         )}
         {usuario.perfil === 'ADMIN' && (

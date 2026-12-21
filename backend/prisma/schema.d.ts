@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'1f3e16b4aa6e0a2558ad43ec45859841161a91eca4071f5db5cebc69929d378e'>;
+  StorageHashBase<'b971a5e3f8af129abeff9fc02bc739d48937f8117f09010d394f13f3e63dd1c1'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -278,6 +278,14 @@ type FieldTypeOverrides = {
           readonly input: 'CLT' | 'ESTAGIO';
         };
       };
+      readonly Exame: {
+        readonly tipo: {
+          readonly output:
+            'ADMISSIONAL' | 'PERIODICO' | 'RETORNO_TRABALHO' | 'MUDANCA_FUNCAO' | 'DEMISSIONAL';
+          readonly input:
+            'ADMISSIONAL' | 'PERIODICO' | 'RETORNO_TRABALHO' | 'MUDANCA_FUNCAO' | 'DEMISSIONAL';
+        };
+      };
       readonly Usuario: {
         readonly perfil: {
           readonly output: 'ADMIN' | 'FINANCEIRO' | 'RH' | 'FUNCIONARIO' | 'GESTOR';
@@ -309,6 +317,14 @@ type ColumnTypeOverrides = {
       readonly tipoContrato: {
         readonly output: 'CLT' | 'ESTAGIO';
         readonly input: 'CLT' | 'ESTAGIO';
+      };
+    };
+    readonly Exame: {
+      readonly tipo: {
+        readonly output:
+          'ADMISSIONAL' | 'PERIODICO' | 'RETORNO_TRABALHO' | 'MUDANCA_FUNCAO' | 'DEMISSIONAL';
+        readonly input:
+          'ADMISSIONAL' | 'PERIODICO' | 'RETORNO_TRABALHO' | 'MUDANCA_FUNCAO' | 'DEMISSIONAL';
       };
     };
     readonly Usuario: {
@@ -358,8 +374,19 @@ export namespace Models {
     tipoContrato: FieldOutputTypes['public']['Colaborador']['tipoContrato'];
     usuarioId: FieldOutputTypes['public']['Colaborador']['usuarioId'];
     cargo: public_Cargo;
+    exames: public_Exame[];
     usuario: public_Usuario | null;
-    readonly [RelationKeys]?: 'cargo' | 'usuario';
+    readonly [RelationKeys]?: 'cargo' | 'exames' | 'usuario';
+  };
+  export type public_Exame = {
+    colaboradorId: FieldOutputTypes['public']['Exame']['colaboradorId'];
+    dataRealizacao: FieldOutputTypes['public']['Exame']['dataRealizacao'];
+    dataVencimento: FieldOutputTypes['public']['Exame']['dataVencimento'];
+    id: FieldOutputTypes['public']['Exame']['id'];
+    observacao: FieldOutputTypes['public']['Exame']['observacao'];
+    tipo: FieldOutputTypes['public']['Exame']['tipo'];
+    colaborador: public_Colaborador;
+    readonly [RelationKeys]?: 'colaborador';
   };
   export type public_LogAuditoria = {
     acao: FieldOutputTypes['public']['LogAuditoria']['acao'];
@@ -410,6 +437,7 @@ export declare const models: {
   public: {
     Cargo: Models.public_Cargo;
     Colaborador: Models.public_Colaborador;
+    Exame: Models.public_Exame;
     LogAuditoria: Models.public_LogAuditoria;
     SessaoRefresh: Models.public_SessaoRefresh;
     TokenSenha: Models.public_TokenSenha;
@@ -599,6 +627,76 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Usuario';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly Exame: {
+              columns: {
+                readonly colaboradorId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly dataRealizacao: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly dataVencimento: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly observacao: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly tipo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Exame_colaboradorId_idx_79c061b8';
+                  readonly prefix: 'Exame_colaboradorId_idx';
+                  readonly columns: readonly ['colaboradorId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Exame';
+                    readonly columns: readonly ['colaboradorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Colaborador';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -877,6 +975,16 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['CLT', 'ESTAGIO'];
             };
+            readonly TipoExame: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'ADMISSIONAL',
+                'PERIODICO',
+                'RETORNO_TRABALHO',
+                'MUDANCA_FUNCAO',
+                'DEMISSIONAL',
+              ];
+            };
           };
         };
       };
@@ -893,6 +1001,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Colaborador';
     };
+    readonly Exame: { readonly namespace: 'public' & NamespaceId; readonly model: 'Exame' };
     readonly LogAuditoria: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'LogAuditoria';
@@ -1039,6 +1148,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly exames: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Exame';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['colaboradorId'];
+                };
+              };
               readonly usuario: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1068,6 +1188,68 @@ type ContractBase = Omit<
                 readonly telefone: { readonly column: 'telefone' };
                 readonly tipoContrato: { readonly column: 'tipoContrato' };
                 readonly usuarioId: { readonly column: 'usuarioId' };
+              };
+            };
+          };
+          readonly Exame: {
+            readonly fields: {
+              readonly colaboradorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly dataRealizacao: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly dataVencimento: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly observacao: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tipo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly colaborador: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Colaborador';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['colaboradorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Exame';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly colaboradorId: { readonly column: 'colaboradorId' };
+                readonly dataRealizacao: { readonly column: 'dataRealizacao' };
+                readonly dataVencimento: { readonly column: 'dataVencimento' };
+                readonly id: { readonly column: 'id' };
+                readonly observacao: { readonly column: 'observacao' };
+                readonly tipo: { readonly column: 'tipo' };
               };
             };
           };
@@ -1353,6 +1535,16 @@ type ContractBase = Omit<
               { readonly name: 'ESTAGIO'; readonly value: 'ESTAGIO' },
             ];
           };
+          readonly TipoExame: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'ADMISSIONAL'; readonly value: 'ADMISSIONAL' },
+              { readonly name: 'PERIODICO'; readonly value: 'PERIODICO' },
+              { readonly name: 'RETORNO_TRABALHO'; readonly value: 'RETORNO_TRABALHO' },
+              { readonly name: 'MUDANCA_FUNCAO'; readonly value: 'MUDANCA_FUNCAO' },
+              { readonly name: 'DEMISSIONAL'; readonly value: 'DEMISSIONAL' },
+            ];
+          };
         };
         readonly enumMemberTypes?: {
           readonly Perfil: readonly [
@@ -1365,6 +1557,13 @@ type ContractBase = Omit<
           readonly TipoContrato: readonly [
             { readonly name: 'CLT'; readonly value: 'CLT' },
             { readonly name: 'ESTAGIO'; readonly value: 'ESTAGIO' },
+          ];
+          readonly TipoExame: readonly [
+            { readonly name: 'ADMISSIONAL'; readonly value: 'ADMISSIONAL' },
+            { readonly name: 'PERIODICO'; readonly value: 'PERIODICO' },
+            { readonly name: 'RETORNO_TRABALHO'; readonly value: 'RETORNO_TRABALHO' },
+            { readonly name: 'MUDANCA_FUNCAO'; readonly value: 'MUDANCA_FUNCAO' },
+            { readonly name: 'DEMISSIONAL'; readonly value: 'DEMISSIONAL' },
           ];
         };
       };

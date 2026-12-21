@@ -1,0 +1,151 @@
+[
+  {
+    "id": "table.Exame",
+    "label": "Create table \"Exame\"",
+    "summary": "Creates table \"Exame\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Exame"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Exame\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Exame\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Exame\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Exame\"",
+        "sql": "CREATE TABLE \"public\".\"Exame\" (\n  \"colaboradorId\" int4 NOT NULL,\n  \"dataRealizacao\" timestamptz(3),\n  \"dataVencimento\" timestamptz(3),\n  \"id\" SERIAL NOT NULL,\n  \"observacao\" text,\n  \"tipo\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Exame_tipo_check_e7e67dbd\" CHECK (\"tipo\" IN ('ADMISSIONAL', 'PERIODICO', 'RETORNO_TRABALHO', 'MUDANCA_FUNCAO', 'DEMISSIONAL'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Exame\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Exame\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Exame\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.Exame.Exame_colaboradorId_idx_79c061b8",
+    "label": "Create index \"Exame_colaboradorId_idx_79c061b8\" on \"Exame\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Exame_colaboradorId_idx_79c061b8",
+        "table": "Exame"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Exame_colaboradorId_idx_79c061b8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Exame_colaboradorId_idx_79c061b8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Exame_colaboradorId_idx_79c061b8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Exame_colaboradorId_idx_79c061b8\"",
+        "sql": "CREATE INDEX \"Exame_colaboradorId_idx_79c061b8\" ON \"public\".\"Exame\" (\"colaboradorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Exame_colaboradorId_idx_79c061b8\" exists on \"Exame\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Exame_colaboradorId_idx_79c061b8\"",
+          "i",
+          "I",
+          "\"public\".\"Exame\"",
+          "btree",
+          "[\"colaboradorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Exame.Exame_colaboradorId_fkey",
+    "label": "Add foreign key \"Exame_colaboradorId_fkey\" on \"Exame\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Exame_colaboradorId_fkey",
+        "table": "Exame"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Exame_colaboradorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Exame_colaboradorId_fkey",
+          "public",
+          "\"public\".\"Exame\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Exame_colaboradorId_fkey\" on \"Exame\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Exame_colaboradorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Exame\"\nADD CONSTRAINT \"Exame_colaboradorId_fkey\"\nFOREIGN KEY (\"colaboradorId\")\nREFERENCES \"public\".\"Colaborador\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Exame_colaboradorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Exame_colaboradorId_fkey",
+          "public",
+          "\"public\".\"Exame\"",
+          "f",
+          "[\"colaboradorId\"]",
+          "\"public\".\"Colaborador\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

@@ -131,6 +131,7 @@ O `backup.env`, também fora do repositório, tem a `DATABASE_URL` e a `BACKUP_S
 | Usuários e senhas | [READMEusuario.md](docs/READMEusuario.md) |
 | API de cargos | [READMEcargo.md](docs/READMEcargo.md) |
 | API de colaboradores | [READMEcolaborador.md](docs/READMEcolaborador.md) |
+| Exames e ASO | [READMEexame.md](docs/READMEexame.md) |
 | Backup e restauração | [READMEbackup.md](docs/READMEbackup.md) |
 
 ## Contribuição

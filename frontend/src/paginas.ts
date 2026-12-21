@@ -17,6 +17,8 @@ const PAGINAS: { caminho: string; nome: string; grupo: string; perfis?: Perfil[]
   { caminho: '/', nome: 'Início', grupo: 'Geral' },
   { caminho: '/colaboradores', nome: 'Colaboradores', grupo: 'Recursos humanos', perfis: CONSULTA },
   { caminho: '/cargos', nome: 'Cargos', grupo: 'Recursos humanos', perfis: CONSULTA },
+  // Dado de saúde (LGPD): só ADMIN e RH, igual à rota da API
+  { caminho: '/exames', nome: 'Exames e ASO', grupo: 'Recursos humanos', perfis: ['ADMIN', 'RH'] },
   { caminho: '/usuarios', nome: 'Usuários', grupo: 'Administração', perfis: ['ADMIN'] },
   { caminho: '/trocar-senha', nome: 'Trocar senha', grupo: 'Minha conta' },
 ]
