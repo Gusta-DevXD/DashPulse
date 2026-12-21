@@ -317,7 +317,7 @@ Nas próximas vezes, basta `git push`.
 
 ### O que falta para o MVP (v0.1.0, primeira versão em uso)
 
-4. **Colocar no ar**: hospedagem da API e do banco, e-mail real, e backup agendado e copiado para fora do servidor
+4. **Colocar no ar**: hospedagem da API e do banco, e-mail real, e backup agendado e copiado para fora do servidor. *Adiado até decidir a hospedagem: o código já está pronto para produção (Dockerfile, backup testado), e o desenvolvimento segue no passo 5.*
 
 A acessibilidade (RF44) vale desde a primeira tela.
 

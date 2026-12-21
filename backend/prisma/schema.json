@@ -12,6 +12,10 @@
       "model": "Colaborador",
       "namespace": "public"
     },
+    "Exame": {
+      "model": "Exame",
+      "namespace": "public"
+    },
     "LogAuditoria": {
       "model": "LogAuditoria",
       "namespace": "public"
@@ -68,6 +72,31 @@
               {
                 "name": "ESTAGIO",
                 "value": "ESTAGIO"
+              }
+            ]
+          },
+          "TipoExame": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "ADMISSIONAL",
+                "value": "ADMISSIONAL"
+              },
+              {
+                "name": "PERIODICO",
+                "value": "PERIODICO"
+              },
+              {
+                "name": "RETORNO_TRABALHO",
+                "value": "RETORNO_TRABALHO"
+              },
+              {
+                "name": "MUDANCA_FUNCAO",
+                "value": "MUDANCA_FUNCAO"
+              },
+              {
+                "name": "DEMISSIONAL",
+                "value": "DEMISSIONAL"
               }
             ]
           }
@@ -274,6 +303,21 @@
                   "namespace": "public"
                 }
               },
+              "exames": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "colaboradorId"
+                  ]
+                },
+                "to": {
+                  "model": "Exame",
+                  "namespace": "public"
+                }
+              },
               "usuario": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -332,6 +376,106 @@
               },
               "namespaceId": "public",
               "table": "Colaborador"
+            }
+          },
+          "Exame": {
+            "fields": {
+              "colaboradorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "dataRealizacao": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "dataVencimento": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "observacao": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tipo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "TipoExame",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "colaborador": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "colaboradorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Colaborador",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "colaboradorId": {
+                  "column": "colaboradorId"
+                },
+                "dataRealizacao": {
+                  "column": "dataRealizacao"
+                },
+                "dataVencimento": {
+                  "column": "dataVencimento"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "observacao": {
+                  "column": "observacao"
+                },
+                "tipo": {
+                  "column": "tipo"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Exame"
             }
           },
           "LogAuditoria": {
@@ -970,6 +1114,100 @@
                 }
               ]
             },
+            "Exame": {
+              "checks": [
+                {
+                  "expression": "\"tipo\" IN ('ADMISSIONAL', 'PERIODICO', 'RETORNO_TRABALHO', 'MUDANCA_FUNCAO', 'DEMISSIONAL')",
+                  "name": "Exame_tipo_check_e7e67dbd",
+                  "prefix": "Exame_tipo_check"
+                }
+              ],
+              "columns": {
+                "colaboradorId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "dataRealizacao": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "dataVencimento": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "observacao": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TipoExame",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Exame_colaboradorId_idx_79c061b8"
+                  },
+                  "source": {
+                    "columns": [
+                      "colaboradorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Exame"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Colaborador"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "colaboradorId"
+                  ],
+                  "name": "Exame_colaboradorId_idx_79c061b8",
+                  "prefix": "Exame_colaboradorId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "LogAuditoria": {
               "columns": {
                 "acao": {
@@ -1318,6 +1556,16 @@
                 "CLT",
                 "ESTAGIO"
               ]
+            },
+            "TipoExame": {
+              "kind": "valueSet",
+              "values": [
+                "ADMISSIONAL",
+                "PERIODICO",
+                "RETORNO_TRABALHO",
+                "MUDANCA_FUNCAO",
+                "DEMISSIONAL"
+              ]
             }
           }
         },
@@ -1325,7 +1573,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "1f3e16b4aa6e0a2558ad43ec45859841161a91eca4071f5db5cebc69929d378e"
+    "storageHash": "b971a5e3f8af129abeff9fc02bc739d48937f8117f09010d394f13f3e63dd1c1"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",
