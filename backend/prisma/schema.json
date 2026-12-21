@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
+    "AjusteHoras": {
+      "model": "AjusteHoras",
+      "namespace": "public"
+    },
     "Ausencia": {
       "model": "Ausencia",
       "namespace": "public"
@@ -24,8 +28,20 @@
       "model": "Falta",
       "namespace": "public"
     },
+    "Feriado": {
+      "model": "Feriado",
+      "namespace": "public"
+    },
+    "Horario": {
+      "model": "Horario",
+      "namespace": "public"
+    },
     "LogAuditoria": {
       "model": "LogAuditoria",
+      "namespace": "public"
+    },
+    "Marcacao": {
+      "model": "Marcacao",
       "namespace": "public"
     },
     "SessaoRefresh": {
@@ -45,6 +61,19 @@
     "namespaces": {
       "public": {
         "enum": {
+          "OrigemMarcacao": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "MANUAL",
+                "value": "MANUAL"
+              },
+              {
+                "name": "RELOGIO",
+                "value": "RELOGIO"
+              }
+            ]
+          },
           "Perfil": {
             "codecId": "pg/text@1",
             "members": [
@@ -67,6 +96,19 @@
               {
                 "name": "GESTOR",
                 "value": "GESTOR"
+              }
+            ]
+          },
+          "TipoAjusteHoras": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "SALDO_INICIAL",
+                "value": "SALDO_INICIAL"
+              },
+              {
+                "name": "AJUSTE",
+                "value": "AJUSTE"
               }
             ]
           },
@@ -123,6 +165,116 @@
           }
         },
         "models": {
+          "AjusteHoras": {
+            "fields": {
+              "colaboradorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "criadoEm": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "data": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "minutos": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "motivo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tipo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "TipoAjusteHoras",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "colaborador": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "colaboradorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Colaborador",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "colaboradorId": {
+                  "column": "colaboradorId"
+                },
+                "criadoEm": {
+                  "column": "criadoEm"
+                },
+                "data": {
+                  "column": "data"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "minutos": {
+                  "column": "minutos"
+                },
+                "motivo": {
+                  "column": "motivo"
+                },
+                "tipo": {
+                  "column": "tipo"
+                }
+              },
+              "namespaceId": "public",
+              "table": "AjusteHoras"
+            }
+          },
           "Ausencia": {
             "fields": {
               "colaboradorId": {
@@ -320,6 +472,16 @@
                   "kind": "scalar"
                 }
               },
+              "controleHorasDesde": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "cpf": {
                 "nullable": false,
                 "type": {
@@ -351,6 +513,13 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "horarioId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -408,6 +577,21 @@
               }
             },
             "relations": {
+              "ajustesHoras": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "colaboradorId"
+                  ]
+                },
+                "to": {
+                  "model": "AjusteHoras",
+                  "namespace": "public"
+                }
+              },
               "ausencias": {
                 "cardinality": "1:N",
                 "on": {
@@ -469,6 +653,37 @@
                   "namespace": "public"
                 }
               },
+              "horario": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "horarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Horario",
+                  "namespace": "public"
+                }
+              },
+              "marcacoes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "colaboradorId"
+                  ]
+                },
+                "to": {
+                  "model": "Marcacao",
+                  "namespace": "public"
+                }
+              },
               "usuario": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -494,6 +709,9 @@
                 "cargoId": {
                   "column": "cargoId"
                 },
+                "controleHorasDesde": {
+                  "column": "controleHorasDesde"
+                },
                 "cpf": {
                   "column": "cpf"
                 },
@@ -505,6 +723,9 @@
                 },
                 "email": {
                   "column": "email"
+                },
+                "horarioId": {
+                  "column": "horarioId"
                 },
                 "id": {
                   "column": "id"
@@ -710,6 +931,167 @@
               "table": "Falta"
             }
           },
+          "Feriado": {
+            "fields": {
+              "data": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nome": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "data": {
+                  "column": "data"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "nome": {
+                  "column": "nome"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Feriado"
+            }
+          },
+          "Horario": {
+            "fields": {
+              "domingo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nome": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "quarta": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "quinta": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "sabado": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "segunda": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "sexta": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "terca": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "colaboradores": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "horarioId"
+                  ]
+                },
+                "to": {
+                  "model": "Colaborador",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "domingo": {
+                  "column": "domingo"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "nome": {
+                  "column": "nome"
+                },
+                "quarta": {
+                  "column": "quarta"
+                },
+                "quinta": {
+                  "column": "quinta"
+                },
+                "sabado": {
+                  "column": "sabado"
+                },
+                "segunda": {
+                  "column": "segunda"
+                },
+                "sexta": {
+                  "column": "sexta"
+                },
+                "terca": {
+                  "column": "terca"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Horario"
+            }
+          },
           "LogAuditoria": {
             "fields": {
               "acao": {
@@ -792,6 +1174,93 @@
               },
               "namespaceId": "public",
               "table": "LogAuditoria"
+            }
+          },
+          "Marcacao": {
+            "fields": {
+              "colaboradorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "data": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "hora": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "origem": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "OrigemMarcacao",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "colaborador": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "colaboradorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Colaborador",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "colaboradorId": {
+                  "column": "colaboradorId"
+                },
+                "data": {
+                  "column": "data"
+                },
+                "hora": {
+                  "column": "hora"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "origem": {
+                  "column": "origem"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Marcacao"
             }
           },
           "SessaoRefresh": {
@@ -1131,6 +1600,118 @@
       "public": {
         "entries": {
           "table": {
+            "AjusteHoras": {
+              "checks": [
+                {
+                  "expression": "\"tipo\" IN ('SALDO_INICIAL', 'AJUSTE')",
+                  "name": "AjusteHoras_tipo_check_79cb9a0e",
+                  "prefix": "AjusteHoras_tipo_check"
+                }
+              ],
+              "columns": {
+                "colaboradorId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "criadoEm": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "data": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "minutos": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "motivo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TipoAjusteHoras",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "AjusteHoras_colaboradorId_idx_79c061b8"
+                  },
+                  "source": {
+                    "columns": [
+                      "colaboradorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AjusteHoras"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Colaborador"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "colaboradorId",
+                    "data"
+                  ],
+                  "name": "AjusteHoras_colaboradorId_data_idx_efb49939",
+                  "prefix": "AjusteHoras_colaboradorId_data_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "colaboradorId"
+                  ],
+                  "name": "AjusteHoras_colaboradorId_idx_79c061b8",
+                  "prefix": "AjusteHoras_colaboradorId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Ausencia": {
               "checks": [
                 {
@@ -1299,6 +1880,14 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
+                "controleHorasDesde": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "cpf": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1323,6 +1912,11 @@
                 "email": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": true
+                },
+                "horarioId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
                   "nullable": true
                 },
                 "id": {
@@ -1392,6 +1986,25 @@
                 },
                 {
                   "index": {
+                    "name": "Colaborador_horarioId_idx_c9e4c1b4"
+                  },
+                  "source": {
+                    "columns": [
+                      "horarioId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Colaborador"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Horario"
+                  }
+                },
+                {
+                  "index": {
                     "unique": [
                       "usuarioId"
                     ]
@@ -1419,6 +2032,14 @@
                   ],
                   "name": "Colaborador_cargoId_idx_757edd6a",
                   "prefix": "Colaborador_cargoId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "horarioId"
+                  ],
+                  "name": "Colaborador_horarioId_idx_c9e4c1b4",
+                  "prefix": "Colaborador_horarioId_idx",
                   "unique": false
                 }
               ],
@@ -1618,6 +2239,113 @@
                 }
               ]
             },
+            "Feriado": {
+              "columns": {
+                "data": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "nome": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "data"
+                  ]
+                }
+              ]
+            },
+            "Horario": {
+              "columns": {
+                "domingo": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "nome": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "quarta": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "quinta": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "sabado": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "segunda": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "sexta": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "terca": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "nome"
+                  ]
+                }
+              ]
+            },
             "LogAuditoria": {
               "columns": {
                 "acao": {
@@ -1675,6 +2403,104 @@
                 ]
               },
               "uniques": []
+            },
+            "Marcacao": {
+              "checks": [
+                {
+                  "expression": "\"origem\" IN ('MANUAL', 'RELOGIO')",
+                  "name": "Marcacao_origem_check_25b386e5",
+                  "prefix": "Marcacao_origem_check"
+                }
+              ],
+              "columns": {
+                "colaboradorId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "data": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "hora": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "origem": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "MANUAL"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "OrigemMarcacao",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Marcacao_colaboradorId_idx_79c061b8"
+                  },
+                  "source": {
+                    "columns": [
+                      "colaboradorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Marcacao"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Colaborador"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "colaboradorId"
+                  ],
+                  "name": "Marcacao_colaboradorId_idx_79c061b8",
+                  "prefix": "Marcacao_colaboradorId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "colaboradorId",
+                    "data",
+                    "hora"
+                  ]
+                }
+              ]
             },
             "SessaoRefresh": {
               "columns": {
@@ -1950,6 +2776,13 @@
             }
           },
           "valueSet": {
+            "OrigemMarcacao": {
+              "kind": "valueSet",
+              "values": [
+                "MANUAL",
+                "RELOGIO"
+              ]
+            },
             "Perfil": {
               "kind": "valueSet",
               "values": [
@@ -1958,6 +2791,13 @@
                 "RH",
                 "FUNCIONARIO",
                 "GESTOR"
+              ]
+            },
+            "TipoAjusteHoras": {
+              "kind": "valueSet",
+              "values": [
+                "SALDO_INICIAL",
+                "AJUSTE"
               ]
             },
             "TipoAusencia": {
@@ -1990,7 +2830,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "fb204c9434318172c4aba327b9deb05dd7dbcfccbbc3955a55d9a969253a2982"
+    "storageHash": "3ee357de95f149cd41c224b73ce4cc9b9d1a6e640ae913d0e4b777d3c59f3bfb"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

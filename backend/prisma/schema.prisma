@@ -54,6 +54,11 @@ model Colaborador {
   exames       Exame[]
   ausencias    Ausencia[]
   faltas       Falta[]
+  horarioId    Int?     // opcional: quem já existia não tem horário
+  horario      Horario? @relation(fields: [horarioId], references: [id])
+  marcacoes    Marcacao[]
+  controleHorasDesde DateTime? // início do banco de horas; sem ela não há saldo
+  ajustesHoras AjusteHoras[]
 }
 
 // Tipos de ASO previstos na NR-7
@@ -145,4 +150,64 @@ model TokenSenha {
   criadoEm  DateTime @default(now())
 
   @@index([usuarioId])
+}
+
+// Jornada de cada dia da semana, em minutos (510 = 8h30). Zero = folga.
+// Um horário pode ser usado por vários colaboradores
+model Horario {
+  id            Int           @id @default(autoincrement())
+  nome          String        @unique // ex: "Comercial 8h30"
+  domingo       Int
+  segunda       Int
+  terca         Int
+  quarta        Int
+  quinta        Int
+  sexta         Int
+  sabado        Int
+  colaboradores Colaborador[]
+}
+
+// Dia sem expediente para todos (carga zero no cálculo das horas)
+model Feriado {
+  id   Int      @id @default(autoincrement())
+  data DateTime @unique
+  nome String
+}
+
+enum OrigemMarcacao {
+    MANUAL  // lançada ou ajustada pelo RH
+    RELOGIO // importada do arquivo do relógio (etapa final)
+}
+
+// Uma batida de ponto. Data e hora ficam separadas, como o relógio mostra:
+// assim o fuso não muda o dia, e o cálculo de horas.ts usa os dois como estão
+model Marcacao {
+  id            Int            @id @default(autoincrement())
+  colaboradorId Int
+  colaborador   Colaborador    @relation(fields: [colaboradorId], references: [id])
+  data          DateTime
+  hora          String         // "HH:MM"
+  origem        OrigemMarcacao @default(MANUAL)
+
+  @@unique([colaboradorId, data, hora]) // a mesma batida não entra duas vezes (a importação depende disso)
+}
+
+// Tipos de lançamento manual no banco de horas
+enum TipoAjusteHoras {
+  SALDO_INICIAL // o saldo que o colaborador já tinha ao começar o controle (um só)
+  AJUSTE        // correção, pagamento ou desconto
+}
+
+// Lançamento manual no banco de horas: positivo é crédito, negativo é débito
+model AjusteHoras {
+  id            Int             @id @default(autoincrement())
+  colaboradorId Int
+  colaborador   Colaborador     @relation(fields: [colaboradorId], references: [id])
+  data          DateTime
+  minutos       Int
+  tipo          TipoAjusteHoras
+  motivo        String
+  criadoEm      DateTime        @default(now())
+
+  @@index([colaboradorId, data])
 }

@@ -1,0 +1,259 @@
+[
+  {
+    "id": "table.AjusteHoras",
+    "label": "Create table \"AjusteHoras\"",
+    "summary": "Creates table \"AjusteHoras\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AjusteHoras"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AjusteHoras\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AjusteHoras\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"AjusteHoras\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AjusteHoras\"",
+        "sql": "CREATE TABLE \"public\".\"AjusteHoras\" (\n  \"colaboradorId\" int4 NOT NULL,\n  \"criadoEm\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"data\" timestamptz(3) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"minutos\" int4 NOT NULL,\n  \"motivo\" text NOT NULL,\n  \"tipo\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"AjusteHoras_tipo_check_79cb9a0e\" CHECK (\"tipo\" IN ('SALDO_INICIAL', 'AJUSTE'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AjusteHoras\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"AjusteHoras\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AjusteHoras\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Colaborador.controleHorasDesde",
+    "label": "Add column \"controleHorasDesde\" to \"Colaborador\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "controleHorasDesde",
+        "table": "Colaborador"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"controleHorasDesde\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Colaborador",
+          "controleHorasDesde"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"controleHorasDesde\" on \"Colaborador\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"controleHorasDesde\"",
+        "sql": "ALTER TABLE \"public\".\"Colaborador\" ADD COLUMN \"controleHorasDesde\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"controleHorasDesde\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Colaborador",
+          "controleHorasDesde"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"controleHorasDesde\" on \"Colaborador\""
+        }
+      },
+      {
+        "description": "verify column \"controleHorasDesde\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Colaborador",
+          "controleHorasDesde",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AjusteHoras.AjusteHoras_colaboradorId_data_idx_efb49939",
+    "label": "Create index \"AjusteHoras_colaboradorId_data_idx_efb49939\" on \"AjusteHoras\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AjusteHoras_colaboradorId_data_idx_efb49939",
+        "table": "AjusteHoras"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AjusteHoras_colaboradorId_data_idx_efb49939\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AjusteHoras_colaboradorId_data_idx_efb49939\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AjusteHoras_colaboradorId_data_idx_efb49939\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AjusteHoras_colaboradorId_data_idx_efb49939\"",
+        "sql": "CREATE INDEX \"AjusteHoras_colaboradorId_data_idx_efb49939\" ON \"public\".\"AjusteHoras\" (\"colaboradorId\", \"data\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AjusteHoras_colaboradorId_data_idx_efb49939\" exists on \"AjusteHoras\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"AjusteHoras_colaboradorId_data_idx_efb49939\"",
+          "i",
+          "I",
+          "\"public\".\"AjusteHoras\"",
+          "btree",
+          "[\"colaboradorId\",\"data\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AjusteHoras.AjusteHoras_colaboradorId_idx_79c061b8",
+    "label": "Create index \"AjusteHoras_colaboradorId_idx_79c061b8\" on \"AjusteHoras\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AjusteHoras_colaboradorId_idx_79c061b8",
+        "table": "AjusteHoras"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AjusteHoras_colaboradorId_idx_79c061b8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AjusteHoras_colaboradorId_idx_79c061b8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AjusteHoras_colaboradorId_idx_79c061b8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AjusteHoras_colaboradorId_idx_79c061b8\"",
+        "sql": "CREATE INDEX \"AjusteHoras_colaboradorId_idx_79c061b8\" ON \"public\".\"AjusteHoras\" (\"colaboradorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AjusteHoras_colaboradorId_idx_79c061b8\" exists on \"AjusteHoras\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"AjusteHoras_colaboradorId_idx_79c061b8\"",
+          "i",
+          "I",
+          "\"public\".\"AjusteHoras\"",
+          "btree",
+          "[\"colaboradorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AjusteHoras.AjusteHoras_colaboradorId_fkey",
+    "label": "Add foreign key \"AjusteHoras_colaboradorId_fkey\" on \"AjusteHoras\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AjusteHoras_colaboradorId_fkey",
+        "table": "AjusteHoras"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AjusteHoras_colaboradorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AjusteHoras_colaboradorId_fkey",
+          "public",
+          "\"public\".\"AjusteHoras\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"AjusteHoras_colaboradorId_fkey\" on \"AjusteHoras\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AjusteHoras_colaboradorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AjusteHoras\"\nADD CONSTRAINT \"AjusteHoras_colaboradorId_fkey\"\nFOREIGN KEY (\"colaboradorId\")\nREFERENCES \"public\".\"Colaborador\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AjusteHoras_colaboradorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "AjusteHoras_colaboradorId_fkey",
+          "public",
+          "\"public\".\"AjusteHoras\"",
+          "f",
+          "[\"colaboradorId\"]",
+          "\"public\".\"Colaborador\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]
