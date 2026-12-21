@@ -168,6 +168,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 | `npm run build:dist` | `tsc` | Compila TypeScript para `dist/` |
 | `npm run start:dist` | `npm run build:dist && node --env-file=.env dist/server.js` | Build + inicia versão compilada |
 | `npm run prisma:generate` | `prisma contract emit` | Gera contract Prisma 8 (`schema.json`, `schema.d.ts`) |
+| `npx prisma migration plan --name <nome>` | | Cria uma migração a partir das mudanças no `schema.prisma` |
 | `npm run prisma:migrate` | `prisma db migrate` | Aplica migrações no banco |
 | `npm run prisma:seed` | `tsx --env-file=.env prisma/seed.ts` | Cria/atualiza usuário admin no banco |
 
@@ -314,6 +315,7 @@ Nas próximas vezes, basta `git push`.
 - ✅ **Usuários e senhas** (RF04, RF06): convite e redefinição por e-mail, troca de senha, histórico de acessos e primeiro admin, veja [READMEusuario.md](READMEusuario.md)
 - ✅ **Backup do banco** criptografado, com restauração testada, veja [READMEbackup.md](READMEbackup.md)
 - ✅ **Importação de colaboradores** por planilha CSV, veja [READMEcolaborador.md](READMEcolaborador.md)
+- ✅ **Exames e ASO** (RF18, RF19), só para ADMIN e RH, veja [READMEexame.md](READMEexame.md)
 
 ### O que falta para o MVP (v0.1.0, primeira versão em uso)
 
