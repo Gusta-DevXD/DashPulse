@@ -10,7 +10,7 @@ const AUSENCIA: Ausencia = {
   id: 1, colaboradorId: 1, colaboradorNome: "Ana Souza", tipo: "FERIAS",
   inicio: "2026-07-01", fim: "2026-07-30", motivo: "Viagem",
 };
-const LIVRE: ConferenciaAusencia = { admissao: "2025-01-10", sobrepoe: false };
+const LIVRE: ConferenciaAusencia = { admissao: "2025-01-10", sobrepoe: false, temFalta: false };
 
 // Repository falso: a ausência existe e o banco devolve "conferencia" na transação.
 // "gravou" diz se a gravação passou pela regra do service
@@ -58,9 +58,10 @@ describe("AusenciaService", () => {
 
   it("recusa colaborador inexistente, início antes da admissão e sobreposição, sem gravar", async () => {
     const casos = [
-      [{ admissao: null, sobrepoe: false }, { status: 400, codigo: "COLABORADOR_INVALIDO" }],
-      [{ admissao: "2026-08-01", sobrepoe: false }, { status: 400, codigo: "ANTES_DA_ADMISSAO" }],
-      [{ admissao: "2025-01-10", sobrepoe: true }, { status: 409, codigo: "AUSENCIA_SOBREPOSTA" }],
+      [{ admissao: null, sobrepoe: false, temFalta: false }, { status: 400, codigo: "COLABORADOR_INVALIDO" }],
+      [{ admissao: "2026-08-01", sobrepoe: false, temFalta: false }, { status: 400, codigo: "ANTES_DA_ADMISSAO" }],
+      [{ admissao: "2025-01-10", sobrepoe: true, temFalta: false }, { status: 409, codigo: "AUSENCIA_SOBREPOSTA" }],
+      [{ admissao: "2025-01-10", sobrepoe: false, temFalta: true }, { status: 409, codigo: "FALTA_NO_PERIODO" }],
     ] as const;
 
     for (const [conferencia, esperado] of casos) {

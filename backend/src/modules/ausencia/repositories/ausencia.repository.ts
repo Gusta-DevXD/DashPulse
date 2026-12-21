@@ -34,7 +34,7 @@ async function conferir(client: PoolClient, dados: AusenciaInput, ignorar: numbe
     [dados.colaboradorId],
   );
   const admissao = colaborador.rows[0]?.admissao ?? null;
-  if (!admissao) return { admissao, sobrepoe: false };
+  if (!admissao) return { admissao, sobrepoe: false, temFalta: false };
 
   // Dois períodos se sobrepõem quando cada um começa antes de o outro terminar
   const outra = await client.query(
@@ -44,7 +44,15 @@ async function conferir(client: PoolClient, dados: AusenciaInput, ignorar: numbe
      LIMIT 1`,
     [dados.colaboradorId, ignorar, dados.inicio, dados.fim],
   );
-  return { admissao, sobrepoe: outra.rows.length > 0 };
+  // Uma falta nesses dias seria uma contradição: a pessoa estaria de férias ou afastada
+  const falta = await client.query(
+    `SELECT 1 FROM "Falta"
+     WHERE "colaboradorId" = $1
+       AND data >= $2::timestamp AT TIME ZONE 'UTC' AND data <= $3::timestamp AT TIME ZONE 'UTC'
+     LIMIT 1`,
+    [dados.colaboradorId, dados.inicio, dados.fim],
+  );
+  return { admissao, sobrepoe: outra.rows.length > 0, temFalta: falta.rows.length > 0 };
 }
 
 // Os valores vão sempre em $1, $2..., nunca colados no SQL

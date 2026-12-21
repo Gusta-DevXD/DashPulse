@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { somarDias } from "../../src/shared/regras/datas.js";
 import { montarPendencias, situacaoDe, type DadosPendencia } from "../../src/shared/regras/pendencias.js";
 
 const HOJE = "2026-12-21";
 const colaborador = (troca: Partial<DadosPendencia> = {}): DadosPendencia => ({
-  id: 1, nome: "Ana", admissao: "2020-01-01", tipoContrato: "CLT", dataFim: null, vencimentoExame: null, ferias: [], ...troca,
+  id: 1, nome: "Ana", admissao: "2020-01-01", tipoContrato: "CLT", dataFim: null, vencimentoExame: null, ferias: [], faltas: [], ...troca,
 });
 const resumo = (c: DadosPendencia, dias = 60) =>
   montarPendencias([c], HOJE, dias).map((p) => [p.tipo, p.vencimento, p.situacao, p.dias]);
@@ -46,6 +47,16 @@ describe("montarPendencias", () => {
     // Tudo gozado: nada pendente
     const quitado = colaborador({ admissao: "2025-01-10", ferias: [{ inicio: "2026-03-01", fim: "2026-03-30" }] });
     assert.deepEqual(resumo(quitado), []);
+  });
+
+  it("faltas injustificadas reduzem os dias de férias a começar", () => {
+    // Faltas em dias seguidos dentro do primeiro aquisitivo (10/01/2025 a 09/01/2026)
+    const faltasEm = (n: number) => Array.from({ length: n }, (_, i) => somarDias("2025-03-01", i));
+    const [pendencia] = montarPendencias([colaborador({ admissao: "2025-01-10", faltas: faltasEm(6) })], HOJE, 60);
+    assert.equal(pendencia!.descricao, "Começar 24 dias de férias");
+    assert.equal(pendencia!.vencimento, "2026-12-17");
+    // Com mais de 32 faltas o direito se perdeu: não há o que começar
+    assert.deepEqual(montarPendencias([colaborador({ admissao: "2025-01-10", faltas: faltasEm(33) })], HOJE, 60), []);
   });
 
   it("férias com o limite já passado não aparecem (já são pagas em dobro)", () => {

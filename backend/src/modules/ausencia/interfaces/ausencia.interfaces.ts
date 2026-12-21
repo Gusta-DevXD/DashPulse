@@ -20,7 +20,7 @@ export type AusenciaConsulta = Omit<AusenciaComDias, "motivo"> & { motivo?: stri
 
 // O que o repository descobre na transação para o service decidir.
 // admissao null: o colaborador não existe
-export type ConferenciaAusencia = { admissao: string | null; sobrepoe: boolean };
+export type ConferenciaAusencia = { admissao: string | null; sobrepoe: boolean; temFalta: boolean };
 // Se lançar erro, nada é gravado
 export type ValidarAusencia = (conferencia: ConferenciaAusencia) => void;
 

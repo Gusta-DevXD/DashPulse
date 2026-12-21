@@ -53,6 +53,7 @@ model Colaborador {
   usuario      Usuario? @relation(fields: [usuarioId], references: [id])
   exames       Exame[]
   ausencias    Ausencia[]
+  faltas       Falta[]
 }
 
 // Tipos de ASO previstos na NR-7
@@ -95,6 +96,19 @@ model Ausencia {
   motivo        String?      // pode ser de saúde: o GESTOR não recebe
 
   @@index([colaboradorId])
+}
+
+// Um dia de falta. Guarda só a data e o motivo: o comprovante (arquivo) vem no passo 7.
+// Só a falta injustificada reduz as férias (art. 130 da CLT)
+model Falta {
+  id            Int         @id @default(autoincrement())
+  colaboradorId Int
+  colaborador   Colaborador @relation(fields: [colaboradorId], references: [id])
+  data          DateTime
+  justificada   Boolean     @default(false) // atestado ou abono
+  motivo        String?     // pode ser de saúde: o GESTOR não recebe
+
+  @@unique([colaboradorId, data]) // uma falta por dia; o índice também serve a busca por colaborador
 }
 
 model LogAuditoria {

@@ -317,6 +317,8 @@ Nas próximas vezes, basta `git push`.
 - ✅ **Importação de colaboradores** por planilha CSV, veja [READMEcolaborador.md](READMEcolaborador.md)
 - ✅ **Exames e ASO** (RF18, RF19), só para ADMIN e RH, veja [READMEexame.md](READMEexame.md)
 - ✅ **Férias e afastamentos** (RF17, sem o calendário), com o prazo das férias de cada período, veja [READMEferias.md](READMEferias.md)
+- ✅ **Faltas** (RF28, sem o anexo do comprovante), que reduzem as férias, veja [READMEfalta.md](READMEfalta.md)
+- ✅ **Pendências** (RF20): vencimentos de exames, experiência, férias e estágio, veja [READMEpendencia.md](READMEpendencia.md)
 
 ### O que falta para o MVP (v0.1.0, primeira versão em uso)
 
@@ -326,7 +328,7 @@ A acessibilidade (RF44) vale desde a primeira tela.
 
 ### Depois do MVP
 
-5. **Férias, exames e alertas** (RF17 a RF20): tela de pendências com vencimentos de férias, ASO, experiência e estágio
+5. ✅ **Férias, exames e alertas** (RF17 a RF20): concluído, veja a lista acima. O calendário (RF17) fica para o RF39
 6. **Horas** (RF22 a RF25, RF28, RF29): importar o arquivo do relógio, faltas, ajustes, espelho de conferência e planilha mensal. O espelho oficial continua fora do sistema
 7. **Anexos** (RF14 e comprovantes do RF28), com as regras da LGPD para dados de saúde
 8. **Conforme o uso mostrar**: vales (RF33 a RF35), banco de horas (RF26, RF27), dashboard (RF07 a RF11), histórico de cargos (RF16), calendário (RF39) e acesso do funcionário (RF42, RF43)

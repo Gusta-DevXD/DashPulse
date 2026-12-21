@@ -64,4 +64,20 @@ describe("pendências", () => {
       assert.deepEqual(tipos, perfil === "RH" ? ["EXAME", "ESTAGIO", "EXPERIENCIA"] : ["ESTAGIO", "EXPERIENCIA"], perfil);
     }
   });
+
+  it("faltas injustificadas reduzem as férias; as justificadas não", async () => {
+    // Admitida há 13 meses: o primeiro aquisitivo acabou e o prazo ainda está aberto
+    const admissao = somarDias(hoje, -400);
+    const ana = await criar(api, admin.token, "/api/colaboradores", dadosColaborador(cargoId, { dataAdmissao: admissao }));
+    const falta = (dias: number, justificada: boolean) =>
+      pool.query(`INSERT INTO "Falta" ("colaboradorId", data, justificada) VALUES ($1, $2::timestamp AT TIME ZONE 'UTC', $3)`, [ana.id, somarDias(admissao, dias), justificada]);
+    const descricao = async () =>
+      (await pedir("?dias=365")).corpo.data.find((p: { tipo: string }) => p.tipo === "FERIAS")?.descricao;
+
+    assert.equal(await descricao(), "Começar 30 dias de férias");
+    for (let i = 1; i <= 6; i++) await falta(i, true); // justificadas: nada muda
+    assert.equal(await descricao(), "Começar 30 dias de férias");
+    for (let i = 10; i <= 15; i++) await falta(i, false); // 6 injustificadas
+    assert.equal(await descricao(), "Começar 24 dias de férias");
+  });
 });

@@ -43,6 +43,7 @@ O `PUT` substitui a ausência inteira: sem `motivo`, o motivo atual é apagado.
 | Colaborador não existe | `400 COLABORADOR_INVALIDO` |
 | Início antes da admissão | `400 ANTES_DA_ADMISSAO` |
 | Datas que cruzam outra ausência do mesmo colaborador, de qualquer tipo | `409 AUSENCIA_SOBREPOSTA` |
+| Há uma falta do colaborador dentro do período (veja `READMEfalta.md`) | `409 FALTA_NO_PERIODO` |
 
 Períodos encostados (um termina no dia 10 e o outro começa no dia 11) são aceitos. Na edição, a própria ausência não conta. A conferência e a gravação acontecem numa transação que trava o colaborador: dois cadastros ao mesmo tempo para a mesma pessoa esperam um pelo outro, e o segundo vê o primeiro.
 
@@ -54,8 +55,9 @@ A regra fica em `src/shared/regras/ferias.ts` (`periodosDeFerias`), com as conta
 para cada aniversário da admissão já alcançado:
   aquisitivo  = 12 meses a partir dele
   limite      = último dia dos 12 meses seguintes (período concessivo)
+contar as faltas injustificadas dentro do aquisitivo: o direito cai de 30 para 24, 18, 12 ou 0 (art. 130)
 descontar as férias registradas, em ordem de início, do período mais antigo com saldo
-iniciarAte  = limite - dias restantes + 1
+iniciarAte  = limite - dias restantes + 1   (dias restantes parte do direito, não de 30)
 ```
 
 `iniciarAte` é o último dia para começar o que falta sem passar do limite: os dias de férias depois dele são pagos em dobro (CLT, art. 137). É essa data que a tela de pendências usa.
@@ -64,6 +66,7 @@ Exemplo: admissão em 10/01/2025, sem férias. O primeiro aquisitivo vai até 09
 
 - Férias maiores que o saldo de um período continuam no seguinte.
 - Afastamentos não descontam férias.
+- Faltas injustificadas dentro do aquisitivo reduzem o direito do período.
 - 29/02 mais um ano vira 01/03.
 
 ## Telas
@@ -72,7 +75,7 @@ Exemplo: admissão em 10/01/2025, sem férias. O primeiro aquisitivo vai até 09
 
 ## Limitações conhecidas
 
-- **Faltas** não reduzem os dias de férias (art. 130): o sistema ainda não registra faltas (RF28).
+- **Só as faltas lançadas** reduzem as férias (art. 130, `READMEfalta.md`). Se o RH registrou mais dias de férias que o novo direito, o excesso desconta do período seguinte, sem aviso.
 - **Afastamentos não suspendem nem zeram o período aquisitivo** (art. 133, como mais de 6 meses de auxílio-doença): quem cuida desses casos é o RH.
 - **Fracionamento:** a API não confere os mínimos de 14 dias para uma das partes e 5 para as outras (art. 134).
 - **Estagiário:** o recesso pode ser registrado como `FERIAS`, mas a regra do período concessivo é da CLT e a tela de pendências considera só CLT.
