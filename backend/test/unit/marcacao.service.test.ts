@@ -109,6 +109,8 @@ describe("MarcacaoService: lista", () => {
       { colaboradorId: "3", de: "2026-11-30", ate: "2026-11-01" },
       { colaboradorId: "3", de: "2025-01-01", ate: "2026-11-30" },
       { colaboradorId: "abc", de: "2026-11-01", ate: "2026-11-30" },
+      { colaboradorId: "3", de: "01/11/2026", ate: "2026-11-30" }, // formato errado não pode virar 500
+      { colaboradorId: "3", de: "2026-11-01", ate: "30/11/2026" },
     ];
     for (const ruim of ruins) await rejeita(service.listar(ruim), 400, "VALIDACAO_INVALIDA");
     await service.listar({ colaboradorId: "3", de: "2026-01-01", ate: "2027-01-02" }); // 366 dias: pode

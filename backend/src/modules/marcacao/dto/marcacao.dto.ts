@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { hojeNoBrasil, somarDias } from "../../../shared/regras/datas.js";
+import { hojeNoBrasil } from "../../../shared/regras/datas.js";
 import { data } from "../../../shared/validation/data.js";
 import { IdSchema } from "../../../shared/validation/id.js";
+import { camposDoPeriodo, periodoAteUmAno, periodoEmOrdem } from "../../../shared/validation/periodo.js";
 
 // "HH:MM" de 00:00 a 23:59, como o relógio mostra
 const hora = z
@@ -37,10 +38,8 @@ export type EdicaoMarcacaoInput = z.infer<typeof EdicaoMarcacaoSchema>;
 // A lista é sempre de um colaborador e de um período (o espelho é mensal).
 // Na URL tudo chega como texto: ?colaboradorId=3&de=2026-11-01&ate=2026-11-30
 export const FiltroMarcacaoSchema = z
-  .object({ colaboradorId: IdSchema, de: data("a data inicial"), ate: data("a data final") })
-  // No formato AAAA-MM-DD, comparar o texto é o mesmo que comparar as datas
-  .refine((f) => f.de <= f.ate, "A data inicial deve ser anterior à final.")
-  // Um ano de folga: evita uma lista gigante e cobre qualquer espelho
-  .refine((f) => f.ate <= somarDias(f.de, 366), "O período pode ter no máximo 366 dias.");
+  .object({ colaboradorId: IdSchema, ...camposDoPeriodo })
+  .refine(periodoEmOrdem, "A data inicial deve ser anterior à final.")
+  .refine(periodoAteUmAno, "O período pode ter no máximo 366 dias.");
 
 export type FiltroMarcacao = z.infer<typeof FiltroMarcacaoSchema>;
