@@ -52,6 +52,7 @@ model Colaborador {
   usuarioId    Int?     @unique
   usuario      Usuario? @relation(fields: [usuarioId], references: [id])
   exames       Exame[]
+  ausencias    Ausencia[]
 }
 
 // Tipos de ASO previstos na NR-7
@@ -75,6 +76,25 @@ model Exame {
   observacao     String?
 
   @@index([colaboradorId]) // a lista é sempre filtrada por colaborador
+}
+
+// Férias contam para o período aquisitivo; afastamento só fica registrado
+enum TipoAusencia {
+    FERIAS
+    AFASTAMENTO
+}
+
+// Um período fora do trabalho. "fim" é o último dia da ausência (inclusive)
+model Ausencia {
+  id            Int          @id @default(autoincrement())
+  colaboradorId Int
+  colaborador   Colaborador  @relation(fields: [colaboradorId], references: [id])
+  tipo          TipoAusencia
+  inicio        DateTime
+  fim           DateTime
+  motivo        String?      // pode ser de saúde: o GESTOR não recebe
+
+  @@index([colaboradorId])
 }
 
 model LogAuditoria {
