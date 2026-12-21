@@ -3,6 +3,8 @@ import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { aoEncerrarSessao, ApiError, renovarSessao, type Usuario } from './api/api'
 import Layout from './components/Layout'
 import { BOTAO, FOCO, FUNDO } from './estilos'
+import AusenciaForm from './pages/AusenciaForm'
+import Ausencias from './pages/Ausencias'
 import CargoForm from './pages/CargoForm'
 import ColaboradorForm from './pages/ColaboradorForm'
 import Cargos from './pages/Cargos'
@@ -85,6 +87,7 @@ export default function App() {
     '/cargos': <Cargos podeAlterar={podeAlterar(usuario.perfil)} />,
     '/colaboradores': <Colaboradores podeAlterar={podeAlterar(usuario.perfil)} />,
     '/exames': <Exames />,
+    '/ausencias': <Ausencias podeAlterar={podeAlterar(usuario.perfil)} />,
     '/usuarios': <Usuarios />,
     '/trocar-senha': <TrocarSenha />,
   }
@@ -106,6 +109,8 @@ export default function App() {
             {/* Quem altera cargos (ADMIN e RH) é quem acessa os exames */}
             <Route path="/exames/novo" element={<ExameForm />} />
             <Route path="/exames/:id" element={<ExameForm />} />
+            <Route path="/ausencias/nova" element={<AusenciaForm />} />
+            <Route path="/ausencias/:id" element={<AusenciaForm />} />
           </>
         )}
         {usuario.perfil === 'ADMIN' && (
