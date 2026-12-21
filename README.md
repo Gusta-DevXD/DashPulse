@@ -12,8 +12,10 @@ Sistema web de gestão de **RH e financeiro** para empresas, com acesso por perf
 - **Usuários:** convite e redefinição de senha por e-mail, troca de senha e histórico de acessos.
 - **Colaboradores:** cadastro, importação de planilha (CSV), busca, edição, ativação e desativação.
 - **Cargos:** cadastro com salário de referência e carga horária.
+- **Exames e ASO:** datas de realização e vencimento, com status calculado (só Admin e RH).
+- **Férias e afastamentos:** períodos sem sobreposição e cálculo do prazo das férias de cada período aquisitivo.
 
-Férias, exames, ponto, pagamentos, vales, contas a pagar e calendário estão no [roteiro](docs/readmeDashPulse.md).
+Pendências, ponto, vales e calendário estão no [roteiro](docs/readmeDashPulse.md).
 
 ## Tecnologias
 
@@ -132,6 +134,7 @@ O `backup.env`, também fora do repositório, tem a `DATABASE_URL` e a `BACKUP_S
 | API de cargos | [READMEcargo.md](docs/READMEcargo.md) |
 | API de colaboradores | [READMEcolaborador.md](docs/READMEcolaborador.md) |
 | Exames e ASO | [READMEexame.md](docs/READMEexame.md) |
+| Férias e afastamentos | [READMEferias.md](docs/READMEferias.md) |
 | Backup e restauração | [READMEbackup.md](docs/READMEbackup.md) |
 
 ## Contribuição
