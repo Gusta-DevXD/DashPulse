@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { data } from "../../../shared/validation/data.js";
 import { PaginacaoSchema } from "../../../shared/validation/paginacao.js";
 import { semCaractereDeControle, semCaractereNulo, TEM_CARACTERE_VISIVEL } from "../../../shared/validation/texto.js";
 
@@ -17,12 +18,6 @@ function cpfValido(cpf: string): boolean {
   };
   return digito(9) === Number(cpf[9]) && digito(10) === Number(cpf[10]);
 }
-
-// Data sem hora. O mínimo barra o ano 0000, que o banco recusaria com erro 500
-const data = (campo: string) =>
-  z.iso
-    .date(`Informe ${campo} no formato AAAA-MM-DD.`)
-    .refine((valor) => valor >= "1900-01-01", `Informe ${campo} a partir de 1900.`);
 
 // Hoje mais um ano, em AAAA-MM-DD: limite da data de admissão
 function daquiAUmAno(): string {
