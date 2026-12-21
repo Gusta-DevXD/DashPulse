@@ -46,7 +46,7 @@ export class AusenciaService implements IAusenciaService {
 
   // O repository chama esta função dentro da transação, com o colaborador travado
   private regras(dados: AusenciaInput): ValidarAusencia {
-    return ({ admissao, sobrepoe }) => {
+    return ({ admissao, sobrepoe, temFalta }) => {
       if (!admissao) throw new AppError(400, "COLABORADOR_INVALIDO", "Colaborador não encontrado.");
       // No formato AAAA-MM-DD, comparar o texto é o mesmo que comparar as datas
       if (dados.inicio < admissao) {
@@ -55,6 +55,7 @@ export class AusenciaService implements IAusenciaService {
       if (sobrepoe) {
         throw new AppError(409, "AUSENCIA_SOBREPOSTA", "Já há férias ou afastamento registrado nessas datas.");
       }
+      if (temFalta) throw new AppError(409, "FALTA_NO_PERIODO", "Há falta registrada dentro desse período.");
     };
   }
 
