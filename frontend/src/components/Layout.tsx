@@ -3,7 +3,14 @@ import { NavLink, Outlet } from 'react-router'
 import { ApiError, sair, type Usuario } from '../api/api'
 import { NOMES_PERFIS, paginasDe } from '../paginas'
 import { BOTAO_SECUNDARIO, ERRO, FOCO, FUNDO } from '../estilos'
-import { escolherTema, temaSalvo, type Tema } from '../tema'
+import { escolherTema, temaEfetivo, temaSalvo, type Tema } from '../tema'
+
+// Traço dos ícones de tema e a animação da troca (sem movimento para quem prefere assim)
+const TRACO = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+const DESENHO = 'absolute inset-0 size-5 transition-all duration-500 ease-in-out motion-reduce:transition-none'
+// Um encolhe até sumir; só depois o outro cresce (delay-500 é a duração do que sai)
+const ESCONDIDO = 'scale-0 opacity-0'
+const VISIVEL = 'scale-100 opacity-100 delay-500'
 
 // Moldura das telas de quem está logado: cabeçalho, menu e a tela da rota atual (Outlet)
 export default function Layout({ usuario }: { usuario: Usuario }) {
@@ -40,21 +47,34 @@ export default function Layout({ usuario }: { usuario: Usuario }) {
     setTema(novo)
   }
 
+  // Sol no tema claro, lua no escuro. O clique troca para o outro.
   // Como o botão de sair, aparece num lugar no celular e em outro na tela larga
-  const seletorTema = (classes: string) => (
-    <label className={`items-center justify-between gap-2 text-sm ${classes}`}>
-      Tema
-      <select
-        value={tema}
-        onChange={(e) => mudarTema(e.target.value as Tema)}
-        className={`h-11 cursor-pointer rounded-md border border-borda bg-cartao px-2 ${FOCO}`}
+  const seletorTema = (classes: string) => {
+    const atual = temaEfetivo(tema)
+    const outro = atual === 'escuro' ? 'claro' : 'escuro'
+    return (
+      <button
+        type="button"
+        onClick={() => mudarTema(outro)}
+        aria-label={`Mudar para o tema ${outro}`}
+        title={`Mudar para o tema ${outro}`}
+        // Classes próprias: as do "Sair" têm px-5, que deixaria o desenho sem espaço
+        className={`inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md hover:bg-texto/5 ${FOCO} ${classes}`}
       >
-        <option value="auto">Automático</option>
-        <option value="claro">Claro</option>
-        <option value="escuro">Escuro</option>
-      </select>
-    </label>
-  )
+        {/* Os dois desenhos ficam empilhados: o que sai encolhe e some, e só então o outro cresce no lugar.
+            Desenhos sem texto: o aria-label acima é o nome do botão */}
+        <span className="relative size-5">
+          <svg viewBox="0 0 24 24" aria-hidden="true" className={`${DESENHO} ${atual === 'escuro' ? VISIVEL : ESCONDIDO}`} {...TRACO}>
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+          </svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" className={`${DESENHO} ${atual === 'escuro' ? ESCONDIDO : VISIVEL}`} {...TRACO}>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </svg>
+        </span>
+      </button>
+    )
+  }
 
   return (
     <div className={`${FUNDO} flex flex-col md:flex-row`}>
@@ -72,7 +92,7 @@ export default function Layout({ usuario }: { usuario: Usuario }) {
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-3 md:py-5">
           <span className="text-xl font-semibold text-principal">DashPulse</span>
           <div className="flex items-center gap-3 md:hidden">
-            {seletorTema('flex')}
+            {seletorTema('')}
             {botaoSair('')}
           </div>
         </div>
@@ -110,11 +130,14 @@ export default function Layout({ usuario }: { usuario: Usuario }) {
 
         {/* Conta de quem está logado, no pé da lateral */}
         <div className="mt-auto hidden space-y-3 border-t border-linha p-4 md:block">
-          <div>
-            <p className="text-sm font-medium break-all">{usuario.email}</p>
-            <p className="text-sm text-suave">{NOMES_PERFIS[usuario.perfil]}</p>
+          {/* O botão de tema fica na frente do usuário logado */}
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-sm font-medium break-all">{usuario.email}</p>
+              <p className="text-sm text-suave">{NOMES_PERFIS[usuario.perfil]}</p>
+            </div>
+            {seletorTema('')}
           </div>
-          {seletorTema('flex')}
           {botaoSair('w-full justify-center')}
         </div>
       </header>

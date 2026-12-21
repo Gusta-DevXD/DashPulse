@@ -13,6 +13,12 @@ export function temaSalvo(): Tema {
   }
 }
 
+// O tema que está valendo na tela. No automático, é o do sistema operacional
+export function temaEfetivo(tema: Tema): 'claro' | 'escuro' {
+  if (tema !== 'auto') return tema
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro'
+}
+
 // O index.css lê o data-tema do <html>
 export function aplicarTema(tema: Tema) {
   document.documentElement.dataset.tema = tema
