@@ -9,6 +9,7 @@ import { ausenciaRoutes } from "./modules/ausencia/routes/ausencia.routes.js";
 import { cargoRoutes } from "./modules/cargo/routes/cargo.routes.js";
 import { colaboradorRoutes } from "./modules/colaborador/routes/colaborador.routes.js";
 import { exameRoutes } from "./modules/exame/routes/exame.routes.js";
+import { pendenciaRoutes } from "./modules/pendencia/routes/pendencia.routes.js";
 import { usuarioRoutes } from "./modules/usuario/routes/usuario.routes.js";
 
 // Monta a API sem abrir a porta: o server.ts dá o listen, e os testes também usam
@@ -43,6 +44,7 @@ export function criarApp({
   app.use("/api/colaboradores", colaboradorRoutes());
   app.use("/api/exames", exameRoutes());
   app.use("/api/ausencias", ausenciaRoutes());
+  app.use("/api/pendencias", pendenciaRoutes());
   app.use("/api/usuarios", usuarioRoutes(email));
 
   // Em produção a API também entrega as telas; no desenvolvimento, quem entrega é o Vite
