@@ -16,6 +16,7 @@ import Exames from './pages/Exames'
 import ImportarColaboradores from './pages/ImportarColaboradores'
 import Inicio from './pages/Inicio'
 import Login from './pages/Login'
+import Pendencias from './pages/Pendencias'
 import TrocarSenha from './pages/TrocarSenha'
 import UsuarioForm from './pages/UsuarioForm'
 import Usuarios from './pages/Usuarios'
@@ -84,6 +85,7 @@ export default function App() {
   // A tela de cada item do menu
   const telas: Record<string, ReactNode> = {
     '/': <Inicio usuario={usuario} />,
+    '/pendencias': <Pendencias podeAbrirColaborador={podeAlterar(usuario.perfil)} />,
     '/cargos': <Cargos podeAlterar={podeAlterar(usuario.perfil)} />,
     '/colaboradores': <Colaboradores podeAlterar={podeAlterar(usuario.perfil)} />,
     '/exames': <Exames />,

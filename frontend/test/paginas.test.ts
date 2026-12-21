@@ -4,21 +4,21 @@ import { paginasDe } from '../src/paginas'
 
 const nomes = (perfil: Perfil) => paginasDe(perfil).map((pagina) => pagina.nome)
 
-test('o financeiro vê só cargos e colaboradores', () => {
-  expect(nomes('FINANCEIRO')).toEqual(['Início', 'Colaboradores', 'Cargos', 'Trocar senha'])
+test('o financeiro vê pendências, cargos e colaboradores', () => {
+  expect(nomes('FINANCEIRO')).toEqual(['Início', 'Pendências', 'Colaboradores', 'Cargos', 'Trocar senha'])
 })
 
 test('o gestor também vê as férias e os afastamentos', () => {
-  expect(nomes('GESTOR')).toEqual(['Início', 'Colaboradores', 'Cargos', 'Férias e afastamentos', 'Trocar senha'])
+  expect(nomes('GESTOR')).toEqual(['Início', 'Pendências', 'Colaboradores', 'Cargos', 'Férias e afastamentos', 'Trocar senha'])
 })
 
 test('o RH também vê os exames', () => {
-  expect(nomes('RH')).toEqual(['Início', 'Colaboradores', 'Cargos', 'Exames e ASO', 'Férias e afastamentos', 'Trocar senha'])
+  expect(nomes('RH')).toEqual(['Início', 'Pendências', 'Colaboradores', 'Cargos', 'Exames e ASO', 'Férias e afastamentos', 'Trocar senha'])
 })
 
 test('só o administrador vê os usuários', () => {
   expect(nomes('ADMIN')).toEqual([
-    'Início', 'Colaboradores', 'Cargos', 'Exames e ASO', 'Férias e afastamentos', 'Usuários', 'Trocar senha',
+    'Início', 'Pendências', 'Colaboradores', 'Cargos', 'Exames e ASO', 'Férias e afastamentos', 'Usuários', 'Trocar senha',
   ])
 })
 

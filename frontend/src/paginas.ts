@@ -15,6 +15,8 @@ const CONSULTA: Perfil[] = ['ADMIN', 'RH', 'FINANCEIRO', 'GESTOR']
 // Telas do menu, na ordem em que aparecem. Sem "perfis", todos veem
 const PAGINAS: { caminho: string; nome: string; grupo: string; perfis?: Perfil[] }[] = [
   { caminho: '/', nome: 'Início', grupo: 'Geral' },
+  // Quem consulta colaboradores vê, igual à rota da API; os exames só chegam para ADMIN e RH
+  { caminho: '/pendencias', nome: 'Pendências', grupo: 'Geral', perfis: CONSULTA },
   { caminho: '/colaboradores', nome: 'Colaboradores', grupo: 'Recursos humanos', perfis: CONSULTA },
   { caminho: '/cargos', nome: 'Cargos', grupo: 'Recursos humanos', perfis: CONSULTA },
   // Dado de saúde (LGPD): só ADMIN e RH, igual à rota da API

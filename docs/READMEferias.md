@@ -2,7 +2,7 @@
 
 Segunda parte do passo 5 do roteiro (RF17). Registra os períodos em que cada colaborador está fora do trabalho e calcula o prazo das férias de cada período aquisitivo. Quem criou, editou ou excluiu fica registrado (RF05).
 
-> **Status:** implementado. Migração `20261221T1617_ausencias`, que cria a tabela `Ausencia`. O aviso de férias perto da dobra vem na tela de pendências (5.9), e o calendário do RF17 fica para o RF39.
+> **Status:** implementado. Migração `20261221T1617_ausencias`, que cria a tabela `Ausencia`. O aviso de férias perto da dobra está na tela de pendências (`READMEpendencia.md`), e o calendário do RF17 fica para o RF39.
 
 ## Rotas e permissões
 
@@ -58,7 +58,7 @@ descontar as férias registradas, em ordem de início, do período mais antigo c
 iniciarAte  = limite - dias restantes + 1
 ```
 
-`iniciarAte` é o último dia para começar o que falta sem passar do limite: os dias de férias depois dele são pagos em dobro (CLT, art. 137). É essa data que a tela de pendências vai usar.
+`iniciarAte` é o último dia para começar o que falta sem passar do limite: os dias de férias depois dele são pagos em dobro (CLT, art. 137). É essa data que a tela de pendências usa.
 
 Exemplo: admissão em 10/01/2025, sem férias. O primeiro aquisitivo vai até 09/01/2026, o limite é 09/01/2027, e as férias precisam começar até 11/12/2026.
 
@@ -75,7 +75,7 @@ Exemplo: admissão em 10/01/2025, sem férias. O primeiro aquisitivo vai até 09
 - **Faltas** não reduzem os dias de férias (art. 130): o sistema ainda não registra faltas (RF28).
 - **Afastamentos não suspendem nem zeram o período aquisitivo** (art. 133, como mais de 6 meses de auxílio-doença): quem cuida desses casos é o RH.
 - **Fracionamento:** a API não confere os mínimos de 14 dias para uma das partes e 5 para as outras (art. 134).
-- **Estagiário:** o recesso pode ser registrado como `FERIAS`, mas a regra do período concessivo é da CLT e a tela de pendências vai considerar só CLT.
+- **Estagiário:** o recesso pode ser registrado como `FERIAS`, mas a regra do período concessivo é da CLT e a tela de pendências considera só CLT.
 - O formulário carrega no máximo 100 colaboradores ativos, e a lista não é paginada.
 - O saldo de férias de cada colaborador ainda não aparece na tela: por enquanto, só a regra calcula.
 

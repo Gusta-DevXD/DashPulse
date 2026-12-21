@@ -14,8 +14,9 @@ Sistema web de gestão de **RH e financeiro** para empresas, com acesso por perf
 - **Cargos:** cadastro com salário de referência e carga horária.
 - **Exames e ASO:** datas de realização e vencimento, com status calculado (só Admin e RH).
 - **Férias e afastamentos:** períodos sem sobreposição e cálculo do prazo das férias de cada período aquisitivo.
+- **Pendências:** exames, fim da experiência, prazo das férias e fim do estágio que vencem nos próximos dias.
 
-Pendências, ponto, vales e calendário estão no [roteiro](docs/readmeDashPulse.md).
+Ponto, vales e calendário estão no [roteiro](docs/readmeDashPulse.md).
 
 ## Tecnologias
 
