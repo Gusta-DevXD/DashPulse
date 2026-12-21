@@ -2,7 +2,7 @@
 
 Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar neste repositório.
 
-O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores e exames; o frontend tem login, sessão, logout, página inicial, menu por perfil e as telas de usuários, senha, cargos, colaboradores e exames. Os demais módulos de negócio ainda não foram implementados.
+O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores, exames e férias/afastamentos; o frontend tem login, sessão, logout, página inicial, menu por perfil e as telas de usuários, senha, cargos, colaboradores, exames e férias. Os demais módulos de negócio ainda não foram implementados.
 
 ## Documentação
 
@@ -13,6 +13,7 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 - `docs/READMEusuario.md`: usuários, links de senha, primeiro admin e e-mail.
 - `docs/READMEcargo.md`: rotas, campos e limitações do CRUD de cargos.
 - `docs/READMEexame.md`: exames e ASO: rotas, status calculado e por que só ADMIN e RH acessam.
+- `docs/READMEferias.md`: férias e afastamentos: rotas, sobreposição, regra do período concessivo e limitações.
 - `docs/READMEcolaborador.md`: rotas, campos, regra do estágio, importação por planilha e limitações do CRUD de colaboradores.
 - `docs/READMEbackup.md`: backup criptografado do banco, teste e restauração.
 
@@ -110,7 +111,7 @@ src/
 └── server.ts            # chama criarApp() e abre a porta
 ```
 
-Há cinco módulos: `auth`, `usuario`, `cargo`, `colaborador` e `exame`. Use `cargo` como modelo para um CRUD:
+Há seis módulos: `auth`, `usuario`, `cargo`, `colaborador`, `exame` e `ausencia`. Use `cargo` como modelo para um CRUD:
 
 - `cargoRoutes(cargoService?)` cria o repository e o service, injeta pelos construtores e aceita um service substituto.
 - Services dependem apenas de `interfaces/`, não de classes concretas. Peça só os métodos usados (`Pick<...>`, como em `criarAutenticar`).

@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { hojeNoBrasil, STATUS_EXAME } from "../../../shared/regras/exame.js";
+import { hojeNoBrasil } from "../../../shared/regras/datas.js";
+import { STATUS_EXAME } from "../../../shared/regras/exame.js";
 import { dataOpcional } from "../../../shared/validation/data.js";
 import { IdSchema } from "../../../shared/validation/id.js";
 import { semCaractereNulo, semControleExcetoQuebra } from "../../../shared/validation/texto.js";

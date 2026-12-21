@@ -5,6 +5,7 @@ import { criarEnviadorEmail, type EnviadorEmail } from "./shared/email/enviador.
 import { errorHandler } from "./shared/middlewares/error-handler.js";
 import { telas } from "./shared/telas/telas.js";
 import { authRoutes } from "./modules/auth/routes/auth.routes.js";
+import { ausenciaRoutes } from "./modules/ausencia/routes/ausencia.routes.js";
 import { cargoRoutes } from "./modules/cargo/routes/cargo.routes.js";
 import { colaboradorRoutes } from "./modules/colaborador/routes/colaborador.routes.js";
 import { exameRoutes } from "./modules/exame/routes/exame.routes.js";
@@ -41,6 +42,7 @@ export function criarApp({
   app.use("/api/cargos", cargoRoutes());
   app.use("/api/colaboradores", colaboradorRoutes());
   app.use("/api/exames", exameRoutes());
+  app.use("/api/ausencias", ausenciaRoutes());
   app.use("/api/usuarios", usuarioRoutes(email));
 
   // Em produção a API também entrega as telas; no desenvolvimento, quem entrega é o Vite

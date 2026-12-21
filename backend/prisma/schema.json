@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
+    "Ausencia": {
+      "model": "Ausencia",
+      "namespace": "public"
+    },
     "Cargo": {
       "model": "Cargo",
       "namespace": "public"
@@ -62,6 +66,19 @@
               }
             ]
           },
+          "TipoAusencia": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "FERIAS",
+                "value": "FERIAS"
+              },
+              {
+                "name": "AFASTAMENTO",
+                "value": "AFASTAMENTO"
+              }
+            ]
+          },
           "TipoContrato": {
             "codecId": "pg/text@1",
             "members": [
@@ -102,6 +119,106 @@
           }
         },
         "models": {
+          "Ausencia": {
+            "fields": {
+              "colaboradorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "fim": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "inicio": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "motivo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tipo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "TipoAusencia",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "colaborador": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "colaboradorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Colaborador",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "colaboradorId": {
+                  "column": "colaboradorId"
+                },
+                "fim": {
+                  "column": "fim"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "inicio": {
+                  "column": "inicio"
+                },
+                "motivo": {
+                  "column": "motivo"
+                },
+                "tipo": {
+                  "column": "tipo"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Ausencia"
+            }
+          },
           "Cargo": {
             "fields": {
               "cargaHorariaSemanal": {
@@ -287,6 +404,21 @@
               }
             },
             "relations": {
+              "ausencias": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "colaboradorId"
+                  ]
+                },
+                "to": {
+                  "model": "Ausencia",
+                  "namespace": "public"
+                }
+              },
               "cargo": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -899,6 +1031,100 @@
       "public": {
         "entries": {
           "table": {
+            "Ausencia": {
+              "checks": [
+                {
+                  "expression": "\"tipo\" IN ('FERIAS', 'AFASTAMENTO')",
+                  "name": "Ausencia_tipo_check_65333963",
+                  "prefix": "Ausencia_tipo_check"
+                }
+              ],
+              "columns": {
+                "colaboradorId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "fim": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "inicio": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "motivo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TipoAusencia",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Ausencia_colaboradorId_idx_79c061b8"
+                  },
+                  "source": {
+                    "columns": [
+                      "colaboradorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Ausencia"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Colaborador"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "colaboradorId"
+                  ],
+                  "name": "Ausencia_colaboradorId_idx_79c061b8",
+                  "prefix": "Ausencia_colaboradorId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Cargo": {
               "columns": {
                 "cargaHorariaSemanal": {
@@ -1550,6 +1776,13 @@
                 "GESTOR"
               ]
             },
+            "TipoAusencia": {
+              "kind": "valueSet",
+              "values": [
+                "FERIAS",
+                "AFASTAMENTO"
+              ]
+            },
             "TipoContrato": {
               "kind": "valueSet",
               "values": [
@@ -1573,7 +1806,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b971a5e3f8af129abeff9fc02bc739d48937f8117f09010d394f13f3e63dd1c1"
+    "storageHash": "ebeea502d02b8f8e8c8c2f70bc5702e1b61afa2d85b93f83ae6bb1c4f6877ccd"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

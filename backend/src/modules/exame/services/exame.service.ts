@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import { AppError } from "../../../shared/errors/app-error.js";
-import { hojeNoBrasil, statusDoExame } from "../../../shared/regras/exame.js";
+import { hojeNoBrasil } from "../../../shared/regras/datas.js";
+import { statusDoExame } from "../../../shared/regras/exame.js";
 import { IdSchema } from "../../../shared/validation/id.js";
 import { ExameSchema, FiltroExameSchema } from "../dto/exame.dto.js";
 import type { Exame, ExameComStatus, IExameRepository, IExameService } from "../interfaces/exame.interfaces.js";

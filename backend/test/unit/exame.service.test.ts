@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Exame, IExameRepository } from "../../src/modules/exame/interfaces/exame.interfaces.js";
 import { ExameService } from "../../src/modules/exame/services/exame.service.js";
-import { hojeNoBrasil, statusDoExame } from "../../src/shared/regras/exame.js";
+import { hojeNoBrasil } from "../../src/shared/regras/datas.js";
+import { statusDoExame } from "../../src/shared/regras/exame.js";
 
 const DADOS = { colaboradorId: 1, tipo: "PERIODICO", dataRealizacao: "2026-01-10", dataVencimento: "2027-01-10" };
 const EXAME: Exame = {

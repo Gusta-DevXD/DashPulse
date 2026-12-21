@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'b971a5e3f8af129abeff9fc02bc739d48937f8117f09010d394f13f3e63dd1c1'>;
+  StorageHashBase<'ebeea502d02b8f8e8c8c2f70bc5702e1b61afa2d85b93f83ae6bb1c4f6877ccd'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -272,6 +272,12 @@ type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 type FieldTypeOverrides = {
   readonly public: {
     readonly models: {
+      readonly Ausencia: {
+        readonly tipo: {
+          readonly output: 'FERIAS' | 'AFASTAMENTO';
+          readonly input: 'FERIAS' | 'AFASTAMENTO';
+        };
+      };
       readonly Colaborador: {
         readonly tipoContrato: {
           readonly output: 'CLT' | 'ESTAGIO';
@@ -313,6 +319,12 @@ export type FieldInputTypes = FieldTypesFromDomain<
 >;
 type ColumnTypeOverrides = {
   readonly public: {
+    readonly Ausencia: {
+      readonly tipo: {
+        readonly output: 'FERIAS' | 'AFASTAMENTO';
+        readonly input: 'FERIAS' | 'AFASTAMENTO';
+      };
+    };
     readonly Colaborador: {
       readonly tipoContrato: {
         readonly output: 'CLT' | 'ESTAGIO';
@@ -351,6 +363,16 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_Ausencia = {
+    colaboradorId: FieldOutputTypes['public']['Ausencia']['colaboradorId'];
+    fim: FieldOutputTypes['public']['Ausencia']['fim'];
+    id: FieldOutputTypes['public']['Ausencia']['id'];
+    inicio: FieldOutputTypes['public']['Ausencia']['inicio'];
+    motivo: FieldOutputTypes['public']['Ausencia']['motivo'];
+    tipo: FieldOutputTypes['public']['Ausencia']['tipo'];
+    colaborador: public_Colaborador;
+    readonly [RelationKeys]?: 'colaborador';
+  };
   export type public_Cargo = {
     cargaHorariaSemanal: FieldOutputTypes['public']['Cargo']['cargaHorariaSemanal'];
     descricao: FieldOutputTypes['public']['Cargo']['descricao'];
@@ -373,10 +395,11 @@ export namespace Models {
     telefone: FieldOutputTypes['public']['Colaborador']['telefone'];
     tipoContrato: FieldOutputTypes['public']['Colaborador']['tipoContrato'];
     usuarioId: FieldOutputTypes['public']['Colaborador']['usuarioId'];
+    ausencias: public_Ausencia[];
     cargo: public_Cargo;
     exames: public_Exame[];
     usuario: public_Usuario | null;
-    readonly [RelationKeys]?: 'cargo' | 'exames' | 'usuario';
+    readonly [RelationKeys]?: 'ausencias' | 'cargo' | 'exames' | 'usuario';
   };
   export type public_Exame = {
     colaboradorId: FieldOutputTypes['public']['Exame']['colaboradorId'];
@@ -435,6 +458,7 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    Ausencia: Models.public_Ausencia;
     Cargo: Models.public_Cargo;
     Colaborador: Models.public_Colaborador;
     Exame: Models.public_Exame;
@@ -463,6 +487,76 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly Ausencia: {
+              columns: {
+                readonly colaboradorId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly fim: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly inicio: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly motivo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly tipo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Ausencia_colaboradorId_idx_79c061b8';
+                  readonly prefix: 'Ausencia_colaboradorId_idx';
+                  readonly columns: readonly ['colaboradorId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Ausencia';
+                    readonly columns: readonly ['colaboradorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Colaborador';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Cargo: {
               columns: {
                 readonly cargaHorariaSemanal: {
@@ -971,6 +1065,10 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['ADMIN', 'FINANCEIRO', 'RH', 'FUNCIONARIO', 'GESTOR'];
             };
+            readonly TipoAusencia: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['FERIAS', 'AFASTAMENTO'];
+            };
             readonly TipoContrato: {
               readonly kind: 'valueSet';
               readonly values: readonly ['CLT', 'ESTAGIO'];
@@ -996,6 +1094,7 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly Ausencia: { readonly namespace: 'public' & NamespaceId; readonly model: 'Ausencia' };
     readonly Cargo: { readonly namespace: 'public' & NamespaceId; readonly model: 'Cargo' };
     readonly Colaborador: {
       readonly namespace: 'public' & NamespaceId;
@@ -1020,6 +1119,68 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly Ausencia: {
+            readonly fields: {
+              readonly colaboradorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly fim: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly inicio: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly motivo: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tipo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly colaborador: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Colaborador';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['colaboradorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Ausencia';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly colaboradorId: { readonly column: 'colaboradorId' };
+                readonly fim: { readonly column: 'fim' };
+                readonly id: { readonly column: 'id' };
+                readonly inicio: { readonly column: 'inicio' };
+                readonly motivo: { readonly column: 'motivo' };
+                readonly tipo: { readonly column: 'tipo' };
+              };
+            };
+          };
           readonly Cargo: {
             readonly fields: {
               readonly cargaHorariaSemanal: {
@@ -1136,6 +1297,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly ausencias: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Ausencia';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['colaboradorId'];
+                };
+              };
               readonly cargo: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1528,6 +1700,13 @@ type ContractBase = Omit<
               { readonly name: 'GESTOR'; readonly value: 'GESTOR' },
             ];
           };
+          readonly TipoAusencia: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'FERIAS'; readonly value: 'FERIAS' },
+              { readonly name: 'AFASTAMENTO'; readonly value: 'AFASTAMENTO' },
+            ];
+          };
           readonly TipoContrato: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -1553,6 +1732,10 @@ type ContractBase = Omit<
             { readonly name: 'RH'; readonly value: 'RH' },
             { readonly name: 'FUNCIONARIO'; readonly value: 'FUNCIONARIO' },
             { readonly name: 'GESTOR'; readonly value: 'GESTOR' },
+          ];
+          readonly TipoAusencia: readonly [
+            { readonly name: 'FERIAS'; readonly value: 'FERIAS' },
+            { readonly name: 'AFASTAMENTO'; readonly value: 'AFASTAMENTO' },
           ];
           readonly TipoContrato: readonly [
             { readonly name: 'CLT'; readonly value: 'CLT' },
