@@ -13,6 +13,8 @@ import DefinirSenha from './pages/DefinirSenha'
 import EsqueciSenha from './pages/EsqueciSenha'
 import ExameForm from './pages/ExameForm'
 import Exames from './pages/Exames'
+import FaltaForm from './pages/FaltaForm'
+import Faltas from './pages/Faltas'
 import ImportarColaboradores from './pages/ImportarColaboradores'
 import Inicio from './pages/Inicio'
 import Login from './pages/Login'
@@ -90,6 +92,7 @@ export default function App() {
     '/colaboradores': <Colaboradores podeAlterar={podeAlterar(usuario.perfil)} />,
     '/exames': <Exames />,
     '/ausencias': <Ausencias podeAlterar={podeAlterar(usuario.perfil)} />,
+    '/faltas': <Faltas podeAlterar={podeAlterar(usuario.perfil)} />,
     '/usuarios': <Usuarios />,
     '/trocar-senha': <TrocarSenha />,
   }
@@ -113,6 +116,8 @@ export default function App() {
             <Route path="/exames/:id" element={<ExameForm />} />
             <Route path="/ausencias/nova" element={<AusenciaForm />} />
             <Route path="/ausencias/:id" element={<AusenciaForm />} />
+            <Route path="/faltas/nova" element={<FaltaForm />} />
+            <Route path="/faltas/:id" element={<FaltaForm />} />
           </>
         )}
         {usuario.perfil === 'ADMIN' && (

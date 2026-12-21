@@ -23,6 +23,8 @@ const PAGINAS: { caminho: string; nome: string; grupo: string; perfis?: Perfil[]
   { caminho: '/exames', nome: 'Exames e ASO', grupo: 'Recursos humanos', perfis: ['ADMIN', 'RH'] },
   // O GESTOR consulta para planejar a equipe, igual à rota da API
   { caminho: '/ausencias', nome: 'Férias e afastamentos', grupo: 'Recursos humanos', perfis: ['ADMIN', 'RH', 'GESTOR'] },
+  // Igual às férias: o GESTOR consulta, sem o motivo, que pode ser um atestado
+  { caminho: '/faltas', nome: 'Faltas', grupo: 'Recursos humanos', perfis: ['ADMIN', 'RH', 'GESTOR'] },
   { caminho: '/usuarios', nome: 'Usuários', grupo: 'Administração', perfis: ['ADMIN'] },
   { caminho: '/trocar-senha', nome: 'Trocar senha', grupo: 'Minha conta' },
 ]
