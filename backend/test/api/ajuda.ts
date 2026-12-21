@@ -117,7 +117,7 @@ export const mudarStatus = (api: Api, token: string, id: number, ativo: unknown)
   api.pedir(`/api/colaboradores/${id}/status`, { metodo: "PATCH", token, corpo: { ativo } });
 
 // Só os registros de uma entidade: o login também é auditado
-export async function auditoriaDe(entidade: "Ausencia" | "Cargo" | "Colaborador" | "Exame" | "Falta" | "Feriado" | "Horario" | "Usuario") {
+export async function auditoriaDe(entidade: "Ausencia" | "Cargo" | "Colaborador" | "Exame" | "Falta" | "Feriado" | "Horario" | "Marcacao" | "Usuario") {
   const { rows } = await pool.query(
     `SELECT "usuarioId", acao, "entidadeId", detalhes FROM "LogAuditoria" WHERE entidade = $1 ORDER BY id`,
     [entidade],
