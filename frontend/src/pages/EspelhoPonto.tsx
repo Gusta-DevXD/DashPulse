@@ -41,6 +41,8 @@ export default function EspelhoPonto({ equipe, podeAlterar }: { equipe: boolean;
     banco.recarregar()
   }
 
+  const mesmaFalha = !!espelho.erro && espelho.erro === banco.erro // a mesma recusa nas duas buscas aparece uma vez só
+
   const e = espelho.dados
   return (
     <>
@@ -59,7 +61,7 @@ export default function EspelhoPonto({ equipe, podeAlterar }: { equipe: boolean;
 
       {!pronto && <p>Escolha um colaborador para ver o espelho.</p>}
 
-      {pronto && (
+      {pronto && !mesmaFalha && (
         <section aria-labelledby="titulo-banco" className={`${CARTAO} space-y-3 p-6`}>
           <h2 id="titulo-banco" className="text-xl font-semibold">
             Banco de horas
@@ -94,7 +96,7 @@ export default function EspelhoPonto({ equipe, podeAlterar }: { equipe: boolean;
 
       {pronto &&
         (espelho.erro ? (
-          <Falha mensagem={espelho.erro} aoTentar={espelho.recarregar} />
+          <Falha mensagem={espelho.erro} aoTentar={mesmaFalha ? recarregarTudo : espelho.recarregar} />
         ) : !e ? (
           <p role="status">Carregando…</p>
         ) : (
