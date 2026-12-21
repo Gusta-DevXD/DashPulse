@@ -25,6 +25,12 @@ const PAGINAS: { caminho: string; nome: string; grupo: string; perfis?: Perfil[]
   { caminho: '/ausencias', nome: 'Férias e afastamentos', grupo: 'Recursos humanos', perfis: ['ADMIN', 'RH', 'GESTOR'] },
   // Igual às férias: o GESTOR consulta, sem o motivo, que pode ser um atestado
   { caminho: '/faltas', nome: 'Faltas', grupo: 'Recursos humanos', perfis: ['ADMIN', 'RH', 'GESTOR'] },
+  // O ponto: o espelho é da equipe (como as faltas); "Meu ponto" é de qualquer um, só dos próprios dados
+  { caminho: '/espelho', nome: 'Espelho de ponto', grupo: 'Ponto', perfis: ['ADMIN', 'RH', 'GESTOR'] },
+  { caminho: '/meu-ponto', nome: 'Meu ponto', grupo: 'Ponto' },
+  { caminho: '/marcacoes', nome: 'Marcações', grupo: 'Ponto', perfis: ['ADMIN', 'RH'] },
+  { caminho: '/horarios', nome: 'Horários', grupo: 'Ponto', perfis: ['ADMIN', 'RH'] },
+  { caminho: '/feriados', nome: 'Feriados', grupo: 'Ponto', perfis: ['ADMIN', 'RH', 'GESTOR'] },
   { caminho: '/usuarios', nome: 'Usuários', grupo: 'Administração', perfis: ['ADMIN'] },
   { caminho: '/trocar-senha', nome: 'Trocar senha', grupo: 'Minha conta' },
 ]

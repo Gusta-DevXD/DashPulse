@@ -13,11 +13,16 @@ import DefinirSenha from './pages/DefinirSenha'
 import EsqueciSenha from './pages/EsqueciSenha'
 import ExameForm from './pages/ExameForm'
 import Exames from './pages/Exames'
+import EspelhoPonto from './pages/EspelhoPonto'
+import Feriados from './pages/Feriados'
 import FaltaForm from './pages/FaltaForm'
 import Faltas from './pages/Faltas'
+import HorarioForm from './pages/HorarioForm'
+import Horarios from './pages/Horarios'
 import ImportarColaboradores from './pages/ImportarColaboradores'
 import Inicio from './pages/Inicio'
 import Login from './pages/Login'
+import Marcacoes from './pages/Marcacoes'
 import Pendencias from './pages/Pendencias'
 import TrocarSenha from './pages/TrocarSenha'
 import UsuarioForm from './pages/UsuarioForm'
@@ -93,6 +98,11 @@ export default function App() {
     '/exames': <Exames />,
     '/ausencias': <Ausencias podeAlterar={podeAlterar(usuario.perfil)} />,
     '/faltas': <Faltas podeAlterar={podeAlterar(usuario.perfil)} />,
+    '/espelho': <EspelhoPonto equipe podeAlterar={podeAlterar(usuario.perfil)} />,
+    '/meu-ponto': <EspelhoPonto equipe={false} podeAlterar={false} />,
+    '/marcacoes': <Marcacoes />,
+    '/horarios': <Horarios />,
+    '/feriados': <Feriados podeAlterar={podeAlterar(usuario.perfil)} />,
     '/usuarios': <Usuarios />,
     '/trocar-senha': <TrocarSenha />,
   }
@@ -118,6 +128,8 @@ export default function App() {
             <Route path="/ausencias/:id" element={<AusenciaForm />} />
             <Route path="/faltas/nova" element={<FaltaForm />} />
             <Route path="/faltas/:id" element={<FaltaForm />} />
+            <Route path="/horarios/novo" element={<HorarioForm />} />
+            <Route path="/horarios/:id" element={<HorarioForm />} />
           </>
         )}
         {usuario.perfil === 'ADMIN' && (
