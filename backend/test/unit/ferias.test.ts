@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { diasEntre, somarAnos, somarDias } from "../../src/shared/regras/datas.js";
-import { periodosDeFerias } from "../../src/shared/regras/ferias.js";
+import { diasDeDireito, periodosDeFerias } from "../../src/shared/regras/ferias.js";
 
 const ferias = (inicio: string, fim: string) => ({ tipo: "FERIAS" as const, inicio, fim });
 const ADMISSAO = "2025-01-10";
@@ -31,7 +31,7 @@ describe("periodosDeFerias", () => {
     const [primeiro, segundo, ...resto] = periodosDeFerias(ADMISSAO, [], HOJE);
     assert.deepEqual(primeiro, {
       inicio: "2025-01-10", fim: "2026-01-09", limite: "2027-01-09",
-      diasGozados: 0, diasRestantes: 30, iniciarAte: "2026-12-11", completo: true,
+      faltas: 0, diasDeDireito: 30, diasGozados: 0, diasRestantes: 30, iniciarAte: "2026-12-11", completo: true,
     });
     // O segundo ainda está correndo
     assert.equal(segundo!.inicio, "2026-01-10");
@@ -83,5 +83,38 @@ describe("periodosDeFerias", () => {
     const [unico, ...resto] = periodosDeFerias(HOJE, [], HOJE);
     assert.equal(unico!.completo, false);
     assert.equal(resto.length, 0);
+  });
+});
+
+describe("faltas e férias (art. 130)", () => {
+  it("a tabela do art. 130", () => {
+    const esperado = [[0, 30], [5, 30], [6, 24], [14, 24], [15, 18], [23, 18], [24, 12], [32, 12], [33, 0]];
+    for (const [faltas, dias] of esperado) assert.equal(diasDeDireito(faltas!), dias, `${faltas} faltas`);
+  });
+
+  // Faltas em dias seguidos dentro do primeiro aquisitivo (10/01/2025 a 09/01/2026)
+  const faltasEm = (n: number, primeiro = "2025-03-01") => Array.from({ length: n }, (_, i) => somarDias(primeiro, i));
+
+  it("o direito reduzido vira o saldo do período", () => {
+    const [primeiro] = periodosDeFerias(ADMISSAO, [], HOJE, faltasEm(6));
+    assert.equal(primeiro!.faltas, 6);
+    assert.equal(primeiro!.diasDeDireito, 24);
+    assert.equal(primeiro!.diasRestantes, 24);
+    // 24 dias que terminam em 09/01/2027 começam em 17/12/2026
+    assert.equal(primeiro!.iniciarAte, "2026-12-17");
+  });
+
+  it("com mais de 32 faltas o direito se perde e não há prazo", () => {
+    const [primeiro] = periodosDeFerias(ADMISSAO, [], HOJE, faltasEm(33));
+    assert.equal(primeiro!.diasRestantes, 0);
+    assert.equal(primeiro!.iniciarAte, null);
+  });
+
+  it("falta fora do aquisitivo não conta para ele", () => {
+    // Uma no dia anterior ao início e outra no dia seguinte ao fim
+    const [primeiro, segundo] = periodosDeFerias(ADMISSAO, [], HOJE, faltasEm(6, "2026-01-10"));
+    assert.equal(primeiro!.faltas, 0);
+    assert.equal(segundo!.faltas, 6);
+    assert.equal(primeiro!.diasRestantes, 30);
   });
 });

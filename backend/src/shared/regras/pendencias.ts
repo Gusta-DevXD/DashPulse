@@ -27,6 +27,7 @@ export interface DadosPendencia {
   dataFim: string | null;
   vencimentoExame: string | null; // do exame realizado mais recente
   ferias: { inicio: string; fim: string }[];
+  faltas: string[]; // datas das faltas injustificadas (reduzem as férias, art. 130)
 }
 
 // Vencido só a partir do dia seguinte ao vencimento, como no status do exame
@@ -70,7 +71,7 @@ export function montarPendencias(colaboradores: DadosPendencia[], hoje: string, 
     // Férias: períodos completos com saldo e prazo ainda aberto. O vencimento é o último
     // dia para começar o que falta sem pagar em dobro
     const ferias = c.ferias.map((f) => ({ tipo: "FERIAS" as const, ...f }));
-    for (const p of periodosDeFerias(c.admissao, ferias, hoje)) {
+    for (const p of periodosDeFerias(c.admissao, ferias, hoje, c.faltas)) {
       if (!p.completo || !p.iniciarAte || p.limite < hoje || p.iniciarAte > ate) continue;
       incluir("FERIAS", `Começar ${p.diasRestantes} dias de férias`, p.iniciarAte);
     }
