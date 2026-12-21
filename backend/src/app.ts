@@ -8,6 +8,7 @@ import { authRoutes } from "./modules/auth/routes/auth.routes.js";
 import { ausenciaRoutes } from "./modules/ausencia/routes/ausencia.routes.js";
 import { cargoRoutes } from "./modules/cargo/routes/cargo.routes.js";
 import { colaboradorRoutes } from "./modules/colaborador/routes/colaborador.routes.js";
+import { feriadoRoutes } from "./modules/feriado/routes/feriado.routes.js";
 import { faltaRoutes } from "./modules/falta/routes/falta.routes.js";
 import { exameRoutes } from "./modules/exame/routes/exame.routes.js";
 import { pendenciaRoutes } from "./modules/pendencia/routes/pendencia.routes.js";
@@ -46,6 +47,7 @@ export function criarApp({
   app.use("/api/exames", exameRoutes());
   app.use("/api/ausencias", ausenciaRoutes());
   app.use("/api/faltas", faltaRoutes());
+  app.use("/api/feriados", feriadoRoutes());
   app.use("/api/pendencias", pendenciaRoutes());
   app.use("/api/usuarios", usuarioRoutes(email));
 

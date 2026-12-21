@@ -1,0 +1,553 @@
+[
+  {
+    "id": "table.Feriado",
+    "label": "Create table \"Feriado\"",
+    "summary": "Creates table \"Feriado\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Feriado"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Feriado\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Feriado\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Feriado\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Feriado\"",
+        "sql": "CREATE TABLE \"public\".\"Feriado\" (\n  \"data\" timestamptz(3) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"nome\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Feriado\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Feriado\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Feriado\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Horario",
+    "label": "Create table \"Horario\"",
+    "summary": "Creates table \"Horario\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Horario"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Horario\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Horario\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Horario\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Horario\"",
+        "sql": "CREATE TABLE \"public\".\"Horario\" (\n  \"domingo\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"nome\" text NOT NULL,\n  \"quarta\" int4 NOT NULL,\n  \"quinta\" int4 NOT NULL,\n  \"sabado\" int4 NOT NULL,\n  \"segunda\" int4 NOT NULL,\n  \"sexta\" int4 NOT NULL,\n  \"terca\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Horario\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Horario\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Horario\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Marcacao",
+    "label": "Create table \"Marcacao\"",
+    "summary": "Creates table \"Marcacao\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Marcacao"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Marcacao\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Marcacao\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Marcacao\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Marcacao\"",
+        "sql": "CREATE TABLE \"public\".\"Marcacao\" (\n  \"colaboradorId\" int4 NOT NULL,\n  \"data\" timestamptz(3) NOT NULL,\n  \"hora\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"origem\" text DEFAULT 'MANUAL' NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Marcacao_origem_check_25b386e5\" CHECK (\"origem\" IN ('MANUAL', 'RELOGIO'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Marcacao\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Marcacao\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Marcacao\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Colaborador.horarioId",
+    "label": "Add column \"horarioId\" to \"Colaborador\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "horarioId",
+        "table": "Colaborador"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"horarioId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Colaborador",
+          "horarioId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"horarioId\" on \"Colaborador\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"horarioId\"",
+        "sql": "ALTER TABLE \"public\".\"Colaborador\" ADD COLUMN \"horarioId\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"horarioId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Colaborador",
+          "horarioId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"horarioId\" on \"Colaborador\""
+        }
+      },
+      {
+        "description": "verify column \"horarioId\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Colaborador",
+          "horarioId",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Feriado.Feriado_data_key",
+    "label": "Add unique constraint on \"Feriado\" (data)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Feriado_data_key",
+        "table": "Feriado"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Feriado_data_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Feriado_data_key",
+          "public",
+          "\"public\".\"Feriado\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Feriado_data_key\" on \"Feriado\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Feriado_data_key\"",
+        "sql": "ALTER TABLE \"public\".\"Feriado\" ADD CONSTRAINT \"Feriado_data_key\" UNIQUE (\"data\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Feriado_data_key\" exists on (data)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Feriado_data_key",
+          "public",
+          "\"public\".\"Feriado\"",
+          "u",
+          "[\"data\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Horario.Horario_nome_key",
+    "label": "Add unique constraint on \"Horario\" (nome)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Horario_nome_key",
+        "table": "Horario"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Horario_nome_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Horario_nome_key",
+          "public",
+          "\"public\".\"Horario\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Horario_nome_key\" on \"Horario\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Horario_nome_key\"",
+        "sql": "ALTER TABLE \"public\".\"Horario\" ADD CONSTRAINT \"Horario_nome_key\" UNIQUE (\"nome\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Horario_nome_key\" exists on (nome)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Horario_nome_key",
+          "public",
+          "\"public\".\"Horario\"",
+          "u",
+          "[\"nome\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Marcacao.Marcacao_colaboradorId_data_hora_key",
+    "label": "Add unique constraint on \"Marcacao\" (colaboradorId, data, hora)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Marcacao_colaboradorId_data_hora_key",
+        "table": "Marcacao"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Marcacao_colaboradorId_data_hora_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Marcacao_colaboradorId_data_hora_key",
+          "public",
+          "\"public\".\"Marcacao\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Marcacao_colaboradorId_data_hora_key\" on \"Marcacao\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Marcacao_colaboradorId_data_hora_key\"",
+        "sql": "ALTER TABLE \"public\".\"Marcacao\" ADD CONSTRAINT \"Marcacao_colaboradorId_data_hora_key\" UNIQUE (\"colaboradorId\", \"data\", \"hora\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Marcacao_colaboradorId_data_hora_key\" exists on (colaboradorId, data, hora)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Marcacao_colaboradorId_data_hora_key",
+          "public",
+          "\"public\".\"Marcacao\"",
+          "u",
+          "[\"colaboradorId\",\"data\",\"hora\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Colaborador.Colaborador_horarioId_idx_c9e4c1b4",
+    "label": "Create index \"Colaborador_horarioId_idx_c9e4c1b4\" on \"Colaborador\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Colaborador_horarioId_idx_c9e4c1b4",
+        "table": "Colaborador"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Colaborador_horarioId_idx_c9e4c1b4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Colaborador_horarioId_idx_c9e4c1b4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Colaborador_horarioId_idx_c9e4c1b4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Colaborador_horarioId_idx_c9e4c1b4\"",
+        "sql": "CREATE INDEX \"Colaborador_horarioId_idx_c9e4c1b4\" ON \"public\".\"Colaborador\" (\"horarioId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Colaborador_horarioId_idx_c9e4c1b4\" exists on \"Colaborador\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Colaborador_horarioId_idx_c9e4c1b4\"",
+          "i",
+          "I",
+          "\"public\".\"Colaborador\"",
+          "btree",
+          "[\"horarioId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Marcacao.Marcacao_colaboradorId_idx_79c061b8",
+    "label": "Create index \"Marcacao_colaboradorId_idx_79c061b8\" on \"Marcacao\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Marcacao_colaboradorId_idx_79c061b8",
+        "table": "Marcacao"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Marcacao_colaboradorId_idx_79c061b8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Marcacao_colaboradorId_idx_79c061b8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Marcacao_colaboradorId_idx_79c061b8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Marcacao_colaboradorId_idx_79c061b8\"",
+        "sql": "CREATE INDEX \"Marcacao_colaboradorId_idx_79c061b8\" ON \"public\".\"Marcacao\" (\"colaboradorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Marcacao_colaboradorId_idx_79c061b8\" exists on \"Marcacao\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Marcacao_colaboradorId_idx_79c061b8\"",
+          "i",
+          "I",
+          "\"public\".\"Marcacao\"",
+          "btree",
+          "[\"colaboradorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Colaborador.Colaborador_horarioId_fkey",
+    "label": "Add foreign key \"Colaborador_horarioId_fkey\" on \"Colaborador\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Colaborador_horarioId_fkey",
+        "table": "Colaborador"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Colaborador_horarioId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Colaborador_horarioId_fkey",
+          "public",
+          "\"public\".\"Colaborador\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Colaborador_horarioId_fkey\" on \"Colaborador\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Colaborador_horarioId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Colaborador\"\nADD CONSTRAINT \"Colaborador_horarioId_fkey\"\nFOREIGN KEY (\"horarioId\")\nREFERENCES \"public\".\"Horario\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Colaborador_horarioId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Colaborador_horarioId_fkey",
+          "public",
+          "\"public\".\"Colaborador\"",
+          "f",
+          "[\"horarioId\"]",
+          "\"public\".\"Horario\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Marcacao.Marcacao_colaboradorId_fkey",
+    "label": "Add foreign key \"Marcacao_colaboradorId_fkey\" on \"Marcacao\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Marcacao_colaboradorId_fkey",
+        "table": "Marcacao"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Marcacao_colaboradorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Marcacao_colaboradorId_fkey",
+          "public",
+          "\"public\".\"Marcacao\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Marcacao_colaboradorId_fkey\" on \"Marcacao\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Marcacao_colaboradorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Marcacao\"\nADD CONSTRAINT \"Marcacao_colaboradorId_fkey\"\nFOREIGN KEY (\"colaboradorId\")\nREFERENCES \"public\".\"Colaborador\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Marcacao_colaboradorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Marcacao_colaboradorId_fkey",
+          "public",
+          "\"public\".\"Marcacao\"",
+          "f",
+          "[\"colaboradorId\"]",
+          "\"public\".\"Colaborador\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'fb204c9434318172c4aba327b9deb05dd7dbcfccbbc3955a55d9a969253a2982'>;
+  StorageHashBase<'d211b340df4bede749db7e4afbb5e184d82054b3631cfb0458fbed65ea737c96'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -292,6 +292,12 @@ type FieldTypeOverrides = {
             'ADMISSIONAL' | 'PERIODICO' | 'RETORNO_TRABALHO' | 'MUDANCA_FUNCAO' | 'DEMISSIONAL';
         };
       };
+      readonly Marcacao: {
+        readonly origem: {
+          readonly output: 'MANUAL' | 'RELOGIO';
+          readonly input: 'MANUAL' | 'RELOGIO';
+        };
+      };
       readonly Usuario: {
         readonly perfil: {
           readonly output: 'ADMIN' | 'FINANCEIRO' | 'RH' | 'FUNCIONARIO' | 'GESTOR';
@@ -337,6 +343,12 @@ type ColumnTypeOverrides = {
           'ADMISSIONAL' | 'PERIODICO' | 'RETORNO_TRABALHO' | 'MUDANCA_FUNCAO' | 'DEMISSIONAL';
         readonly input:
           'ADMISSIONAL' | 'PERIODICO' | 'RETORNO_TRABALHO' | 'MUDANCA_FUNCAO' | 'DEMISSIONAL';
+      };
+    };
+    readonly Marcacao: {
+      readonly origem: {
+        readonly output: 'MANUAL' | 'RELOGIO';
+        readonly input: 'MANUAL' | 'RELOGIO';
       };
     };
     readonly Usuario: {
@@ -389,6 +401,7 @@ export namespace Models {
     dataAdmissao: FieldOutputTypes['public']['Colaborador']['dataAdmissao'];
     dataFim: FieldOutputTypes['public']['Colaborador']['dataFim'];
     email: FieldOutputTypes['public']['Colaborador']['email'];
+    horarioId: FieldOutputTypes['public']['Colaborador']['horarioId'];
     id: FieldOutputTypes['public']['Colaborador']['id'];
     nome: FieldOutputTypes['public']['Colaborador']['nome'];
     salario: FieldOutputTypes['public']['Colaborador']['salario'];
@@ -399,8 +412,11 @@ export namespace Models {
     cargo: public_Cargo;
     exames: public_Exame[];
     faltas: public_Falta[];
+    horario: public_Horario | null;
+    marcacoes: public_Marcacao[];
     usuario: public_Usuario | null;
-    readonly [RelationKeys]?: 'ausencias' | 'cargo' | 'exames' | 'faltas' | 'usuario';
+    readonly [RelationKeys]?:
+      'ausencias' | 'cargo' | 'exames' | 'faltas' | 'horario' | 'marcacoes' | 'usuario';
   };
   export type public_Exame = {
     colaboradorId: FieldOutputTypes['public']['Exame']['colaboradorId'];
@@ -421,6 +437,25 @@ export namespace Models {
     colaborador: public_Colaborador;
     readonly [RelationKeys]?: 'colaborador';
   };
+  export type public_Feriado = {
+    data: FieldOutputTypes['public']['Feriado']['data'];
+    id: FieldOutputTypes['public']['Feriado']['id'];
+    nome: FieldOutputTypes['public']['Feriado']['nome'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_Horario = {
+    domingo: FieldOutputTypes['public']['Horario']['domingo'];
+    id: FieldOutputTypes['public']['Horario']['id'];
+    nome: FieldOutputTypes['public']['Horario']['nome'];
+    quarta: FieldOutputTypes['public']['Horario']['quarta'];
+    quinta: FieldOutputTypes['public']['Horario']['quinta'];
+    sabado: FieldOutputTypes['public']['Horario']['sabado'];
+    segunda: FieldOutputTypes['public']['Horario']['segunda'];
+    sexta: FieldOutputTypes['public']['Horario']['sexta'];
+    terca: FieldOutputTypes['public']['Horario']['terca'];
+    colaboradores: public_Colaborador[];
+    readonly [RelationKeys]?: 'colaboradores';
+  };
   export type public_LogAuditoria = {
     acao: FieldOutputTypes['public']['LogAuditoria']['acao'];
     criadoEm: FieldOutputTypes['public']['LogAuditoria']['criadoEm'];
@@ -430,6 +465,15 @@ export namespace Models {
     id: FieldOutputTypes['public']['LogAuditoria']['id'];
     usuarioId: FieldOutputTypes['public']['LogAuditoria']['usuarioId'];
     readonly [RelationKeys]?: never;
+  };
+  export type public_Marcacao = {
+    colaboradorId: FieldOutputTypes['public']['Marcacao']['colaboradorId'];
+    data: FieldOutputTypes['public']['Marcacao']['data'];
+    hora: FieldOutputTypes['public']['Marcacao']['hora'];
+    id: FieldOutputTypes['public']['Marcacao']['id'];
+    origem: FieldOutputTypes['public']['Marcacao']['origem'];
+    colaborador: public_Colaborador;
+    readonly [RelationKeys]?: 'colaborador';
   };
   export type public_SessaoRefresh = {
     criadoEm: FieldOutputTypes['public']['SessaoRefresh']['criadoEm'];
@@ -473,7 +517,10 @@ export declare const models: {
     Colaborador: Models.public_Colaborador;
     Exame: Models.public_Exame;
     Falta: Models.public_Falta;
+    Feriado: Models.public_Feriado;
+    Horario: Models.public_Horario;
     LogAuditoria: Models.public_LogAuditoria;
+    Marcacao: Models.public_Marcacao;
     SessaoRefresh: Models.public_SessaoRefresh;
     TokenSenha: Models.public_TokenSenha;
     Usuario: Models.public_Usuario;
@@ -655,6 +702,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly horarioId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -709,6 +762,12 @@ type ContractBase = Omit<
                   readonly columns: readonly ['cargoId'];
                   readonly unique: false;
                 },
+                {
+                  readonly name: 'Colaborador_horarioId_idx_c9e4c1b4';
+                  readonly prefix: 'Colaborador_horarioId_idx';
+                  readonly columns: readonly ['horarioId'];
+                  readonly unique: false;
+                },
               ];
               foreignKeys: readonly [
                 {
@@ -720,6 +779,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Cargo';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Colaborador';
+                    readonly columns: readonly ['horarioId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Horario';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -874,6 +945,103 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly Feriado: {
+              columns: {
+                readonly data: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly nome: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['data'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly Horario: {
+              columns: {
+                readonly domingo: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly nome: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly quarta: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly quinta: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sabado: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly segunda: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sexta: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly terca: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['nome'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly LogAuditoria: {
               columns: {
                 readonly acao: {
@@ -929,6 +1097,73 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly Marcacao: {
+              columns: {
+                readonly colaboradorId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly data: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly hora: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly origem: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'MANUAL'>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['colaboradorId', 'data', 'hora'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'Marcacao_colaboradorId_idx_79c061b8';
+                  readonly prefix: 'Marcacao_colaboradorId_idx';
+                  readonly columns: readonly ['colaboradorId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Marcacao';
+                    readonly columns: readonly ['colaboradorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Colaborador';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly SessaoRefresh: {
               columns: {
@@ -1139,6 +1374,10 @@ type ContractBase = Omit<
             };
           };
           readonly valueSet: {
+            readonly OrigemMarcacao: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['MANUAL', 'RELOGIO'];
+            };
             readonly Perfil: {
               readonly kind: 'valueSet';
               readonly values: readonly ['ADMIN', 'FINANCEIRO', 'RH', 'FUNCIONARIO', 'GESTOR'];
@@ -1180,10 +1419,13 @@ type ContractBase = Omit<
     };
     readonly Exame: { readonly namespace: 'public' & NamespaceId; readonly model: 'Exame' };
     readonly Falta: { readonly namespace: 'public' & NamespaceId; readonly model: 'Falta' };
+    readonly Feriado: { readonly namespace: 'public' & NamespaceId; readonly model: 'Feriado' };
+    readonly Horario: { readonly namespace: 'public' & NamespaceId; readonly model: 'Horario' };
     readonly LogAuditoria: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'LogAuditoria';
     };
+    readonly Marcacao: { readonly namespace: 'public' & NamespaceId; readonly model: 'Marcacao' };
     readonly SessaoRefresh: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'SessaoRefresh';
@@ -1346,6 +1588,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly horarioId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1421,6 +1667,29 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['colaboradorId'];
                 };
               };
+              readonly horario: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Horario';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['horarioId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly marcacoes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Marcacao';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['colaboradorId'];
+                };
+              };
               readonly usuario: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1444,6 +1713,7 @@ type ContractBase = Omit<
                 readonly dataAdmissao: { readonly column: 'dataAdmissao' };
                 readonly dataFim: { readonly column: 'dataFim' };
                 readonly email: { readonly column: 'email' };
+                readonly horarioId: { readonly column: 'horarioId' };
                 readonly id: { readonly column: 'id' };
                 readonly nome: { readonly column: 'nome' };
                 readonly salario: { readonly column: 'salario' };
@@ -1568,6 +1838,104 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Feriado: {
+            readonly fields: {
+              readonly data: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly nome: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'Feriado';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly data: { readonly column: 'data' };
+                readonly id: { readonly column: 'id' };
+                readonly nome: { readonly column: 'nome' };
+              };
+            };
+          };
+          readonly Horario: {
+            readonly fields: {
+              readonly domingo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly nome: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly quarta: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly quinta: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly sabado: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly segunda: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly sexta: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly terca: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly colaboradores: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Colaborador';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['horarioId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Horario';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly domingo: { readonly column: 'domingo' };
+                readonly id: { readonly column: 'id' };
+                readonly nome: { readonly column: 'nome' };
+                readonly quarta: { readonly column: 'quarta' };
+                readonly quinta: { readonly column: 'quinta' };
+                readonly sabado: { readonly column: 'sabado' };
+                readonly segunda: { readonly column: 'segunda' };
+                readonly sexta: { readonly column: 'sexta' };
+                readonly terca: { readonly column: 'terca' };
+              };
+            };
+          };
           readonly LogAuditoria: {
             readonly fields: {
               readonly acao: {
@@ -1615,6 +1983,59 @@ type ContractBase = Omit<
                 readonly entidadeId: { readonly column: 'entidadeId' };
                 readonly id: { readonly column: 'id' };
                 readonly usuarioId: { readonly column: 'usuarioId' };
+              };
+            };
+          };
+          readonly Marcacao: {
+            readonly fields: {
+              readonly colaboradorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly data: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly hora: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly origem: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly colaborador: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Colaborador';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['colaboradorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Marcacao';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly colaboradorId: { readonly column: 'colaboradorId' };
+                readonly data: { readonly column: 'data' };
+                readonly hora: { readonly column: 'hora' };
+                readonly id: { readonly column: 'id' };
+                readonly origem: { readonly column: 'origem' };
               };
             };
           };
@@ -1833,6 +2254,13 @@ type ContractBase = Omit<
           };
         };
         readonly enum: {
+          readonly OrigemMarcacao: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'MANUAL'; readonly value: 'MANUAL' },
+              { readonly name: 'RELOGIO'; readonly value: 'RELOGIO' },
+            ];
+          };
           readonly Perfil: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -1869,6 +2297,10 @@ type ContractBase = Omit<
           };
         };
         readonly enumMemberTypes?: {
+          readonly OrigemMarcacao: readonly [
+            { readonly name: 'MANUAL'; readonly value: 'MANUAL' },
+            { readonly name: 'RELOGIO'; readonly value: 'RELOGIO' },
+          ];
           readonly Perfil: readonly [
             { readonly name: 'ADMIN'; readonly value: 'ADMIN' },
             { readonly name: 'FINANCEIRO'; readonly value: 'FINANCEIRO' },
