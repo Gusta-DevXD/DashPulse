@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ebeea502d02b8f8e8c8c2f70bc5702e1b61afa2d85b93f83ae6bb1c4f6877ccd'>;
+  StorageHashBase<'fb204c9434318172c4aba327b9deb05dd7dbcfccbbc3955a55d9a969253a2982'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -398,8 +398,9 @@ export namespace Models {
     ausencias: public_Ausencia[];
     cargo: public_Cargo;
     exames: public_Exame[];
+    faltas: public_Falta[];
     usuario: public_Usuario | null;
-    readonly [RelationKeys]?: 'ausencias' | 'cargo' | 'exames' | 'usuario';
+    readonly [RelationKeys]?: 'ausencias' | 'cargo' | 'exames' | 'faltas' | 'usuario';
   };
   export type public_Exame = {
     colaboradorId: FieldOutputTypes['public']['Exame']['colaboradorId'];
@@ -408,6 +409,15 @@ export namespace Models {
     id: FieldOutputTypes['public']['Exame']['id'];
     observacao: FieldOutputTypes['public']['Exame']['observacao'];
     tipo: FieldOutputTypes['public']['Exame']['tipo'];
+    colaborador: public_Colaborador;
+    readonly [RelationKeys]?: 'colaborador';
+  };
+  export type public_Falta = {
+    colaboradorId: FieldOutputTypes['public']['Falta']['colaboradorId'];
+    data: FieldOutputTypes['public']['Falta']['data'];
+    id: FieldOutputTypes['public']['Falta']['id'];
+    justificada: FieldOutputTypes['public']['Falta']['justificada'];
+    motivo: FieldOutputTypes['public']['Falta']['motivo'];
     colaborador: public_Colaborador;
     readonly [RelationKeys]?: 'colaborador';
   };
@@ -462,6 +472,7 @@ export declare const models: {
     Cargo: Models.public_Cargo;
     Colaborador: Models.public_Colaborador;
     Exame: Models.public_Exame;
+    Falta: Models.public_Falta;
     LogAuditoria: Models.public_LogAuditoria;
     SessaoRefresh: Models.public_SessaoRefresh;
     TokenSenha: Models.public_TokenSenha;
@@ -796,6 +807,73 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly Falta: {
+              columns: {
+                readonly colaboradorId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly data: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly justificada: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly motivo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['colaboradorId', 'data'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'Falta_colaboradorId_idx_79c061b8';
+                  readonly prefix: 'Falta_colaboradorId_idx';
+                  readonly columns: readonly ['colaboradorId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Falta';
+                    readonly columns: readonly ['colaboradorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Colaborador';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly LogAuditoria: {
               columns: {
                 readonly acao: {
@@ -1101,6 +1179,7 @@ type ContractBase = Omit<
       readonly model: 'Colaborador';
     };
     readonly Exame: { readonly namespace: 'public' & NamespaceId; readonly model: 'Exame' };
+    readonly Falta: { readonly namespace: 'public' & NamespaceId; readonly model: 'Falta' };
     readonly LogAuditoria: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'LogAuditoria';
@@ -1331,6 +1410,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['colaboradorId'];
                 };
               };
+              readonly faltas: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Falta';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['colaboradorId'];
+                };
+              };
               readonly usuario: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1422,6 +1512,59 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly observacao: { readonly column: 'observacao' };
                 readonly tipo: { readonly column: 'tipo' };
+              };
+            };
+          };
+          readonly Falta: {
+            readonly fields: {
+              readonly colaboradorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly data: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly justificada: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly motivo: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly colaborador: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Colaborador';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['colaboradorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Falta';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly colaboradorId: { readonly column: 'colaboradorId' };
+                readonly data: { readonly column: 'data' };
+                readonly id: { readonly column: 'id' };
+                readonly justificada: { readonly column: 'justificada' };
+                readonly motivo: { readonly column: 'motivo' };
               };
             };
           };
