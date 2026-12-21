@@ -68,7 +68,8 @@ export default function Layout({ usuario }: { usuario: Usuario }) {
 
       {/* No celular é uma barra no topo; a partir de md, uma lateral que acompanha a rolagem */}
       <header className="border-b border-linha bg-cartao md:sticky md:top-0 md:flex md:h-svh md:w-60 md:shrink-0 md:flex-col md:overflow-y-auto md:border-r md:border-b-0">
-        <div className="flex items-center justify-between gap-4 px-6 py-3 md:py-5">
+        {/* flex-wrap: em tela muito estreita o tema e o "Sair" descem para a linha de baixo */}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-3 md:py-5">
           <span className="text-xl font-semibold text-principal">DashPulse</span>
           <div className="flex items-center gap-3 md:hidden">
             {seletorTema('flex')}
