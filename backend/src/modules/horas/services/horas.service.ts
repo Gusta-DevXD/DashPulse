@@ -13,7 +13,7 @@ export class HorasService implements IHorasService {
   // Para quem acompanha a equipe: o colaborador vem da URL
   async espelho(filtro: unknown): Promise<Espelho> {
     const { colaboradorId, de, ate } = this.validar(FiltroEspelhoSchema, filtro);
-    return this.montar(colaboradorId, de, ate);
+    return this.espelhoDoColaborador(colaboradorId, de, ate);
   }
 
   // Do próprio usuário: o colaborador vem do banco, a partir de quem está logado.
@@ -24,10 +24,11 @@ export class HorasService implements IHorasService {
     if (!colaboradorId) {
       throw new AppError(404, "SEM_COLABORADOR", "Seu usuário não está ligado a um colaborador.");
     }
-    return this.montar(colaboradorId, de, ate);
+    return this.espelhoDoColaborador(colaboradorId, de, ate);
   }
 
-  private async montar(colaboradorId: number, de: string, ate: string): Promise<Espelho> {
+  // Sem o limite de 366 dias da URL: o banco de horas lê desde o início do controle
+  async espelhoDoColaborador(colaboradorId: number, de: string, ate: string): Promise<Espelho> {
     const dados = await this.horasRepository.dadosDoEspelho(colaboradorId, de, ate);
     if (!dados) throw new AppError(404, "COLABORADOR_NAO_ENCONTRADO", "Colaborador não encontrado.");
 

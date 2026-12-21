@@ -57,6 +57,8 @@ model Colaborador {
   horarioId    Int?     // opcional: quem já existia não tem horário
   horario      Horario? @relation(fields: [horarioId], references: [id])
   marcacoes    Marcacao[]
+  controleHorasDesde DateTime? // início do banco de horas; sem ela não há saldo
+  ajustesHoras AjusteHoras[]
 }
 
 // Tipos de ASO previstos na NR-7
@@ -188,4 +190,24 @@ model Marcacao {
   origem        OrigemMarcacao @default(MANUAL)
 
   @@unique([colaboradorId, data, hora]) // a mesma batida não entra duas vezes (a importação depende disso)
+}
+
+// Tipos de lançamento manual no banco de horas
+enum TipoAjusteHoras {
+  SALDO_INICIAL // o saldo que o colaborador já tinha ao começar o controle (um só)
+  AJUSTE        // correção, pagamento ou desconto
+}
+
+// Lançamento manual no banco de horas: positivo é crédito, negativo é débito
+model AjusteHoras {
+  id            Int             @id @default(autoincrement())
+  colaboradorId Int
+  colaborador   Colaborador     @relation(fields: [colaboradorId], references: [id])
+  data          DateTime
+  minutos       Int
+  tipo          TipoAjusteHoras
+  motivo        String
+  criadoEm      DateTime        @default(now())
+
+  @@index([colaboradorId, data])
 }

@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
+    "AjusteHoras": {
+      "model": "AjusteHoras",
+      "namespace": "public"
+    },
     "Ausencia": {
       "model": "Ausencia",
       "namespace": "public"
@@ -95,6 +99,19 @@
               }
             ]
           },
+          "TipoAjusteHoras": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "SALDO_INICIAL",
+                "value": "SALDO_INICIAL"
+              },
+              {
+                "name": "AJUSTE",
+                "value": "AJUSTE"
+              }
+            ]
+          },
           "TipoAusencia": {
             "codecId": "pg/text@1",
             "members": [
@@ -148,6 +165,116 @@
           }
         },
         "models": {
+          "AjusteHoras": {
+            "fields": {
+              "colaboradorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "criadoEm": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "data": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "minutos": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "motivo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tipo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "TipoAjusteHoras",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "colaborador": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "colaboradorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Colaborador",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "colaboradorId": {
+                  "column": "colaboradorId"
+                },
+                "criadoEm": {
+                  "column": "criadoEm"
+                },
+                "data": {
+                  "column": "data"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "minutos": {
+                  "column": "minutos"
+                },
+                "motivo": {
+                  "column": "motivo"
+                },
+                "tipo": {
+                  "column": "tipo"
+                }
+              },
+              "namespaceId": "public",
+              "table": "AjusteHoras"
+            }
+          },
           "Ausencia": {
             "fields": {
               "colaboradorId": {
@@ -345,6 +472,16 @@
                   "kind": "scalar"
                 }
               },
+              "controleHorasDesde": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "cpf": {
                 "nullable": false,
                 "type": {
@@ -440,6 +577,21 @@
               }
             },
             "relations": {
+              "ajustesHoras": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "colaboradorId"
+                  ]
+                },
+                "to": {
+                  "model": "AjusteHoras",
+                  "namespace": "public"
+                }
+              },
               "ausencias": {
                 "cardinality": "1:N",
                 "on": {
@@ -556,6 +708,9 @@
                 },
                 "cargoId": {
                   "column": "cargoId"
+                },
+                "controleHorasDesde": {
+                  "column": "controleHorasDesde"
                 },
                 "cpf": {
                   "column": "cpf"
@@ -1445,6 +1600,118 @@
       "public": {
         "entries": {
           "table": {
+            "AjusteHoras": {
+              "checks": [
+                {
+                  "expression": "\"tipo\" IN ('SALDO_INICIAL', 'AJUSTE')",
+                  "name": "AjusteHoras_tipo_check_79cb9a0e",
+                  "prefix": "AjusteHoras_tipo_check"
+                }
+              ],
+              "columns": {
+                "colaboradorId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "criadoEm": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "data": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "minutos": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "motivo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TipoAjusteHoras",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "AjusteHoras_colaboradorId_idx_79c061b8"
+                  },
+                  "source": {
+                    "columns": [
+                      "colaboradorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AjusteHoras"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Colaborador"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "colaboradorId",
+                    "data"
+                  ],
+                  "name": "AjusteHoras_colaboradorId_data_idx_efb49939",
+                  "prefix": "AjusteHoras_colaboradorId_data_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "colaboradorId"
+                  ],
+                  "name": "AjusteHoras_colaboradorId_idx_79c061b8",
+                  "prefix": "AjusteHoras_colaboradorId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Ausencia": {
               "checks": [
                 {
@@ -1612,6 +1879,14 @@
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
+                },
+                "controleHorasDesde": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 },
                 "cpf": {
                   "codecId": "pg/text@1",
@@ -2518,6 +2793,13 @@
                 "GESTOR"
               ]
             },
+            "TipoAjusteHoras": {
+              "kind": "valueSet",
+              "values": [
+                "SALDO_INICIAL",
+                "AJUSTE"
+              ]
+            },
             "TipoAusencia": {
               "kind": "valueSet",
               "values": [
@@ -2548,7 +2830,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d211b340df4bede749db7e4afbb5e184d82054b3631cfb0458fbed65ea737c96"
+    "storageHash": "3ee357de95f149cd41c224b73ce4cc9b9d1a6e640ae913d0e4b777d3c59f3bfb"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

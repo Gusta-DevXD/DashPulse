@@ -36,4 +36,5 @@ export interface IHorasRepository {
 export interface IHorasService {
   espelho(filtro: unknown): Promise<Espelho>;
   meuEspelho(usuarioId: number, filtro: unknown): Promise<Espelho>;
+  espelhoDoColaborador(colaboradorId: number, de: string, ate: string): Promise<Espelho>;
 }

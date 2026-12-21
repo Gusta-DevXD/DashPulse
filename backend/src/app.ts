@@ -6,6 +6,7 @@ import { errorHandler } from "./shared/middlewares/error-handler.js";
 import { telas } from "./shared/telas/telas.js";
 import { authRoutes } from "./modules/auth/routes/auth.routes.js";
 import { ausenciaRoutes } from "./modules/ausencia/routes/ausencia.routes.js";
+import { bancoRoutes } from "./modules/banco/routes/banco.routes.js";
 import { cargoRoutes } from "./modules/cargo/routes/cargo.routes.js";
 import { colaboradorRoutes } from "./modules/colaborador/routes/colaborador.routes.js";
 import { horasRoutes } from "./modules/horas/routes/horas.routes.js";
@@ -54,6 +55,7 @@ export function criarApp({
   app.use("/api/horarios", horarioRoutes());
   app.use("/api/marcacoes", marcacaoRoutes());
   app.use("/api/horas", horasRoutes());
+  app.use("/api/banco-horas", bancoRoutes());
   app.use("/api/pendencias", pendenciaRoutes());
   app.use("/api/usuarios", usuarioRoutes(email));
 
