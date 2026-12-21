@@ -317,6 +317,7 @@ Nas próximas vezes, basta `git push`.
 - ✅ **Importação de colaboradores** por planilha CSV, veja [READMEcolaborador.md](READMEcolaborador.md)
 - ✅ **Exames e ASO** (RF18, RF19), só para ADMIN e RH, veja [READMEexame.md](READMEexame.md)
 - ✅ **Férias e afastamentos** (RF17, sem o calendário), com o prazo das férias de cada período, veja [READMEferias.md](READMEferias.md)
+- ✅ **Faltas** (RF28, sem o anexo do comprovante), que reduzem as férias, veja [READMEfalta.md](READMEfalta.md)
 - ✅ **Pendências** (RF20): vencimentos de exames, experiência, férias e estágio, veja [READMEpendencia.md](READMEpendencia.md)
 
 ### O que falta para o MVP (v0.1.0, primeira versão em uso)

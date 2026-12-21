@@ -39,6 +39,7 @@ A regra pura fica em `src/shared/regras/pendencias.ts` (`montarPendencias`); o r
 
 - Exames mais antigos não contam: um exame refeito substitui o anterior.
 - Quem nunca fez um exame com vencimento não aparece em `EXAME`.
+- Os dias de férias a começar já descontam as faltas injustificadas do período (`READMEfalta.md`); com mais de 32 faltas o direito se perde e o período sai da lista.
 - Férias com o limite já passado saem da lista: já são devidas em dobro, e o RH resolve fora daqui.
 - O fim do estágio vencido continua na lista até o contrato ser renovado ou o colaborador desativado.
 
@@ -50,7 +51,7 @@ A regra pura fica em `src/shared/regras/pendencias.ts` (`montarPendencias`); o r
 
 - Sem aviso ativo: ninguém é notificado, é preciso abrir a tela (RF10, RF20 por e-mail).
 - A experiência considera sempre 45 + 45 dias: outro prazo combinado no contrato não é conhecido pelo sistema.
-- Herda as limitações das férias: faltas e afastamentos longos não mudam o período (`READMEferias.md`).
+- Herda as limitações das férias: afastamentos longos não mudam o período (`READMEferias.md`).
 - Exames pendentes (sem data de realização) não aparecem: a lista olha só vencimentos.
 
 ## Decisões

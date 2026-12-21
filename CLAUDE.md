@@ -2,7 +2,7 @@
 
 Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar neste repositório.
 
-O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores, exames e férias/afastamentos, além da lista de pendências; o frontend tem login, sessão, logout, página inicial, menu por perfil e as telas de usuários, senha, cargos, colaboradores, exames, férias e pendências. Os demais módulos de negócio ainda não foram implementados.
+O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores, exames e férias/afastamentos, além das faltas e da lista de pendências; o frontend tem login, sessão, logout, página inicial, menu por perfil e as telas de usuários, senha, cargos, colaboradores, exames, férias, faltas e pendências. Os demais módulos de negócio ainda não foram implementados.
 
 ## Documentação
 
@@ -14,6 +14,7 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 - `docs/READMEcargo.md`: rotas, campos e limitações do CRUD de cargos.
 - `docs/READMEexame.md`: exames e ASO: rotas, status calculado e por que só ADMIN e RH acessam.
 - `docs/READMEferias.md`: férias e afastamentos: rotas, sobreposição, regra do período concessivo e limitações.
+- `docs/READMEfalta.md`: faltas (RF28, sem anexo): rotas, conflito com férias e como reduzem as férias (art. 130).
 - `docs/READMEpendencia.md`: vencimentos de exames, experiência, férias e estágio, calculados a cada consulta; exames só para ADMIN e RH.
 - `docs/READMEcolaborador.md`: rotas, campos, regra do estágio, importação por planilha e limitações do CRUD de colaboradores.
 - `docs/READMEbackup.md`: backup criptografado do banco, teste e restauração.
@@ -112,7 +113,7 @@ src/
 └── server.ts            # chama criarApp() e abre a porta
 ```
 
-Há sete módulos: `auth`, `usuario`, `cargo`, `colaborador`, `exame`, `ausencia` e `pendencia` (só leitura, com a regra em `shared/regras/pendencias.ts`). Use `cargo` como modelo para um CRUD:
+Há oito módulos: `auth`, `usuario`, `cargo`, `colaborador`, `exame`, `ausencia`, `falta` e `pendencia` (só leitura, com a regra em `shared/regras/pendencias.ts`). Use `cargo` como modelo para um CRUD:
 
 - `cargoRoutes(cargoService?)` cria o repository e o service, injeta pelos construtores e aceita um service substituto.
 - Services dependem apenas de `interfaces/`, não de classes concretas. Peça só os métodos usados (`Pick<...>`, como em `criarAutenticar`).
