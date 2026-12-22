@@ -101,10 +101,12 @@ describe("montarEspelho: hoje e o futuro", () => {
     assert.deepEqual([umDia(d, "2026-12-22").semCarga, umDia(d, "2026-12-22").faltas], ["FUTURO", 0]);
   });
 
-  it("hoje sem marcação ainda não é falta; com marcação, conta", () => {
+  it("hoje nunca tem falta, nem com marcação; só os extras já feitos contam", () => {
     assert.deepEqual([umDia(dados(), HOJE).semCarga, umDia(dados(), HOJE).faltas], ["FUTURO", 0]);
     const parcial = umDia(dados({ marcacoes: dia(HOJE, "08:00") }), HOJE); // segunda-feira, só a entrada
-    assert.deepEqual([parcial.semCarga, parcial.incompleto], [null, true]);
+    assert.deepEqual([parcial.semCarga, parcial.incompleto, parcial.faltas, parcial.saldo], [null, true, 0, 0]);
+    const longo = umDia(dados({ marcacoes: dia(HOJE, "08:00", "18:00") }), HOJE); // já passou da carga de 8h30
+    assert.deepEqual([longo.faltas, longo.saldo], [0, 90]);
   });
 
   it("ontem sem marcação é falta", () => {

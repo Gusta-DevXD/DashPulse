@@ -9,7 +9,7 @@ A regra é pura, em `backend/src/shared/regras/` (`horas.ts`, `espelho.ts`, `ban
 - **Carga**: a jornada do **horário** do colaborador no dia da semana (minutos).
 - **Trabalhado**: soma dos pares (saída − entrada) das marcações do dia, em ordem. Número ímpar de marcações: o último ficou sem par e o dia vem com `incompleto`.
 - **Extras** = max(trabalhado − carga, 0). **Faltas** = max(carga − trabalhado, 0). **Saldo do dia** = extras − faltas.
-- **Dia sem carga** (`semCarga`): feriado, antes da admissão, férias/afastamento, falta justificada (abono) e futuro (depois de hoje, ou hoje ainda sem marcação). Trabalhar nesses dias conta tudo como extra.
+- **Dia sem carga** (`semCarga`): feriado, antes da admissão, férias/afastamento, falta justificada (abono) e futuro (depois de hoje, ou hoje ainda sem marcação). Trabalhar nesses dias conta tudo como extra. Hoje, com marcação, o dia ainda está aberto: não tem falta, só os extras que já passaram da carga.
 - **Banco de horas** = saldo dos dias fechados (do início do controle até **ontem**) + lançamentos manuais.
 - Tudo em minutos inteiros; as datas são `AAAA-MM-DD`. Sem tolerância (CLT art. 58 §1º permite 5 min por marcação e 10 por dia): fica como parâmetro futuro.
 
