@@ -87,7 +87,7 @@ Usuário → Front-end → API REST → Autenticação e permissões
 | RF44 | Geral | Configurações do sistema e opções de acessibilidade | MVP (acessibilidade); configurações na Fase 2 |
 
 **Fora do plano**
-- RF21: a empresa já tem relógio de ponto. Fica como ideia de teste futuro, sem valer como ponto oficial.
+- RF21: o lançamento manual de marcações existe, mas o ponto oficial continua sendo o do relógio da empresa.
 - RF30 a RF32: a folha de pagamento fica com a contabilidade; o sistema exporta as horas (RF29).
 - RF36 a RF38*: contas a pagar é outro produto. Volta se a empresa não tiver sistema financeiro.
 - RF40: reuniões e lembretes ficam no Google Agenda ou Outlook.
@@ -319,6 +319,7 @@ Nas próximas vezes, basta `git push`.
 - ✅ **Férias e afastamentos** (RF17, sem o calendário), com o prazo das férias de cada período, veja [READMEferias.md](READMEferias.md)
 - ✅ **Faltas** (RF28, sem o anexo do comprovante), que reduzem as férias, veja [READMEfalta.md](READMEfalta.md)
 - ✅ **Pendências** (RF20): vencimentos de exames, experiência, férias e estágio, veja [READMEpendencia.md](READMEpendencia.md)
+- ✅ **Ponto** (RF21 a RF27): marcações lançadas à mão, horários, feriados, espelho de horas e banco de horas, com telas e "Meu ponto" para qualquer perfil. Ainda sem a importação do relógio (RF25) e sem a planilha mensal (RF29), veja [READMEponto.md](READMEponto.md)
 
 ### O que falta para o MVP (v0.1.0, primeira versão em uso)
 
@@ -329,9 +330,9 @@ A acessibilidade (RF44) vale desde a primeira tela.
 ### Depois do MVP
 
 5. ✅ **Férias, exames e alertas** (RF17 a RF20): concluído, veja a lista acima. O calendário (RF17) fica para o RF39
-6. **Horas** (RF22 a RF25, RF28, RF29): importar o arquivo do relógio, faltas, ajustes, espelho de conferência e planilha mensal. O espelho oficial continua fora do sistema
+6. **Horas** (RF22 a RF25, RF28, RF29): faltas, ajustes e espelho de conferência já estão prontos (lista acima). Falta importar o arquivo do relógio (AFD) e gerar a planilha mensal em .xlsx, a partir de um AFD de amostra. O espelho oficial continua fora do sistema
 7. **Anexos** (RF14 e comprovantes do RF28), com as regras da LGPD para dados de saúde
-8. **Conforme o uso mostrar**: vales (RF33 a RF35), banco de horas (RF26, RF27), dashboard (RF07 a RF11), histórico de cargos (RF16), calendário (RF39) e acesso do funcionário (RF42, RF43)
+8. **Conforme o uso mostrar**: vales (RF33 a RF35), dashboard (RF07 a RF11), histórico de cargos (RF16), calendário (RF39) e acesso do funcionário (RF42, RF43)
 
 ### A confirmar com a empresa
 
