@@ -9,6 +9,7 @@ export const pool = new Pool({
   connectionString: env.DATABASE_URL,
   // Banco hospedado (ex: Supabase): criptografa e confere o certificado
   ...(ssl ? { ssl } : {}),
+  max: env.DB_POOL_MAX,
   // Tempo máximo para conseguir uma conexão (abrir uma nova ou esperar uma livre)
   connectionTimeoutMillis: 5000,
   // O próprio banco cancela a consulta que passar de 5s
