@@ -42,6 +42,8 @@ export function montarEspelho(dados: DadosEspelho, inicio: string, fim: string, 
   const dias: DiaEspelho[] = calcularDias(dados.jornada, dados.marcacoes, inicio, fim, [...semCarga.keys()]).map(
     (dia) => ({
       ...dia,
+      // Hoje o dia ainda está aberto: o que falta para a carga só vira falta quando ele fechar
+      ...(dia.data === hoje && { faltas: 0, saldo: dia.extras }),
       semCarga: semCarga.get(dia.data) ?? null,
       marcacoes: [...(horasDoDia.get(dia.data) ?? [])].sort(),
     }),
