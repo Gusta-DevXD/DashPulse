@@ -30,6 +30,10 @@ export function validarFeriado(c: CamposFeriado): { erros: Erros<CamposFeriado>;
 // ---- Horário ----
 export const DIAS_DO_HORARIO = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'] as const
 export type DiaDoHorario = (typeof DIAS_DO_HORARIO)[number]
+// Nomes dos dias na tela. A tabela de horários mostra as 3 primeiras letras (Dom, Seg... Sáb)
+export const NOMES_DOS_DIAS: Record<DiaDoHorario, string> = {
+  domingo: 'Domingo', segunda: 'Segunda', terca: 'Terça', quarta: 'Quarta', quinta: 'Quinta', sexta: 'Sexta', sabado: 'Sábado',
+}
 export type CamposHorario = { nome: string } & Record<DiaDoHorario, string> // cada dia em HH:MM; vazio ou 0 = folga
 export type DadosHorario = { nome: string } & Record<DiaDoHorario, number>
 

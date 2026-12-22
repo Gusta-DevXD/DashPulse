@@ -66,12 +66,16 @@ export default function EspelhoPonto({ equipe, podeAlterar }: { equipe: boolean;
             Banco de horas
           </h2>
           {banco.erro ? (
-            <Falha mensagem={banco.erro} aoTentar={banco.recarregar} />
+            <Falha mensagem={banco.erro} aoTentar={banco.definitivo ? undefined : banco.recarregar} />
           ) : !banco.dados ? (
             <p role="status">Carregando…</p>
           ) : (
             <>
-              <p className="text-3xl font-semibold tabular-nums">{saldoHhmm(banco.dados.saldo)}</p>
+              <p className="text-3xl font-semibold tabular-nums">
+                {/* O número grande sozinho não diz o que é; o leitor de tela lê "Saldo:" antes */}
+                <span className="sr-only">Saldo: </span>
+                {saldoHhmm(banco.dados.saldo)}
+              </p>
               <dl className="grid gap-2 text-sm sm:grid-cols-3">
                 <div>
                   <dt className="text-suave">Dias fechados</dt>
@@ -95,7 +99,7 @@ export default function EspelhoPonto({ equipe, podeAlterar }: { equipe: boolean;
 
       {pronto &&
         (espelho.erro ? (
-          <Falha mensagem={espelho.erro} aoTentar={mesmaFalha ? recarregarTudo : espelho.recarregar} />
+          <Falha mensagem={espelho.erro} aoTentar={espelho.definitivo ? undefined : mesmaFalha ? recarregarTudo : espelho.recarregar} />
         ) : !e ? (
           <p role="status">Carregando…</p>
         ) : (

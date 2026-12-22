@@ -4,11 +4,9 @@ import Aviso from '../components/Aviso'
 import Falha from '../components/Falha'
 import Titulo from '../components/Titulo'
 import { BOTAO, CABECALHO, CELULA, FOCO, TABELA } from '../estilos'
-import { DIAS_DO_HORARIO } from '../horasForm'
+import { DIAS_DO_HORARIO, NOMES_DOS_DIAS } from '../horasForm'
 import { hhmm } from '../tempo'
 import { useBusca } from '../useBusca'
-
-const NOMES_DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 
 // Horários de trabalho: a jornada de cada dia da semana. Quem tem o horário ligado é calculado por ele
 export default function Horarios() {
@@ -37,8 +35,12 @@ export default function Horarios() {
             <thead className={CABECALHO}>
               <tr>
                 <th scope="col" className={`${CELULA} font-medium`}>Nome</th>
-                {NOMES_DIAS.map((d) => (
-                  <th key={d} scope="col" className={`${CELULA} font-medium`}>{d}</th>
+                {DIAS_DO_HORARIO.map((dia) => (
+                  <th key={dia} scope="col" className={`${CELULA} font-medium`}>
+                    {/* Vê-se a abreviação; o leitor de tela lê o nome inteiro */}
+                    <span aria-hidden="true">{NOMES_DOS_DIAS[dia].slice(0, 3)}</span>
+                    <span className="sr-only">{NOMES_DOS_DIAS[dia]}</span>
+                  </th>
                 ))}
                 <th scope="col" className={`${CELULA} font-medium`}>Colaboradores</th>
               </tr>

@@ -5,12 +5,9 @@ import { buscarHorario, criarHorario, editarHorario, excluirHorario } from '../a
 import Campo from '../components/Campo'
 import Falha from '../components/Falha'
 import { BOTAO, BOTAO_PERIGO, BOTAO_SECUNDARIO, ERRO, FOCO } from '../estilos'
-import { camposDoHorario, DIAS_DO_HORARIO, HORARIO_VAZIO, validarHorario, type CamposHorario, type Erros } from '../horasForm'
+import { camposDoHorario, DIAS_DO_HORARIO, HORARIO_VAZIO, NOMES_DOS_DIAS, validarHorario, type CamposHorario, type Erros } from '../horasForm'
 
 const mensagemDe = (falha: unknown) => (falha instanceof ApiError ? falha.message : 'Algo deu errado. Tente novamente.')
-const ROTULOS: Record<(typeof DIAS_DO_HORARIO)[number], string> = {
-  domingo: 'Domingo', segunda: 'Segunda', terca: 'Terça', quarta: 'Quarta', quinta: 'Quinta', sexta: 'Sexta', sabado: 'Sábado',
-}
 
 // Cria (/horarios/novo) ou edita e exclui (/horarios/:id)
 export default function HorarioForm() {
@@ -76,10 +73,13 @@ export default function HorarioForm() {
 
           <fieldset className="space-y-4">
             <legend className="font-medium">Jornada de cada dia</legend>
-            <p className="text-sm text-suave">Em horas e minutos: 08:30 ou 0830. Deixe em branco o dia de folga.</p>
+            {/* Ligada a cada campo (descricao), para o leitor de tela ler junto com o dia */}
+            <p id="instrucao-jornada" className="text-sm text-suave">
+              Em horas e minutos: 08:30 ou 0830. Deixe em branco o dia de folga.
+            </p>
             <div className="grid gap-4 sm:grid-cols-2">
               {DIAS_DO_HORARIO.map((dia) => (
-                <Campo key={dia} id={dia} rotulo={ROTULOS[dia]} erro={erros[dia]}>
+                <Campo key={dia} id={dia} rotulo={NOMES_DOS_DIAS[dia]} descricao="instrucao-jornada" erro={erros[dia]}>
                   {(a) => <input {...a} type="text" inputMode="numeric" name={dia} placeholder="08:30" value={campos[dia]} onChange={mudar(dia)} />}
                 </Campo>
               ))}
