@@ -1,9 +1,14 @@
 import { Pool } from "pg";
 import { env } from "../../config/env.js";
+import { configurarSsl } from "./ssl.js";
+
+const ssl = configurarSsl(env.DATABASE_CA);
 
 // Um único pool para a API toda: todos os módulos dividem as mesmas conexões
 export const pool = new Pool({
   connectionString: env.DATABASE_URL,
+  // Banco hospedado (ex: Supabase): criptografa e confere o certificado
+  ...(ssl ? { ssl } : {}),
   // Tempo máximo para conseguir uma conexão (abrir uma nova ou esperar uma livre)
   connectionTimeoutMillis: 5000,
   // O próprio banco cancela a consulta que passar de 5s
