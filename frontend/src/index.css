@@ -17,6 +17,12 @@
   --erro: light-dark(#b91c1c, #f87171);
   --ok: light-dark(#166534, #86efac);
   --ok-fraco: light-dark(#dcfce7, #1a3d22);
+  /* Tipos do calendário: a cor só reforça, o tipo também vem escrito */
+  --ferias: light-dark(#0f766e, #5eead4);
+  --afastamento: light-dark(#b45309, #fcd34d);
+  --exame: light-dark(#be123c, #fda4af);
+  --reuniao: light-dark(#1d4ed8, #93c5fd);
+  --feriado: light-dark(#6d28d9, #c4b5fd);
   /* No tema escuro a sombra é clara: uma sombra preta sumiria no fundo escuro */
   --sombra: light-dark(#0000001a, #6ee7b733);
 }
@@ -46,6 +52,11 @@
   --color-erro: var(--erro);
   --color-ok: var(--ok);
   --color-ok-fraco: var(--ok-fraco);
+  --color-ferias: var(--ferias);
+  --color-afastamento: var(--afastamento);
+  --color-exame: var(--exame);
+  --color-reuniao: var(--reuniao);
+  --color-feriado: var(--feriado);
   --color-sombra: var(--sombra);
 }
 
