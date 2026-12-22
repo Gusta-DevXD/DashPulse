@@ -1,0 +1,496 @@
+[
+  {
+    "id": "table.Evento",
+    "label": "Create table \"Evento\"",
+    "summary": "Creates table \"Evento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Evento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Evento\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Evento\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Evento\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Evento\"",
+        "sql": "CREATE TABLE \"public\".\"Evento\" (\n  \"criadoEm\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"criadoPorId\" int4 NOT NULL,\n  \"data\" timestamptz(3) NOT NULL,\n  \"descricao\" text,\n  \"horaFim\" text NOT NULL,\n  \"horaInicio\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"local\" text,\n  \"titulo\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Evento\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Evento\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Evento\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.EventoParticipante",
+    "label": "Create table \"EventoParticipante\"",
+    "summary": "Creates table \"EventoParticipante\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "EventoParticipante"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"EventoParticipante\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"EventoParticipante\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"EventoParticipante\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"EventoParticipante\"",
+        "sql": "CREATE TABLE \"public\".\"EventoParticipante\" (\n  \"eventoId\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"usuarioId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"EventoParticipante\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"EventoParticipante\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"EventoParticipante\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.EventoParticipante.EventoParticipante_eventoId_usuarioId_key",
+    "label": "Add unique constraint on \"EventoParticipante\" (eventoId, usuarioId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "EventoParticipante_eventoId_usuarioId_key",
+        "table": "EventoParticipante"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"EventoParticipante_eventoId_usuarioId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EventoParticipante_eventoId_usuarioId_key",
+          "public",
+          "\"public\".\"EventoParticipante\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"EventoParticipante_eventoId_usuarioId_key\" on \"EventoParticipante\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"EventoParticipante_eventoId_usuarioId_key\"",
+        "sql": "ALTER TABLE \"public\".\"EventoParticipante\" ADD CONSTRAINT \"EventoParticipante_eventoId_usuarioId_key\" UNIQUE (\"eventoId\", \"usuarioId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"EventoParticipante_eventoId_usuarioId_key\" exists on (eventoId, usuarioId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "EventoParticipante_eventoId_usuarioId_key",
+          "public",
+          "\"public\".\"EventoParticipante\"",
+          "u",
+          "[\"eventoId\",\"usuarioId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Evento.Evento_criadoPorId_idx_b3526585",
+    "label": "Create index \"Evento_criadoPorId_idx_b3526585\" on \"Evento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Evento_criadoPorId_idx_b3526585",
+        "table": "Evento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Evento_criadoPorId_idx_b3526585\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Evento_criadoPorId_idx_b3526585\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Evento_criadoPorId_idx_b3526585\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Evento_criadoPorId_idx_b3526585\"",
+        "sql": "CREATE INDEX \"Evento_criadoPorId_idx_b3526585\" ON \"public\".\"Evento\" (\"criadoPorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Evento_criadoPorId_idx_b3526585\" exists on \"Evento\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Evento_criadoPorId_idx_b3526585\"",
+          "i",
+          "I",
+          "\"public\".\"Evento\"",
+          "btree",
+          "[\"criadoPorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Evento.Evento_data_idx_45c4cf84",
+    "label": "Create index \"Evento_data_idx_45c4cf84\" on \"Evento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Evento_data_idx_45c4cf84",
+        "table": "Evento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Evento_data_idx_45c4cf84\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Evento_data_idx_45c4cf84\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Evento_data_idx_45c4cf84\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Evento_data_idx_45c4cf84\"",
+        "sql": "CREATE INDEX \"Evento_data_idx_45c4cf84\" ON \"public\".\"Evento\" (\"data\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Evento_data_idx_45c4cf84\" exists on \"Evento\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Evento_data_idx_45c4cf84\"",
+          "i",
+          "I",
+          "\"public\".\"Evento\"",
+          "btree",
+          "[\"data\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.EventoParticipante.EventoParticipante_eventoId_idx_58f6b36b",
+    "label": "Create index \"EventoParticipante_eventoId_idx_58f6b36b\" on \"EventoParticipante\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "EventoParticipante_eventoId_idx_58f6b36b",
+        "table": "EventoParticipante"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"EventoParticipante_eventoId_idx_58f6b36b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"EventoParticipante_eventoId_idx_58f6b36b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"EventoParticipante_eventoId_idx_58f6b36b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"EventoParticipante_eventoId_idx_58f6b36b\"",
+        "sql": "CREATE INDEX \"EventoParticipante_eventoId_idx_58f6b36b\" ON \"public\".\"EventoParticipante\" (\"eventoId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"EventoParticipante_eventoId_idx_58f6b36b\" exists on \"EventoParticipante\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"EventoParticipante_eventoId_idx_58f6b36b\"",
+          "i",
+          "I",
+          "\"public\".\"EventoParticipante\"",
+          "btree",
+          "[\"eventoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.EventoParticipante.EventoParticipante_usuarioId_idx_5f01c7d6",
+    "label": "Create index \"EventoParticipante_usuarioId_idx_5f01c7d6\" on \"EventoParticipante\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "EventoParticipante_usuarioId_idx_5f01c7d6",
+        "table": "EventoParticipante"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"EventoParticipante_usuarioId_idx_5f01c7d6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"EventoParticipante_usuarioId_idx_5f01c7d6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"EventoParticipante_usuarioId_idx_5f01c7d6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"EventoParticipante_usuarioId_idx_5f01c7d6\"",
+        "sql": "CREATE INDEX \"EventoParticipante_usuarioId_idx_5f01c7d6\" ON \"public\".\"EventoParticipante\" (\"usuarioId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"EventoParticipante_usuarioId_idx_5f01c7d6\" exists on \"EventoParticipante\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"EventoParticipante_usuarioId_idx_5f01c7d6\"",
+          "i",
+          "I",
+          "\"public\".\"EventoParticipante\"",
+          "btree",
+          "[\"usuarioId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Evento.Evento_criadoPorId_fkey",
+    "label": "Add foreign key \"Evento_criadoPorId_fkey\" on \"Evento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Evento_criadoPorId_fkey",
+        "table": "Evento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Evento_criadoPorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Evento_criadoPorId_fkey",
+          "public",
+          "\"public\".\"Evento\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Evento_criadoPorId_fkey\" on \"Evento\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Evento_criadoPorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Evento\"\nADD CONSTRAINT \"Evento_criadoPorId_fkey\"\nFOREIGN KEY (\"criadoPorId\")\nREFERENCES \"public\".\"Usuario\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Evento_criadoPorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Evento_criadoPorId_fkey",
+          "public",
+          "\"public\".\"Evento\"",
+          "f",
+          "[\"criadoPorId\"]",
+          "\"public\".\"Usuario\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.EventoParticipante.EventoParticipante_eventoId_fkey",
+    "label": "Add foreign key \"EventoParticipante_eventoId_fkey\" on \"EventoParticipante\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "EventoParticipante_eventoId_fkey",
+        "table": "EventoParticipante"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"EventoParticipante_eventoId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EventoParticipante_eventoId_fkey",
+          "public",
+          "\"public\".\"EventoParticipante\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"EventoParticipante_eventoId_fkey\" on \"EventoParticipante\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"EventoParticipante_eventoId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"EventoParticipante\"\nADD CONSTRAINT \"EventoParticipante_eventoId_fkey\"\nFOREIGN KEY (\"eventoId\")\nREFERENCES \"public\".\"Evento\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"EventoParticipante_eventoId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "EventoParticipante_eventoId_fkey",
+          "public",
+          "\"public\".\"EventoParticipante\"",
+          "f",
+          "[\"eventoId\"]",
+          "\"public\".\"Evento\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.EventoParticipante.EventoParticipante_usuarioId_fkey",
+    "label": "Add foreign key \"EventoParticipante_usuarioId_fkey\" on \"EventoParticipante\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "EventoParticipante_usuarioId_fkey",
+        "table": "EventoParticipante"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"EventoParticipante_usuarioId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EventoParticipante_usuarioId_fkey",
+          "public",
+          "\"public\".\"EventoParticipante\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"EventoParticipante_usuarioId_fkey\" on \"EventoParticipante\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"EventoParticipante_usuarioId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"EventoParticipante\"\nADD CONSTRAINT \"EventoParticipante_usuarioId_fkey\"\nFOREIGN KEY (\"usuarioId\")\nREFERENCES \"public\".\"Usuario\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"EventoParticipante_usuarioId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "EventoParticipante_usuarioId_fkey",
+          "public",
+          "\"public\".\"EventoParticipante\"",
+          "f",
+          "[\"usuarioId\"]",
+          "\"public\".\"Usuario\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]
