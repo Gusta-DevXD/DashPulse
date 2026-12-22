@@ -20,3 +20,9 @@ export function somarAnos(iso: string, anos: number): string {
 // Quantidade de dias de "inicio" a "fim", contando os dois
 export const diasEntre = (inicio: string, fim: string) =>
   Math.round((paraData(fim).getTime() - paraData(inicio).getTime()) / DIA) + 1;
+
+// Primeiro e último dia de um mês "AAAA-MM". O dia 0 do mês seguinte é o último deste
+export function limitesDoMes(mes: string): { de: string; ate: string } {
+  const [ano, numero] = mes.split("-").map(Number);
+  return { de: `${mes}-01`, ate: paraTexto(new Date(Date.UTC(ano!, numero!, 0))) };
+}
