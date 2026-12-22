@@ -79,8 +79,8 @@ Usuário → Front-end → API REST → Autenticação e permissões
 | RF36 | Contas a pagar | Cadastro com descrição, valores, vencimento, status e forma de pagamento | Cortado\* |
 | RF37 | Contas a pagar | Alerta na tela inicial para despesas perto do vencimento | Cortado\* |
 | RF38 | Comprovantes | Anexar comprovantes às despesas e aos pagamentos | Cortado\* |
-| RF39 | Calendário | Exibir férias, exames, pagamentos, contas e reuniões, nas visões mensal, semanal e diária | Fase 2 (só visão) |
-| RF40 | Calendário | Criar, editar, excluir e filtrar eventos, com lembretes e registro de quem criou | Não fazer |
+| RF39 | Calendário | Exibir férias, exames, pagamentos, contas e reuniões, nas visões mensal, semanal e diária | Fase 2 (em andamento: visão mensal na tela inicial) |
+| RF40 | Calendário | Criar, editar, excluir e filtrar eventos, com lembretes e registro de quem criou | Fase 2 (reuniões com convidados, sem lembretes) |
 | RF41 | Relatórios | Relatórios gerais (Adm) | Sob demanda |
 | RF42 | Funcionário | Consultar apenas os próprios dados | Fase 2 |
 | RF43 | Funcionário | Fazer solicitações e ver notificações | Fase 2 |
@@ -90,7 +90,6 @@ Usuário → Front-end → API REST → Autenticação e permissões
 - RF21: o lançamento manual de marcações existe, mas o ponto oficial continua sendo o do relógio da empresa.
 - RF30 a RF32: a folha de pagamento fica com a contabilidade; o sistema exporta as horas (RF29).
 - RF36 a RF38*: contas a pagar é outro produto. Volta se a empresa não tiver sistema financeiro.
-- RF40: reuniões e lembretes ficam no Google Agenda ou Outlook.
 
 ---
 
@@ -332,7 +331,7 @@ A acessibilidade (RF44) vale desde a primeira tela.
 5. ✅ **Férias, exames e alertas** (RF17 a RF20): concluído, veja a lista acima. O calendário (RF17) fica para o RF39
 6. **Horas** (RF22 a RF25, RF28, RF29): faltas, ajustes e espelho de conferência já estão prontos (lista acima). Falta importar o arquivo do relógio (AFD) e gerar a planilha mensal em .xlsx, a partir de um AFD de amostra. O espelho oficial continua fora do sistema
 7. **Anexos** (RF14 e comprovantes do RF28), com as regras da LGPD para dados de saúde
-8. **Conforme o uso mostrar**: vales (RF33 a RF35), dashboard (RF07 a RF11), histórico de cargos (RF16), calendário (RF39) e acesso do funcionário (RF42, RF43)
+8. **Conforme o uso mostrar**: calendário na tela inicial com reuniões (RF39, RF40, em andamento, veja [o desenho](superpowers/specs/2026-12-22-calendario-design.md)), vales (RF33 a RF35), dashboard (RF07 a RF11), histórico de cargos (RF16) e acesso do funcionário (RF42, RF43)
 
 ### A confirmar com a empresa
 
