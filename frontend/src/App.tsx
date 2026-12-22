@@ -14,6 +14,8 @@ import EsqueciSenha from './pages/EsqueciSenha'
 import ExameForm from './pages/ExameForm'
 import Exames from './pages/Exames'
 import EspelhoPonto from './pages/EspelhoPonto'
+import EventoForm from './pages/EventoForm'
+import Eventos from './pages/Eventos'
 import Feriados from './pages/Feriados'
 import FaltaForm from './pages/FaltaForm'
 import Faltas from './pages/Faltas'
@@ -27,7 +29,7 @@ import Pendencias from './pages/Pendencias'
 import TrocarSenha from './pages/TrocarSenha'
 import UsuarioForm from './pages/UsuarioForm'
 import Usuarios from './pages/Usuarios'
-import { paginasDe, podeAlterar } from './paginas'
+import { paginasDe, podeAlterar, podeMarcarReunioes } from './paginas'
 
 // Todas as telas do sistema são declaradas aqui
 export default function App() {
@@ -93,6 +95,7 @@ export default function App() {
   const telas: Record<string, ReactNode> = {
     '/': <Inicio usuario={usuario} />,
     '/pendencias': <Pendencias podeAbrirColaborador={podeAlterar(usuario.perfil)} />,
+    '/eventos': <Eventos usuario={usuario} />,
     '/cargos': <Cargos podeAlterar={podeAlterar(usuario.perfil)} />,
     '/colaboradores': <Colaboradores podeAlterar={podeAlterar(usuario.perfil)} />,
     '/exames': <Exames />,
@@ -130,6 +133,13 @@ export default function App() {
             <Route path="/faltas/:id" element={<FaltaForm />} />
             <Route path="/horarios/novo" element={<HorarioForm />} />
             <Route path="/horarios/:id" element={<HorarioForm />} />
+          </>
+        )}
+        {/* O GESTOR também marca reuniões; numa de outro, a tela avisa e a API recusa */}
+        {podeMarcarReunioes(usuario.perfil) && (
+          <>
+            <Route path="/eventos/nova" element={<EventoForm usuario={usuario} />} />
+            <Route path="/eventos/:id" element={<EventoForm usuario={usuario} />} />
           </>
         )}
         {usuario.perfil === 'ADMIN' && (

@@ -8,20 +8,20 @@ test('o financeiro vê pendências, cargos e colaboradores', () => {
   expect(nomes('FINANCEIRO')).toEqual(['Início', 'Pendências', 'Colaboradores', 'Cargos', 'Meu ponto', 'Trocar senha'])
 })
 
-test('o gestor também vê as férias, os afastamentos e as faltas', () => {
-  expect(nomes('GESTOR')).toEqual(['Início', 'Pendências', 'Colaboradores', 'Cargos', 'Férias e afastamentos', 'Faltas', 'Espelho de ponto', 'Meu ponto', 'Feriados', 'Trocar senha'])
+test('o gestor também vê as reuniões, as férias, os afastamentos e as faltas', () => {
+  expect(nomes('GESTOR')).toEqual(['Início', 'Pendências', 'Reuniões', 'Colaboradores', 'Cargos', 'Férias e afastamentos', 'Faltas', 'Espelho de ponto', 'Meu ponto', 'Feriados', 'Trocar senha'])
 })
 
 test('o RH também vê os exames', () => {
   expect(nomes('RH')).toEqual([
-    'Início', 'Pendências', 'Colaboradores', 'Cargos', 'Exames e ASO', 'Férias e afastamentos', 'Faltas',
+    'Início', 'Pendências', 'Reuniões', 'Colaboradores', 'Cargos', 'Exames e ASO', 'Férias e afastamentos', 'Faltas',
     'Espelho de ponto', 'Meu ponto', 'Marcações', 'Horários', 'Feriados', 'Trocar senha',
   ])
 })
 
 test('só o administrador vê os usuários', () => {
   expect(nomes('ADMIN')).toEqual([
-    'Início', 'Pendências', 'Colaboradores', 'Cargos', 'Exames e ASO', 'Férias e afastamentos', 'Faltas',
+    'Início', 'Pendências', 'Reuniões', 'Colaboradores', 'Cargos', 'Exames e ASO', 'Férias e afastamentos', 'Faltas',
     'Espelho de ponto', 'Meu ponto', 'Marcações', 'Horários', 'Feriados', 'Usuários', 'Trocar senha',
   ])
 })
