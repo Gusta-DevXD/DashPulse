@@ -7,7 +7,7 @@ Ambiente **de teste**, no ar sem custo, para mostrar o sistema e experimentar en
 ## Como ficou
 
 ```
-navegador ──► dashpulse-teste.vercel.app  (frontend: telas + rewrite de /api)
+navegador ──► dashpulse-web.vercel.app    (frontend: telas + rewrite de /api)
                     │ /api/*
                     ▼
               dashpulse-api.vercel.app    (backend: uma função serverless, região gru1)
@@ -38,7 +38,7 @@ Só no ambiente **Production** do projeto da API, todas marcadas como *Sensitive
 | `DATABASE_URL` | URL do pooler do Supabase (porta 5432, modo sessão), **sem** `sslmode` |
 | `DATABASE_CA` | Certificado da autoridade do Supabase (PEM, com as quebras escritas como `\n`) |
 | `JWT_SECRET` | Pelo menos 32 caracteres |
-| `APP_URL` | `https://dashpulse-teste.vercel.app` (com `https`, senão a API não sobe) |
+| `APP_URL` | `https://dashpulse-web.vercel.app` (com `https`, senão a API não sobe). Se o domínio do frontend mudar, troque aqui e faça um redeploy da API |
 | `TRUST_PROXY` | `1` |
 | `DB_POOL_MAX` | `3` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | SMTP da Brevo |
