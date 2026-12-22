@@ -13,13 +13,15 @@ type Props = {
   rotulo: string
   erro?: string | undefined
   dica?: string
+  // id de um texto de fora do campo que também o descreve, como a instrução de um grupo de campos
+  descricao?: string
   children: (atributos: Atributos) => ReactNode
 }
 
 // Rótulo, dica e erro de um campo. Quem usa escolhe o controle (input, textarea, select)
 // e repassa os atributos, que ligam o erro e a dica a ele para o leitor de tela
-export default function Campo({ id, rotulo, erro, dica, children }: Props) {
-  const descricoes = [dica && `dica-${id}`, erro && `erro-${id}`].filter(Boolean).join(' ')
+export default function Campo({ id, rotulo, erro, dica, descricao, children }: Props) {
+  const descricoes = [descricao, dica && `dica-${id}`, erro && `erro-${id}`].filter(Boolean).join(' ')
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="block font-medium">

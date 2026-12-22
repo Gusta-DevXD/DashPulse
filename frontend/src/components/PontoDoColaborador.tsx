@@ -29,6 +29,7 @@ export default function PontoDoColaborador({ colaboradorId, horarioId, desde, ao
   const [inicio, setInicio] = useState<string | undefined>()
   const [ajuste, setAjuste] = useState<CamposAjuste>(AJUSTE_VAZIO)
   const [errosAjuste, setErrosAjuste] = useState<Erros<CamposAjuste>>({})
+  const [erroInicio, setErroInicio] = useState<string>()
 
   const horarios = useBusca(listarHorarios, 'horarios', true, 'Não foi possível carregar os horários.')
   const ajustes = useBusca(() => listarAjustes(colaboradorId), String(colaboradorId), true, 'Não foi possível carregar os lançamentos.')
@@ -50,6 +51,23 @@ export default function PontoDoColaborador({ colaboradorId, horarioId, desde, ao
 
   const horarioMostrado = horario ?? (horarioId ? String(horarioId) : '')
   const inicioMostrado = inicio ?? desde ?? ''
+
+  // Cada escolha é um formulário pequeno: o Enter salva, e o nome do botão diz o que ele salva
+  function salvarHorario(evento: SubmitEvent<HTMLFormElement>) {
+    evento.preventDefault()
+    gravar(() => ligarHorario(colaboradorId, horarioMostrado ? Number(horarioMostrado) : null), 'Horário atualizado.')
+  }
+
+  function salvarInicio(evento: SubmitEvent<HTMLFormElement>) {
+    evento.preventDefault()
+    // Sem data: o erro fica no próprio campo, que recebe o foco
+    if (!inicioMostrado) {
+      setErroInicio('Informe a data de início.')
+      return (evento.currentTarget.elements.namedItem('inicio') as HTMLElement).focus()
+    }
+    setErroInicio(undefined)
+    gravar(() => definirInicioDoBanco(colaboradorId, inicioMostrado), 'Início atualizado.')
+  }
 
   async function lancar(evento: SubmitEvent<HTMLFormElement>) {
     evento.preventDefault()
@@ -74,45 +92,34 @@ export default function PontoDoColaborador({ colaboradorId, horarioId, desde, ao
       </p>
       {aviso && <Aviso texto={aviso} />}
 
+      {/* O botão fica abaixo do campo: ao lado, numa coluna estreita, o rótulo quebraria e desalinharia */}
       <div className="grid gap-6 sm:grid-cols-2">
-        <div className="flex items-end gap-3">
-          <div className="flex-1">
-            <Campo id="horario" rotulo="Horário de trabalho" dica={horarios.erro}>
-              {(a) => (
-                <select {...a} className={`${a.className} cursor-pointer`} value={horarioMostrado} onChange={(e) => setHorario(e.target.value)}>
-                  <option value="">Sem horário</option>
-                  {horarios.dados?.map((h) => (
-                    <option key={h.id} value={h.id}>
-                      {h.nome}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </Campo>
-          </div>
-          <button
-            type="button"
-            className={`${BOTAO_SECUNDARIO} ${FOCO}`}
-            onClick={() => gravar(() => ligarHorario(colaboradorId, horarioMostrado ? Number(horarioMostrado) : null), 'Horário atualizado.')}
-          >
-            Salvar
+        <form noValidate onSubmit={salvarHorario} className="space-y-3">
+          <Campo id="horario" rotulo="Horário de trabalho" dica={horarios.erro}>
+            {(a) => (
+              <select {...a} className={`${a.className} cursor-pointer`} value={horarioMostrado} onChange={(e) => setHorario(e.target.value)}>
+                <option value="">Sem horário</option>
+                {horarios.dados?.map((h) => (
+                  <option key={h.id} value={h.id}>
+                    {h.nome}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Campo>
+          <button type="submit" className={`${BOTAO_SECUNDARIO} ${FOCO}`}>
+            Salvar horário
           </button>
-        </div>
+        </form>
 
-        <div className="flex items-end gap-3">
-          <div className="flex-1">
-            <Campo id="inicio" rotulo="Início do banco de horas" dica="Só os dias a partir daqui entram no saldo.">
-              {(a) => <input {...a} type="date" max={hojeLocal()} value={inicioMostrado} onChange={(e) => setInicio(e.target.value)} />}
-            </Campo>
-          </div>
-          <button
-            type="button"
-            className={`${BOTAO_SECUNDARIO} ${FOCO}`}
-            onClick={() => (inicioMostrado ? gravar(() => definirInicioDoBanco(colaboradorId, inicioMostrado), 'Início atualizado.') : setErro('Informe a data de início.'))}
-          >
-            Salvar
+        <form noValidate onSubmit={salvarInicio} className="space-y-3">
+          <Campo id="inicio" rotulo="Início do banco de horas" dica="Só os dias a partir daqui entram no saldo." erro={erroInicio}>
+            {(a) => <input {...a} type="date" name="inicio" max={hojeLocal()} value={inicioMostrado} onChange={(e) => setInicio(e.target.value)} />}
+          </Campo>
+          <button type="submit" className={`${BOTAO_SECUNDARIO} ${FOCO}`}>
+            Salvar início
           </button>
-        </div>
+        </form>
       </div>
 
       <div className="space-y-4">
@@ -141,7 +148,7 @@ export default function PontoDoColaborador({ colaboradorId, horarioId, desde, ao
               </select>
             )}
           </Campo>
-          <Campo id="tempo" rotulo="Tempo" dica="HH:MM, até 24:00." erro={errosAjuste.tempo}>
+          <Campo id="tempo" rotulo="Tempo" dica="HH:MM ou só números, como 0130. Até 24:00." erro={errosAjuste.tempo}>
             {(a) => <input {...a} type="text" inputMode="numeric" name="tempo" value={ajuste.tempo} onChange={(e) => setAjuste({ ...ajuste, tempo: e.target.value })} />}
           </Campo>
           <div className="sm:col-span-2">

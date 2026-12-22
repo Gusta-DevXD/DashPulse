@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { diaDaSemana, hhmm, lerHhmm, periodoDoMes, saldoHhmm } from '../src/tempo'
+import { diaDaSemana, ehMes, hhmm, lerHhmm, periodoDoMes, saldoHhmm, somarMes } from '../src/tempo'
 
 test('formata minutos como HH:MM e o saldo com sinal', () => {
   expect(hhmm(510)).toBe('08:30')
@@ -15,6 +15,21 @@ test('lê HH:MM, H:MM e horas cheias; recusa o resto', () => {
   expect(lerHhmm(' 8 ')).toBe(480)
   expect(lerHhmm('24:00')).toBe(1440)
   for (const ruim of ['', 'abc', '8:75', '25:00', '24:01', '-1:00', '8:3']) expect(lerHhmm(ruim), ruim).toBeNull()
+})
+
+test('lê só números, como o teclado do celular digita', () => {
+  expect(lerHhmm('0830')).toBe(510)
+  expect(lerHhmm('830')).toBe(510)
+  expect(lerHhmm('2400')).toBe(1440)
+  for (const ruim of ['2401', '0875', '12345', '8:300']) expect(lerHhmm(ruim), ruim).toBeNull()
+})
+
+test('soma meses virando o ano e reconhece um mês completo', () => {
+  expect(somarMes('2026-12', 1)).toBe('2027-01')
+  expect(somarMes('2026-01', -1)).toBe('2025-12')
+  expect(somarMes('2026-05', 0)).toBe('2026-05')
+  expect(ehMes('2026-12')).toBe(true)
+  for (const ruim of ['2026-13', '2026-00', '2026-1', '', '2026']) expect(ehMes(ruim), ruim).toBe(false)
 })
 
 test('o período do mês vai do dia 1 ao último, inclusive em ano bissexto', () => {

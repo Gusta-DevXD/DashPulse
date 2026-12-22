@@ -37,7 +37,7 @@ Folgar um dia usando o banco não tem tipo próprio: o dia sem marcação já vi
 
 ## Telas
 
-Menu "Ponto": **Espelho de ponto** (equipe; ADMIN e RH também configuram horário, início e lançamentos do colaborador), **Meu ponto** (qualquer usuário, só os próprios dados), **Marcações** (lançar e excluir; para corrigir uma batida, exclua e lance de novo), **Horários** e **Feriados**. As datas e o colaborador escolhidos ficam no endereço da página.
+Menu "Ponto": **Espelho de ponto** (equipe; ADMIN e RH também configuram horário, início e lançamentos do colaborador), **Meu ponto** (qualquer usuário, só os próprios dados), **Marcações** (lançar e excluir; para corrigir uma batida, exclua e lance de novo), **Horários** e **Feriados**. As datas e o colaborador escolhidos ficam no endereço da página. As horas (batida, jornada e lançamentos) aceitam HH:MM ou só números ("0830" é 08:30), porque o teclado numérico do celular não tem ":". O mês muda pelo campo ou pelas setas de mês anterior e seguinte.
 
 ## Limitações
 
