@@ -19,6 +19,7 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 - `docs/READMEcolaborador.md`: rotas, campos, regra do estágio, importação por planilha e limitações do CRUD de colaboradores.
 - `docs/READMEponto.md`: marcações, horários, feriados, espelho e banco de horas (RF21–RF27): regra de cálculo, rotas e limitações.
 - `docs/READMEbackup.md`: backup criptografado do banco, teste e restauração.
+- `docs/READMEvercel.md`: ambiente de teste na Vercel + Supabase: arquitetura, variáveis, limitações e o que fazer antes de dados reais.
 
 Se algum README divergir do código, vale o código.
 
@@ -71,6 +72,8 @@ O CI (`.github/workflows/ci.yml`) roda, em pull requests e na `main`, os tipos e
 | Variável | Regra |
 |---|---|
 | `DATABASE_URL` | URL de conexão. Local: `postgresql://gestao:gestao_dev@localhost:5432/gestao` |
+| `DATABASE_CA` | Opcional: certificado (PEM) do banco hospedado; liga o SSL conferido. Sem `sslmode` na `DATABASE_URL` |
+| `DB_POOL_MAX` | Opcional, padrão 10: conexões por instância; em serverless, use poucas |
 | `JWT_SECRET` | Pelo menos 32 caracteres; sem valor reserva |
 | `PORT` | Opcional, padrão 3333 |
 | `HOST` | Opcional, padrão `127.0.0.1`; use `0.0.0.0` para atender a rede |

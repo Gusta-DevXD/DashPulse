@@ -8,6 +8,11 @@ const opcional = z.string().optional().transform((valor) => valor || undefined);
 
 const EnvSchema = z.object({
   DATABASE_URL: z.url("deve ser uma URL de conexão"),
+  // Certificado (PEM) da autoridade do banco. Com ele, a conexão usa SSL conferido.
+  // A DATABASE_URL não deve ter sslmode: o certificado é quem define o SSL
+  DATABASE_CA: opcional,
+  // Conexões por instância da API. Em hospedagem serverless, use poucas
+  DB_POOL_MAX: z.coerce.number().int().positive().default(10),
   JWT_SECRET: z.string().min(32, "deve ter pelo menos 32 caracteres"),
   PORT: z.coerce.number().int().positive().default(3333),
   // Por padrão a API só atende o próprio computador.
