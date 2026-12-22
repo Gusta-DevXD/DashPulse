@@ -138,6 +138,7 @@ O `backup.env`, também fora do repositório, tem a `DATABASE_URL` e a `BACKUP_S
 | Exames e ASO | [READMEexame.md](docs/READMEexame.md) |
 | Férias e afastamentos | [READMEferias.md](docs/READMEferias.md) |
 | Backup e restauração | [READMEbackup.md](docs/READMEbackup.md) |
+| Ambiente de teste (Vercel + Supabase) | [READMEvercel.md](docs/READMEvercel.md) |
 
 ## Contribuição
 
