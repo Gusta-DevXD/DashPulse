@@ -28,5 +28,15 @@ export function periodoDoMes(mes: string): { de: string; ate: string } {
 
 export const mesDe = (iso: string) => iso.slice(0, 7)
 
+// "2026-12": ano e mês completos, como o <input type="month"> entrega
+export const ehMes = (texto: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(texto)
+
+// "2026-12" mais 1 dá "2027-01"; menos 1 dá "2026-11"
+export function somarMes(mes: string, quantos: number): string {
+  const [ano, numero] = mes.split('-').map(Number) as [number, number]
+  const total = ano * 12 + (numero - 1) + quantos // meses contados desde o ano zero
+  return `${Math.floor(total / 12)}-${dois((total % 12) + 1)}`
+}
+
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 export const diaDaSemana = (iso: string) => DIAS[new Date(`${iso}T00:00:00Z`).getUTCDay()]!

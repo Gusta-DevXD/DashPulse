@@ -1,13 +1,13 @@
 import { useSearchParams } from 'react-router'
 import { buscarBanco, buscarEspelho, buscarMeuBanco, buscarMeuEspelho, type DiaEspelho } from '../api/horas'
-import Campo from '../components/Campo'
 import Falha from '../components/Falha'
 import PontoDoColaborador from '../components/PontoDoColaborador'
 import SeletorColaborador from '../components/SeletorColaborador'
+import SeletorMes from '../components/SeletorMes'
 import Titulo from '../components/Titulo'
 import { CABECALHO, CARTAO, CELULA, FOCO, TABELA } from '../estilos'
 import { data, hojeLocal } from '../formato'
-import { diaDaSemana, hhmm, mesDe, periodoDoMes, saldoHhmm } from '../tempo'
+import { diaDaSemana, ehMes, hhmm, mesDe, periodoDoMes, saldoHhmm } from '../tempo'
 import { useBusca } from '../useBusca'
 
 // O que explica um dia sem carga
@@ -24,7 +24,8 @@ const SEM_CARGA: Record<NonNullable<DiaEspelho['semCarga']>, string> = {
 export default function EspelhoPonto({ equipe, podeAlterar }: { equipe: boolean; podeAlterar: boolean }) {
   const [endereco, setEndereco] = useSearchParams()
   const colaborador = equipe ? (endereco.get('colaborador') ?? '') : ''
-  const mes = /^\d{4}-\d{2}$/.test(endereco.get('mes') ?? '') ? endereco.get('mes')! : mesDe(hojeLocal())
+  // Mês do endereço, só se for completo e válido (o "2026-13" digitado à mão volta ao mês atual)
+  const mes = ehMes(endereco.get('mes') ?? '') ? endereco.get('mes')! : mesDe(hojeLocal())
   const mudar = (troca: Record<string, string>) => setEndereco({ colaborador, mes, ...troca }, { replace: true })
   const pronto = !equipe || !!colaborador
 
@@ -54,9 +55,7 @@ export default function EspelhoPonto({ equipe, podeAlterar }: { equipe: boolean;
 
       <div className="grid max-w-2xl gap-4 sm:grid-cols-2">
         {equipe && <SeletorColaborador valor={colaborador} aoMudar={(id) => mudar({ colaborador: id })} />}
-        <Campo id="mes" rotulo="Mês">
-          {(a) => <input {...a} type="month" value={mes} onChange={(ev) => ev.target.value && mudar({ mes: ev.target.value })} />}
-        </Campo>
+        <SeletorMes valor={mes} aoMudar={(novo) => mudar({ mes: novo })} />
       </div>
 
       {!pronto && <p>Escolha um colaborador para ver o espelho.</p>}
