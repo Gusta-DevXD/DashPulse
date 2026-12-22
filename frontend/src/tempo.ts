@@ -8,9 +8,12 @@ export const hhmm = (minutos: number) => `${dois(Math.floor(Math.abs(minutos) / 
 // Saldo com sinal: "+01:30", "−00:26" (sinal de menos de verdade, que o leitor de tela lê) e "00:00"
 export const saldoHhmm = (minutos: number) => (minutos === 0 ? '00:00' : `${minutos > 0 ? '+' : '−'}${hhmm(minutos)}`)
 
-// Lê "8:30", "08:30" ou "8" (horas cheias). null: inválido. No máximo 24:00
+// Lê "8:30", "08:30", "8" (horas cheias) ou só números, "0830" e "830" (o teclado numérico do
+// celular não tem ":"). null: inválido. No máximo 24:00
 export function lerHhmm(texto: string): number | null {
-  const m = texto.trim().match(/^(\d{1,2})(?::([0-5]\d))?$/)
+  const t = texto.trim()
+  // 1 ou 2 dígitos são horas cheias; 3 ou 4 são horas e minutos (os dois últimos)
+  const m = t.match(/^(\d{1,2})(?::([0-5]\d))?$/) ?? t.match(/^(\d{1,2})([0-5]\d)$/)
   if (!m) return null
   const minutos = Number(m[1]) * 60 + Number(m[2] ?? 0)
   return minutos <= 1440 ? minutos : null

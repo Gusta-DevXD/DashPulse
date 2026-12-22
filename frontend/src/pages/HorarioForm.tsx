@@ -76,7 +76,7 @@ export default function HorarioForm() {
 
           <fieldset className="space-y-4">
             <legend className="font-medium">Jornada de cada dia</legend>
-            <p className="text-sm text-suave">Em horas e minutos (HH:MM). Deixe em branco o dia de folga.</p>
+            <p className="text-sm text-suave">Em horas e minutos: 08:30 ou 0830. Deixe em branco o dia de folga.</p>
             <div className="grid gap-4 sm:grid-cols-2">
               {DIAS_DO_HORARIO.map((dia) => (
                 <Campo key={dia} id={dia} rotulo={ROTULOS[dia]} erro={erros[dia]}>

@@ -13,8 +13,9 @@ export const BOTAO_SECUNDARIO =
 export const BOTAO_PERIGO =
   'h-11 cursor-pointer rounded-md bg-red-700 px-5 font-medium text-white hover:bg-red-800 aria-disabled:cursor-wait aria-disabled:opacity-70'
 export const CARTAO = 'rounded-xl border border-linha bg-cartao'
-// Em tela estreita a tabela rola de lado, dentro do cartão
-export const TABELA = `overflow-x-auto ${CARTAO}`
+// Em tela estreita a tabela rola de lado, dentro do cartão.
+// relative: o texto sr-only (position absolute) fica preso na caixa que rola, sem alargar a página
+export const TABELA = `relative overflow-x-auto ${CARTAO}`
 export const CABECALHO = 'border-b border-linha text-sm text-suave'
 export const CELULA = 'px-4 py-3 align-top'
 // Status em forma de etiqueta. O texto diz o status: a cor só reforça

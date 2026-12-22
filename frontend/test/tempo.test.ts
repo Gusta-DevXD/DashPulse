@@ -17,6 +17,13 @@ test('lê HH:MM, H:MM e horas cheias; recusa o resto', () => {
   for (const ruim of ['', 'abc', '8:75', '25:00', '24:01', '-1:00', '8:3']) expect(lerHhmm(ruim), ruim).toBeNull()
 })
 
+test('lê só números, como o teclado do celular digita', () => {
+  expect(lerHhmm('0830')).toBe(510)
+  expect(lerHhmm('830')).toBe(510)
+  expect(lerHhmm('2400')).toBe(1440)
+  for (const ruim of ['2401', '0875', '12345', '8:300']) expect(lerHhmm(ruim), ruim).toBeNull()
+})
+
 test('o período do mês vai do dia 1 ao último, inclusive em ano bissexto', () => {
   expect(periodoDoMes('2026-11')).toEqual({ de: '2026-11-01', ate: '2026-11-30' })
   expect(periodoDoMes('2028-02')).toEqual({ de: '2028-02-01', ate: '2028-02-29' })

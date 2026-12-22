@@ -83,7 +83,7 @@ export default function Marcacoes() {
             <Campo id="data" rotulo="Data" erro={erros.data}>
               {(a) => <input {...a} type="date" name="data" max={hojeLocal()} value={campos.data} onChange={(e) => setCampos({ ...campos, data: e.target.value })} />}
             </Campo>
-            <Campo id="hora" rotulo="Hora" dica="HH:MM, como 08:00." erro={erros.hora}>
+            <Campo id="hora" rotulo="Hora" dica="HH:MM ou só números, como 0800." erro={erros.hora}>
               {(a) => <input {...a} type="text" inputMode="numeric" name="hora" value={campos.hora} onChange={(e) => setCampos({ ...campos, hora: e.target.value })} />}
             </Campo>
             <button type="submit" className={`${BOTAO} ${FOCO} sm:mt-8`}>

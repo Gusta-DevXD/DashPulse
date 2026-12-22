@@ -141,7 +141,7 @@ export default function PontoDoColaborador({ colaboradorId, horarioId, desde, ao
               </select>
             )}
           </Campo>
-          <Campo id="tempo" rotulo="Tempo" dica="HH:MM, até 24:00." erro={errosAjuste.tempo}>
+          <Campo id="tempo" rotulo="Tempo" dica="HH:MM ou só números, como 0130. Até 24:00." erro={errosAjuste.tempo}>
             {(a) => <input {...a} type="text" inputMode="numeric" name="tempo" value={ajuste.tempo} onChange={(e) => setAjuste({ ...ajuste, tempo: e.target.value })} />}
           </Campo>
           <div className="sm:col-span-2">
