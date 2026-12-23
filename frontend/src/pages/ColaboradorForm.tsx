@@ -4,6 +4,7 @@ import { ApiError } from '../api/api'
 import { listarCargos, type Cargo } from '../api/cargos'
 import { alterarStatus, buscarColaborador, criarColaborador, editarColaborador } from '../api/colaboradores'
 import { camposDe, COLABORADOR_VAZIO, validarColaborador, type CamposColaborador, type ErrosColaborador } from '../colaboradorForm'
+import Anexos from '../components/Anexos'
 import Aviso from '../components/Aviso'
 import Campo from '../components/Campo'
 import Falha from '../components/Falha'
@@ -194,6 +195,9 @@ export default function ColaboradorForm() {
           </button>
         </div>
       )}
+
+      {/* Contrato e documentos (RF14) */}
+      {id && <Anexos dono={{ colaboradorId: id }} titulo="Documentos" escolherTipo />}
     </div>
   )
 }
