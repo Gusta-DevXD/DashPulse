@@ -62,3 +62,9 @@ export const foraEm = (itens: ItemCalendario[], dia: string) =>
 // O que começa de hoje a hoje + 6. Os exames já aparecem nas pendências
 export const proximosDias = (itens: ItemCalendario[], hoje: string) =>
   itens.filter((i) => i.tipo !== 'EXAME' && i.inicio >= hoje && i.inicio <= somarDias(hoje, 6))
+
+// Banco de horas sem saldo para mostrar: 404 é usuário sem colaborador; 409, sem início ou sem horário
+export function avisoDoBanco(status: number): string | undefined {
+  if (status === 404) return 'Seu usuário não está ligado a um colaborador. Fale com o RH.'
+  if (status === 409) return 'Ainda não iniciado. Fale com o RH.'
+}

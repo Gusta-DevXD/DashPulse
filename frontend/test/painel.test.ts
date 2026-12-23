@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import type { ItemCalendario, TipoItem } from '../src/api/calendario'
 import type { Pendencia } from '../src/api/pendencias'
-import { cartoesDe, foraEm, juntarMeses, mesesDe, proximosDias, resumoPendencias } from '../src/painel'
+import { avisoDoBanco, cartoesDe, foraEm, juntarMeses, mesesDe, proximosDias, resumoPendencias } from '../src/painel'
 
 const item = (tipo: TipoItem, inicio: string, fim = inicio, titulo = tipo as string): ItemCalendario => ({ tipo, inicio, fim, titulo })
 const pendencia = (dias: number): Pendencia => ({
@@ -55,4 +55,10 @@ test('próximos 7 dias: o que começa de hoje a hoje + 6, sem exames', () => {
   const dentro = [item('REUNIAO', '2026-12-28'), item('FERIADO', '2027-01-01'), item('FERIAS', '2027-01-03', '2027-01-20')]
   const fora = [item('FERIAS', '2026-12-20', '2026-12-31'), item('EXAME', '2026-12-29'), item('REUNIAO', '2027-01-04')]
   expect(proximosDias([...dentro, ...fora], '2026-12-28')).toEqual(dentro)
+})
+
+test('banco de horas sem saldo: explica o motivo; outra falha segue como falha', () => {
+  expect(avisoDoBanco(404)).toContain('não está ligado')
+  expect(avisoDoBanco(409)).toContain('não iniciado')
+  expect(avisoDoBanco(500)).toBeUndefined()
 })

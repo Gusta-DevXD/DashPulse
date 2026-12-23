@@ -4,7 +4,7 @@ import { ApiError } from '../api/api'
 import { listarPendencias, NOMES_PENDENCIAS, type Pendencia, type TipoPendencia } from '../api/pendencias'
 import Falha from '../components/Falha'
 import Titulo from '../components/Titulo'
-import { data } from '../formato'
+import { data, quandoVence } from '../formato'
 import { CABECALHO, CAMPO, CELULA, ETIQUETA, FOCO, TABELA } from '../estilos'
 
 // Prazos oferecidos; o escolhido fica no endereço. Valor estranho vira 60
@@ -12,13 +12,6 @@ const PRAZOS = [30, 60, 90]
 const prazoDe = (valor: string | null) => (PRAZOS.includes(Number(valor)) ? Number(valor) : 60)
 
 type Resultado = { chave: string; erro?: string; pendencias?: Pendencia[] }
-
-// "vence hoje", "vence em 3 dias", "venceu há 2 dias"
-function quando(dias: number) {
-  if (dias === 0) return 'vence hoje'
-  if (dias > 0) return `vence em ${dias} ${dias === 1 ? 'dia' : 'dias'}`
-  return `venceu há ${-dias} ${dias === -1 ? 'dia' : 'dias'}`
-}
 
 // Vencimentos de exames, experiência, férias e estágio dos colaboradores ativos.
 // Só ADMIN e RH abrem o cadastro do colaborador
@@ -141,7 +134,7 @@ export default function Pendencias({ podeAbrirColaborador }: { podeAbrirColabora
                   {/* O texto diz a situação: a cor só reforça */}
                   <td className={`${CELULA} whitespace-nowrap`}>
                     <span className={`${ETIQUETA} ${p.situacao === 'VENCIDO' ? 'bg-erro/10 text-erro' : 'bg-texto/5 text-suave'}`}>
-                      {quando(p.dias)}
+                      {quandoVence(p.dias)}
                     </span>
                   </td>
                 </tr>
