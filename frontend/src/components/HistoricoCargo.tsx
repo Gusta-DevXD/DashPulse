@@ -7,6 +7,17 @@ import { textosDe } from '../historicoCargo'
 
 type Resultado = { erro?: string; dados?: EntradaHistorico[] }
 
+// O e-mail quebra depois do @, sem cortar palavras (o <wbr> não vai junto na cópia)
+function Autor({ email }: { email: string }) {
+  const [usuario, dominio] = email.split('@')
+  return (
+    <>
+      {usuario}@<wbr />
+      {dominio}
+    </>
+  )
+}
+
 // Histórico de alterações de um cargo (RF16), do mais novo para o mais antigo
 export default function HistoricoCargo({ id }: { id: string }) {
   const [resultado, setResultado] = useState<Resultado>()
@@ -52,12 +63,16 @@ export default function HistoricoCargo({ id }: { id: string }) {
             <tbody className="divide-y divide-linha">
               {dados.map((entrada, i) => (
                 <tr key={i}>
-                  <td className={`${CELULA} min-w-36 tabular-nums`}>
+                  <td className={`${CELULA} min-w-36 tabular-nums sm:whitespace-nowrap`}>
                     {dataHora(entrada.quando)}
                     {/* Em tela estreita, quem mudou fica embaixo da data */}
-                    <span className="block text-sm break-all text-suave sm:hidden">{entrada.autor}</span>
+                    <span className="block text-sm wrap-anywhere text-suave sm:hidden">
+                      <Autor email={entrada.autor} />
+                    </span>
                   </td>
-                  <td className={`${CELULA} hidden sm:table-cell`}>{entrada.autor}</td>
+                  <td className={`${CELULA} hidden min-w-44 wrap-anywhere sm:table-cell`}>
+                    <Autor email={entrada.autor} />
+                  </td>
                   <td className={`${CELULA} min-w-40 wrap-anywhere`}>
                     <ul>
                       {textosDe(entrada).map((texto) => (
