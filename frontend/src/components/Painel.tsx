@@ -39,7 +39,10 @@ function CartaoResumo({ cartao, conteudo }: { cartao: Cartao; conteudo: Conteudo
     <>
       <p className="text-sm text-suave">{cartao.nome}</p>
       {erro ? (
-        <p className={`mt-1 ${ERRO}`}>{erro}</p>
+        // Só avisa o leitor de tela quando a falha é do próprio cartão; as outras a lista já anuncia
+        <p role={aoTentar && 'alert'} className={`mt-1 ${ERRO}`}>
+          {erro}
+        </p>
       ) : aviso ? (
         <p className="mt-1 text-sm">{aviso}</p>
       ) : texto ? (
@@ -161,7 +164,10 @@ export default function Painel({ perfil }: { perfil: Perfil }) {
         <h2 id="titulo-resumo" className="sr-only">
           Resumo
         </h2>
-        <ul className={`grid grid-cols-2 gap-3 ${cartoes.length === 3 ? '@lg:grid-cols-3' : '@2xl:grid-cols-4'}`}>
+        {/* Com 3 cartões em tela estreita, o primeiro ocupa a linha toda para não sobrar um buraco */}
+        <ul
+          className={`grid grid-cols-2 gap-3 ${cartoes.length === 3 ? '*:first:col-span-2 @lg:grid-cols-3 @lg:*:first:col-span-1' : '@2xl:grid-cols-4'}`}
+        >
           {cartoes.map((cartao) => (
             <CartaoResumo key={cartao.tipo} cartao={cartao} conteudo={conteudos[cartao.tipo]} />
           ))}
