@@ -40,12 +40,20 @@
       "model": "Falta",
       "namespace": "public"
     },
+    "FechamentoVale": {
+      "model": "FechamentoVale",
+      "namespace": "public"
+    },
     "Feriado": {
       "model": "Feriado",
       "namespace": "public"
     },
     "Horario": {
       "model": "Horario",
+      "namespace": "public"
+    },
+    "ItemVale": {
+      "model": "ItemVale",
       "namespace": "public"
     },
     "LogAuditoria": {
@@ -60,6 +68,10 @@
       "model": "SessaoRefresh",
       "namespace": "public"
     },
+    "TipoVale": {
+      "model": "TipoVale",
+      "namespace": "public"
+    },
     "TokenSenha": {
       "model": "TokenSenha",
       "namespace": "public"
@@ -67,12 +79,29 @@
     "Usuario": {
       "model": "Usuario",
       "namespace": "public"
+    },
+    "ValeColaborador": {
+      "model": "ValeColaborador",
+      "namespace": "public"
     }
   },
   "domain": {
     "namespaces": {
       "public": {
         "enum": {
+          "BaseVale": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "DIARIO",
+                "value": "DIARIO"
+              },
+              {
+                "name": "MENSAL",
+                "value": "MENSAL"
+              }
+            ]
+          },
           "OrigemMarcacao": {
             "codecId": "pg/text@1",
             "members": [
@@ -926,6 +955,21 @@
                   "namespace": "public"
                 }
               },
+              "itensVale": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "colaboradorId"
+                  ]
+                },
+                "to": {
+                  "model": "ItemVale",
+                  "namespace": "public"
+                }
+              },
               "marcacoes": {
                 "cardinality": "1:N",
                 "on": {
@@ -954,6 +998,21 @@
                 },
                 "to": {
                   "model": "Usuario",
+                  "namespace": "public"
+                }
+              },
+              "vales": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "colaboradorId"
+                  ]
+                },
+                "to": {
+                  "model": "ValeColaborador",
                   "namespace": "public"
                 }
               }
@@ -1431,6 +1490,118 @@
               "table": "Falta"
             }
           },
+          "FechamentoVale": {
+            "fields": {
+              "faltasAte": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "faltasDe": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "fechadoEm": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "fechadoPorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "mes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "fechadoPor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "fechadoPorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Usuario",
+                  "namespace": "public"
+                }
+              },
+              "itens": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "fechamentoId"
+                  ]
+                },
+                "to": {
+                  "model": "ItemVale",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "faltasAte": {
+                  "column": "faltasAte"
+                },
+                "faltasDe": {
+                  "column": "faltasDe"
+                },
+                "fechadoEm": {
+                  "column": "fechadoEm"
+                },
+                "fechadoPorId": {
+                  "column": "fechadoPorId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "mes": {
+                  "column": "mes"
+                }
+              },
+              "namespaceId": "public",
+              "table": "FechamentoVale"
+            }
+          },
           "Feriado": {
             "fields": {
               "data": {
@@ -1590,6 +1761,217 @@
               },
               "namespaceId": "public",
               "table": "Horario"
+            }
+          },
+          "ItemVale": {
+            "fields": {
+              "ajuste": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "ajusteMotivo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "base": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "BaseVale",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "colaboradorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "dias": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "faltas": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "fechamentoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "pagoEm": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "tipoNome": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "total": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "valeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "valor": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              }
+            },
+            "relations": {
+              "colaborador": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "colaboradorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Colaborador",
+                  "namespace": "public"
+                }
+              },
+              "fechamento": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "fechamentoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "FechamentoVale",
+                  "namespace": "public"
+                }
+              },
+              "vale": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "valeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ValeColaborador",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "ajuste": {
+                  "column": "ajuste"
+                },
+                "ajusteMotivo": {
+                  "column": "ajusteMotivo"
+                },
+                "base": {
+                  "column": "base"
+                },
+                "colaboradorId": {
+                  "column": "colaboradorId"
+                },
+                "dias": {
+                  "column": "dias"
+                },
+                "faltas": {
+                  "column": "faltas"
+                },
+                "fechamentoId": {
+                  "column": "fechamentoId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "pagoEm": {
+                  "column": "pagoEm"
+                },
+                "tipoNome": {
+                  "column": "tipoNome"
+                },
+                "total": {
+                  "column": "total"
+                },
+                "valeId": {
+                  "column": "valeId"
+                },
+                "valor": {
+                  "column": "valor"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ItemVale"
             }
           },
           "LogAuditoria": {
@@ -1870,6 +2252,103 @@
               "table": "SessaoRefresh"
             }
           },
+          "TipoVale": {
+            "fields": {
+              "ativo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "base": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "BaseVale",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "descontaFaltas": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nome": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "valorPadrao": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              }
+            },
+            "relations": {
+              "vales": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tipoId"
+                  ]
+                },
+                "to": {
+                  "model": "ValeColaborador",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "ativo": {
+                  "column": "ativo"
+                },
+                "base": {
+                  "column": "base"
+                },
+                "descontaFaltas": {
+                  "column": "descontaFaltas"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "nome": {
+                  "column": "nome"
+                },
+                "valorPadrao": {
+                  "column": "valorPadrao"
+                }
+              },
+              "namespaceId": "public",
+              "table": "TipoVale"
+            }
+          },
           "TokenSenha": {
             "fields": {
               "criadoEm": {
@@ -2062,6 +2541,21 @@
                   "namespace": "public"
                 }
               },
+              "fechamentosVale": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "fechadoPorId"
+                  ]
+                },
+                "to": {
+                  "model": "FechamentoVale",
+                  "namespace": "public"
+                }
+              },
               "participacoes": {
                 "cardinality": "1:N",
                 "on": {
@@ -2134,6 +2628,135 @@
               },
               "namespaceId": "public",
               "table": "Usuario"
+            }
+          },
+          "ValeColaborador": {
+            "fields": {
+              "colaboradorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "fim": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "inicio": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "tipoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "valor": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              }
+            },
+            "relations": {
+              "colaborador": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "colaboradorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Colaborador",
+                  "namespace": "public"
+                }
+              },
+              "itens": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "valeId"
+                  ]
+                },
+                "to": {
+                  "model": "ItemVale",
+                  "namespace": "public"
+                }
+              },
+              "tipo": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tipoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "TipoVale",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "colaboradorId": {
+                  "column": "colaboradorId"
+                },
+                "fim": {
+                  "column": "fim"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "inicio": {
+                  "column": "inicio"
+                },
+                "tipoId": {
+                  "column": "tipoId"
+                },
+                "valor": {
+                  "column": "valor"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ValeColaborador"
             }
           }
         }
@@ -3193,6 +3816,100 @@
                 }
               ]
             },
+            "FechamentoVale": {
+              "columns": {
+                "faltasAte": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "faltasDe": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "fechadoEm": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "fechadoPorId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "mes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "FechamentoVale_fechadoPorId_idx_7fa2cc1c"
+                  },
+                  "source": {
+                    "columns": [
+                      "fechadoPorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "FechamentoVale"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Usuario"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "fechadoPorId"
+                  ],
+                  "name": "FechamentoVale_fechadoPorId_idx_7fa2cc1c",
+                  "prefix": "FechamentoVale_fechadoPorId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "mes"
+                  ]
+                }
+              ]
+            },
             "Feriado": {
               "columns": {
                 "data": {
@@ -3296,6 +4013,210 @@
                 {
                   "columns": [
                     "nome"
+                  ]
+                }
+              ]
+            },
+            "ItemVale": {
+              "checks": [
+                {
+                  "expression": "\"base\" IN ('DIARIO', 'MENSAL')",
+                  "name": "ItemVale_base_check_6056bfd0",
+                  "prefix": "ItemVale_base_check"
+                }
+              ],
+              "columns": {
+                "ajuste": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "ajusteMotivo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "base": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "BaseVale",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "colaboradorId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "dias": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "faltas": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "fechamentoId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "pagoEm": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "tipoNome": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "total": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "valeId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "valor": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ItemVale_colaboradorId_idx_79c061b8"
+                  },
+                  "source": {
+                    "columns": [
+                      "colaboradorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ItemVale"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Colaborador"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ItemVale_fechamentoId_idx_b3850b40"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "fechamentoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ItemVale"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "FechamentoVale"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ItemVale_valeId_idx_c84858b1"
+                  },
+                  "source": {
+                    "columns": [
+                      "valeId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ItemVale"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ValeColaborador"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "colaboradorId"
+                  ],
+                  "name": "ItemVale_colaboradorId_idx_79c061b8",
+                  "prefix": "ItemVale_colaboradorId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "fechamentoId"
+                  ],
+                  "name": "ItemVale_fechamentoId_idx_b3850b40",
+                  "prefix": "ItemVale_fechamentoId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "valeId"
+                  ],
+                  "name": "ItemVale_valeId_idx_c84858b1",
+                  "prefix": "ItemVale_valeId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "fechamentoId",
+                    "valeId"
                   ]
                 }
               ]
@@ -3556,6 +4477,83 @@
                 }
               ]
             },
+            "TipoVale": {
+              "checks": [
+                {
+                  "expression": "\"base\" IN ('DIARIO', 'MENSAL')",
+                  "name": "TipoVale_base_check_6056bfd0",
+                  "prefix": "TipoVale_base_check"
+                }
+              ],
+              "columns": {
+                "ativo": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "base": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "BaseVale",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "descontaFaltas": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "nome": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "valorPadrao": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "nome"
+                  ]
+                }
+              ]
+            },
             "TokenSenha": {
               "columns": {
                 "criadoEm": {
@@ -3727,9 +4725,128 @@
                   ]
                 }
               ]
+            },
+            "ValeColaborador": {
+              "columns": {
+                "colaboradorId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "fim": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "inicio": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "tipoId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "valor": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ValeColaborador_colaboradorId_idx_79c061b8"
+                  },
+                  "source": {
+                    "columns": [
+                      "colaboradorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ValeColaborador"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Colaborador"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ValeColaborador_tipoId_idx_fa9c4b6d"
+                  },
+                  "source": {
+                    "columns": [
+                      "tipoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ValeColaborador"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TipoVale"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "colaboradorId"
+                  ],
+                  "name": "ValeColaborador_colaboradorId_idx_79c061b8",
+                  "prefix": "ValeColaborador_colaboradorId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tipoId"
+                  ],
+                  "name": "ValeColaborador_tipoId_idx_fa9c4b6d",
+                  "prefix": "ValeColaborador_tipoId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
             }
           },
           "valueSet": {
+            "BaseVale": {
+              "kind": "valueSet",
+              "values": [
+                "DIARIO",
+                "MENSAL"
+              ]
+            },
             "OrigemMarcacao": {
               "kind": "valueSet",
               "values": [
@@ -3794,7 +4911,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "97bd3bd697d3cbc95ce5ea8ba173874c7d9cd954a1711ffead566c10b9dc522d"
+    "storageHash": "15b62448abf93ec1f9868ae95d7066bb103dc5f401ca509b0c96c563c523a578"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

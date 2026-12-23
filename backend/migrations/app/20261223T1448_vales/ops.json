@@ -1,0 +1,942 @@
+[
+  {
+    "id": "table.FechamentoVale",
+    "label": "Create table \"FechamentoVale\"",
+    "summary": "Creates table \"FechamentoVale\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "FechamentoVale"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"FechamentoVale\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FechamentoVale\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"FechamentoVale\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"FechamentoVale\"",
+        "sql": "CREATE TABLE \"public\".\"FechamentoVale\" (\n  \"faltasAte\" timestamptz(3) NOT NULL,\n  \"faltasDe\" timestamptz(3) NOT NULL,\n  \"fechadoEm\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"fechadoPorId\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"mes\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"FechamentoVale\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"FechamentoVale\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"FechamentoVale\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ItemVale",
+    "label": "Create table \"ItemVale\"",
+    "summary": "Creates table \"ItemVale\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ItemVale"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ItemVale\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ItemVale\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ItemVale\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ItemVale\"",
+        "sql": "CREATE TABLE \"public\".\"ItemVale\" (\n  \"ajuste\" numeric(10,2) NOT NULL,\n  \"ajusteMotivo\" text,\n  \"base\" text NOT NULL,\n  \"colaboradorId\" int4 NOT NULL,\n  \"dias\" int4,\n  \"faltas\" int4 DEFAULT 0 NOT NULL,\n  \"fechamentoId\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"pagoEm\" timestamptz(3),\n  \"tipoNome\" text NOT NULL,\n  \"total\" numeric(10,2) NOT NULL,\n  \"valeId\" int4 NOT NULL,\n  \"valor\" numeric(10,2) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"ItemVale_base_check_6056bfd0\" CHECK (\"base\" IN ('DIARIO', 'MENSAL'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ItemVale\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ItemVale\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ItemVale\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.TipoVale",
+    "label": "Create table \"TipoVale\"",
+    "summary": "Creates table \"TipoVale\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "TipoVale"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TipoVale\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TipoVale\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"TipoVale\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TipoVale\"",
+        "sql": "CREATE TABLE \"public\".\"TipoVale\" (\n  \"ativo\" bool DEFAULT true NOT NULL,\n  \"base\" text NOT NULL,\n  \"descontaFaltas\" bool DEFAULT true NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"nome\" text NOT NULL,\n  \"valorPadrao\" numeric(10,2) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"TipoVale_base_check_6056bfd0\" CHECK (\"base\" IN ('DIARIO', 'MENSAL'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TipoVale\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"TipoVale\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"TipoVale\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ValeColaborador",
+    "label": "Create table \"ValeColaborador\"",
+    "summary": "Creates table \"ValeColaborador\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ValeColaborador"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ValeColaborador\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ValeColaborador\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ValeColaborador\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ValeColaborador\"",
+        "sql": "CREATE TABLE \"public\".\"ValeColaborador\" (\n  \"colaboradorId\" int4 NOT NULL,\n  \"fim\" timestamptz(3),\n  \"id\" SERIAL NOT NULL,\n  \"inicio\" timestamptz(3) NOT NULL,\n  \"tipoId\" int4 NOT NULL,\n  \"valor\" numeric(10,2) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ValeColaborador\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ValeColaborador\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ValeColaborador\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.FechamentoVale.FechamentoVale_mes_key",
+    "label": "Add unique constraint on \"FechamentoVale\" (mes)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "FechamentoVale_mes_key",
+        "table": "FechamentoVale"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"FechamentoVale_mes_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FechamentoVale_mes_key",
+          "public",
+          "\"public\".\"FechamentoVale\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"FechamentoVale_mes_key\" on \"FechamentoVale\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"FechamentoVale_mes_key\"",
+        "sql": "ALTER TABLE \"public\".\"FechamentoVale\" ADD CONSTRAINT \"FechamentoVale_mes_key\" UNIQUE (\"mes\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"FechamentoVale_mes_key\" exists on (mes)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "FechamentoVale_mes_key",
+          "public",
+          "\"public\".\"FechamentoVale\"",
+          "u",
+          "[\"mes\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ItemVale.ItemVale_fechamentoId_valeId_key",
+    "label": "Add unique constraint on \"ItemVale\" (fechamentoId, valeId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ItemVale_fechamentoId_valeId_key",
+        "table": "ItemVale"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ItemVale_fechamentoId_valeId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ItemVale_fechamentoId_valeId_key",
+          "public",
+          "\"public\".\"ItemVale\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ItemVale_fechamentoId_valeId_key\" on \"ItemVale\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ItemVale_fechamentoId_valeId_key\"",
+        "sql": "ALTER TABLE \"public\".\"ItemVale\" ADD CONSTRAINT \"ItemVale_fechamentoId_valeId_key\" UNIQUE (\"fechamentoId\", \"valeId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ItemVale_fechamentoId_valeId_key\" exists on (fechamentoId, valeId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ItemVale_fechamentoId_valeId_key",
+          "public",
+          "\"public\".\"ItemVale\"",
+          "u",
+          "[\"fechamentoId\",\"valeId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.TipoVale.TipoVale_nome_key",
+    "label": "Add unique constraint on \"TipoVale\" (nome)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "TipoVale_nome_key",
+        "table": "TipoVale"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"TipoVale_nome_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TipoVale_nome_key",
+          "public",
+          "\"public\".\"TipoVale\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"TipoVale_nome_key\" on \"TipoVale\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"TipoVale_nome_key\"",
+        "sql": "ALTER TABLE \"public\".\"TipoVale\" ADD CONSTRAINT \"TipoVale_nome_key\" UNIQUE (\"nome\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"TipoVale_nome_key\" exists on (nome)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "TipoVale_nome_key",
+          "public",
+          "\"public\".\"TipoVale\"",
+          "u",
+          "[\"nome\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FechamentoVale.FechamentoVale_fechadoPorId_idx_7fa2cc1c",
+    "label": "Create index \"FechamentoVale_fechadoPorId_idx_7fa2cc1c\" on \"FechamentoVale\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FechamentoVale_fechadoPorId_idx_7fa2cc1c",
+        "table": "FechamentoVale"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FechamentoVale_fechadoPorId_idx_7fa2cc1c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FechamentoVale_fechadoPorId_idx_7fa2cc1c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FechamentoVale_fechadoPorId_idx_7fa2cc1c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FechamentoVale_fechadoPorId_idx_7fa2cc1c\"",
+        "sql": "CREATE INDEX \"FechamentoVale_fechadoPorId_idx_7fa2cc1c\" ON \"public\".\"FechamentoVale\" (\"fechadoPorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FechamentoVale_fechadoPorId_idx_7fa2cc1c\" exists on \"FechamentoVale\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FechamentoVale_fechadoPorId_idx_7fa2cc1c\"",
+          "i",
+          "I",
+          "\"public\".\"FechamentoVale\"",
+          "btree",
+          "[\"fechadoPorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ItemVale.ItemVale_colaboradorId_idx_79c061b8",
+    "label": "Create index \"ItemVale_colaboradorId_idx_79c061b8\" on \"ItemVale\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ItemVale_colaboradorId_idx_79c061b8",
+        "table": "ItemVale"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ItemVale_colaboradorId_idx_79c061b8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ItemVale_colaboradorId_idx_79c061b8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ItemVale_colaboradorId_idx_79c061b8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ItemVale_colaboradorId_idx_79c061b8\"",
+        "sql": "CREATE INDEX \"ItemVale_colaboradorId_idx_79c061b8\" ON \"public\".\"ItemVale\" (\"colaboradorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ItemVale_colaboradorId_idx_79c061b8\" exists on \"ItemVale\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ItemVale_colaboradorId_idx_79c061b8\"",
+          "i",
+          "I",
+          "\"public\".\"ItemVale\"",
+          "btree",
+          "[\"colaboradorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ItemVale.ItemVale_fechamentoId_idx_b3850b40",
+    "label": "Create index \"ItemVale_fechamentoId_idx_b3850b40\" on \"ItemVale\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ItemVale_fechamentoId_idx_b3850b40",
+        "table": "ItemVale"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ItemVale_fechamentoId_idx_b3850b40\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ItemVale_fechamentoId_idx_b3850b40\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ItemVale_fechamentoId_idx_b3850b40\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ItemVale_fechamentoId_idx_b3850b40\"",
+        "sql": "CREATE INDEX \"ItemVale_fechamentoId_idx_b3850b40\" ON \"public\".\"ItemVale\" (\"fechamentoId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ItemVale_fechamentoId_idx_b3850b40\" exists on \"ItemVale\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ItemVale_fechamentoId_idx_b3850b40\"",
+          "i",
+          "I",
+          "\"public\".\"ItemVale\"",
+          "btree",
+          "[\"fechamentoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ItemVale.ItemVale_valeId_idx_c84858b1",
+    "label": "Create index \"ItemVale_valeId_idx_c84858b1\" on \"ItemVale\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ItemVale_valeId_idx_c84858b1",
+        "table": "ItemVale"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ItemVale_valeId_idx_c84858b1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ItemVale_valeId_idx_c84858b1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ItemVale_valeId_idx_c84858b1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ItemVale_valeId_idx_c84858b1\"",
+        "sql": "CREATE INDEX \"ItemVale_valeId_idx_c84858b1\" ON \"public\".\"ItemVale\" (\"valeId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ItemVale_valeId_idx_c84858b1\" exists on \"ItemVale\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ItemVale_valeId_idx_c84858b1\"",
+          "i",
+          "I",
+          "\"public\".\"ItemVale\"",
+          "btree",
+          "[\"valeId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ValeColaborador.ValeColaborador_colaboradorId_idx_79c061b8",
+    "label": "Create index \"ValeColaborador_colaboradorId_idx_79c061b8\" on \"ValeColaborador\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ValeColaborador_colaboradorId_idx_79c061b8",
+        "table": "ValeColaborador"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ValeColaborador_colaboradorId_idx_79c061b8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ValeColaborador_colaboradorId_idx_79c061b8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ValeColaborador_colaboradorId_idx_79c061b8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ValeColaborador_colaboradorId_idx_79c061b8\"",
+        "sql": "CREATE INDEX \"ValeColaborador_colaboradorId_idx_79c061b8\" ON \"public\".\"ValeColaborador\" (\"colaboradorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ValeColaborador_colaboradorId_idx_79c061b8\" exists on \"ValeColaborador\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ValeColaborador_colaboradorId_idx_79c061b8\"",
+          "i",
+          "I",
+          "\"public\".\"ValeColaborador\"",
+          "btree",
+          "[\"colaboradorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ValeColaborador.ValeColaborador_tipoId_idx_fa9c4b6d",
+    "label": "Create index \"ValeColaborador_tipoId_idx_fa9c4b6d\" on \"ValeColaborador\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ValeColaborador_tipoId_idx_fa9c4b6d",
+        "table": "ValeColaborador"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ValeColaborador_tipoId_idx_fa9c4b6d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ValeColaborador_tipoId_idx_fa9c4b6d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ValeColaborador_tipoId_idx_fa9c4b6d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ValeColaborador_tipoId_idx_fa9c4b6d\"",
+        "sql": "CREATE INDEX \"ValeColaborador_tipoId_idx_fa9c4b6d\" ON \"public\".\"ValeColaborador\" (\"tipoId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ValeColaborador_tipoId_idx_fa9c4b6d\" exists on \"ValeColaborador\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ValeColaborador_tipoId_idx_fa9c4b6d\"",
+          "i",
+          "I",
+          "\"public\".\"ValeColaborador\"",
+          "btree",
+          "[\"tipoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FechamentoVale.FechamentoVale_fechadoPorId_fkey",
+    "label": "Add foreign key \"FechamentoVale_fechadoPorId_fkey\" on \"FechamentoVale\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FechamentoVale_fechadoPorId_fkey",
+        "table": "FechamentoVale"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FechamentoVale_fechadoPorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FechamentoVale_fechadoPorId_fkey",
+          "public",
+          "\"public\".\"FechamentoVale\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FechamentoVale_fechadoPorId_fkey\" on \"FechamentoVale\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FechamentoVale_fechadoPorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FechamentoVale\"\nADD CONSTRAINT \"FechamentoVale_fechadoPorId_fkey\"\nFOREIGN KEY (\"fechadoPorId\")\nREFERENCES \"public\".\"Usuario\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FechamentoVale_fechadoPorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FechamentoVale_fechadoPorId_fkey",
+          "public",
+          "\"public\".\"FechamentoVale\"",
+          "f",
+          "[\"fechadoPorId\"]",
+          "\"public\".\"Usuario\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ItemVale.ItemVale_colaboradorId_fkey",
+    "label": "Add foreign key \"ItemVale_colaboradorId_fkey\" on \"ItemVale\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ItemVale_colaboradorId_fkey",
+        "table": "ItemVale"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ItemVale_colaboradorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ItemVale_colaboradorId_fkey",
+          "public",
+          "\"public\".\"ItemVale\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ItemVale_colaboradorId_fkey\" on \"ItemVale\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ItemVale_colaboradorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ItemVale\"\nADD CONSTRAINT \"ItemVale_colaboradorId_fkey\"\nFOREIGN KEY (\"colaboradorId\")\nREFERENCES \"public\".\"Colaborador\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ItemVale_colaboradorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ItemVale_colaboradorId_fkey",
+          "public",
+          "\"public\".\"ItemVale\"",
+          "f",
+          "[\"colaboradorId\"]",
+          "\"public\".\"Colaborador\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ItemVale.ItemVale_fechamentoId_fkey",
+    "label": "Add foreign key \"ItemVale_fechamentoId_fkey\" on \"ItemVale\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ItemVale_fechamentoId_fkey",
+        "table": "ItemVale"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ItemVale_fechamentoId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ItemVale_fechamentoId_fkey",
+          "public",
+          "\"public\".\"ItemVale\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ItemVale_fechamentoId_fkey\" on \"ItemVale\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ItemVale_fechamentoId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ItemVale\"\nADD CONSTRAINT \"ItemVale_fechamentoId_fkey\"\nFOREIGN KEY (\"fechamentoId\")\nREFERENCES \"public\".\"FechamentoVale\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ItemVale_fechamentoId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ItemVale_fechamentoId_fkey",
+          "public",
+          "\"public\".\"ItemVale\"",
+          "f",
+          "[\"fechamentoId\"]",
+          "\"public\".\"FechamentoVale\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ItemVale.ItemVale_valeId_fkey",
+    "label": "Add foreign key \"ItemVale_valeId_fkey\" on \"ItemVale\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ItemVale_valeId_fkey",
+        "table": "ItemVale"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ItemVale_valeId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ItemVale_valeId_fkey",
+          "public",
+          "\"public\".\"ItemVale\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ItemVale_valeId_fkey\" on \"ItemVale\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ItemVale_valeId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ItemVale\"\nADD CONSTRAINT \"ItemVale_valeId_fkey\"\nFOREIGN KEY (\"valeId\")\nREFERENCES \"public\".\"ValeColaborador\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ItemVale_valeId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ItemVale_valeId_fkey",
+          "public",
+          "\"public\".\"ItemVale\"",
+          "f",
+          "[\"valeId\"]",
+          "\"public\".\"ValeColaborador\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ValeColaborador.ValeColaborador_colaboradorId_fkey",
+    "label": "Add foreign key \"ValeColaborador_colaboradorId_fkey\" on \"ValeColaborador\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ValeColaborador_colaboradorId_fkey",
+        "table": "ValeColaborador"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ValeColaborador_colaboradorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ValeColaborador_colaboradorId_fkey",
+          "public",
+          "\"public\".\"ValeColaborador\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ValeColaborador_colaboradorId_fkey\" on \"ValeColaborador\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ValeColaborador_colaboradorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ValeColaborador\"\nADD CONSTRAINT \"ValeColaborador_colaboradorId_fkey\"\nFOREIGN KEY (\"colaboradorId\")\nREFERENCES \"public\".\"Colaborador\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ValeColaborador_colaboradorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ValeColaborador_colaboradorId_fkey",
+          "public",
+          "\"public\".\"ValeColaborador\"",
+          "f",
+          "[\"colaboradorId\"]",
+          "\"public\".\"Colaborador\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ValeColaborador.ValeColaborador_tipoId_fkey",
+    "label": "Add foreign key \"ValeColaborador_tipoId_fkey\" on \"ValeColaborador\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ValeColaborador_tipoId_fkey",
+        "table": "ValeColaborador"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ValeColaborador_tipoId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ValeColaborador_tipoId_fkey",
+          "public",
+          "\"public\".\"ValeColaborador\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ValeColaborador_tipoId_fkey\" on \"ValeColaborador\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ValeColaborador_tipoId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ValeColaborador\"\nADD CONSTRAINT \"ValeColaborador_tipoId_fkey\"\nFOREIGN KEY (\"tipoId\")\nREFERENCES \"public\".\"TipoVale\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ValeColaborador_tipoId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ValeColaborador_tipoId_fkey",
+          "public",
+          "\"public\".\"ValeColaborador\"",
+          "f",
+          "[\"tipoId\"]",
+          "\"public\".\"TipoVale\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]
