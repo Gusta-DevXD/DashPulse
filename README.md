@@ -11,7 +11,7 @@ Sistema web de gestão de **RH e financeiro** para empresas, com acesso por perf
 - **Acesso:** login, sessão com renovação, cinco perfis (Admin, RH, Financeiro, Gestor e Funcionário) e registro de auditoria.
 - **Usuários:** convite e redefinição de senha por e-mail, troca de senha e histórico de acessos.
 - **Colaboradores:** cadastro, importação de planilha (CSV), busca, edição, ativação e desativação.
-- **Cargos:** cadastro com salário de referência e carga horária.
+- **Cargos:** cadastro com salário de referência e carga horária, e histórico de alterações (só Admin e RH).
 - **Exames e ASO:** datas de realização e vencimento, com status calculado (só Admin e RH).
 - **Férias e afastamentos:** períodos sem sobreposição e cálculo do prazo das férias de cada período aquisitivo.
 - **Faltas:** dias de falta, com ou sem justificativa; as injustificadas reduzem as férias.
