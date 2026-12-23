@@ -1,0 +1,76 @@
+# Calendário e reuniões
+
+Calendário do mês na tela inicial (RF39) e cadastro de reuniões com convidados (RF40).
+
+> **Status:** implementado. Migração `20261222T1947_eventos`, que cria as tabelas `Evento` e `EventoParticipante`. Só há a visão mensal.
+
+## Calendário
+
+`GET /api/calendario?mes=AAAA-MM`, para todos os perfis logados. Sem `mes`, vale o mês atual. Respostas: 200, 400, 401.
+
+A API junta as fontes e filtra pelo perfil. O que o perfil não vê não é enviado (`src/shared/regras/calendario.ts`).
+
+| Perfil | Férias | Afastamentos | Motivo | Exames | Reuniões | Feriados |
+|---|---|---|---|---|---|---|
+| ADMIN, RH | sim | sim | sim | sim | todas | sim |
+| GESTOR | sim | sim | não | não | todas | sim |
+| FINANCEIRO | sim | sim | não | não | só como convidado | sim |
+| FUNCIONARIO | sim | não | não | não | só como convidado | sim |
+
+- Férias e afastamentos: só de colaboradores ativos, inclusive os que começam antes ou terminam depois do mês.
+- Exames: o vencimento do exame realizado mais recente de cada colaborador ativo, como nas pendências.
+
+Cada item tem `tipo` (`FERIAS`, `AFASTAMENTO`, `EXAME`, `REUNIAO` ou `FERIADO`), `inicio`, `fim` (inclusive) e `titulo`. Conforme o tipo, também `colaboradorNome`, `motivo`, `eventoId`, `horaInicio`, `horaFim` e `local`.
+
+## Reuniões
+
+| Rota | Perfis | Respostas |
+|---|---|---|
+| `GET /api/eventos?mes=AAAA-MM` | ADMIN, RH, GESTOR | 200, 400 |
+| `GET /api/eventos/convidaveis` | ADMIN, RH, GESTOR | 200 |
+| `GET /api/eventos/:id` | ADMIN, RH, GESTOR | 200, 400, 404 |
+| `POST /api/eventos` | ADMIN, RH, GESTOR | 201, 400, 409 |
+| `PUT /api/eventos/:id` | ADMIN, RH, GESTOR | 200, 400, 403, 404, 409 |
+| `DELETE /api/eventos/:id` | ADMIN, RH, GESTOR | 200, 400, 403, 404 |
+
+Sem token a resposta é `401`. FINANCEIRO e FUNCIONARIO recebem `403`: veem só as suas reuniões, no calendário.
+
+| Campo | Regra |
+|---|---|
+| `titulo` | Obrigatório, até 120 caracteres |
+| `data` | `AAAA-MM-DD` |
+| `horaInicio`, `horaFim` | `HH:MM`; o fim depois do início |
+| `local` | Opcional, até 120 caracteres |
+| `descricao` | Opcional, até 1000 caracteres |
+| `participantes` | Ids de usuários ativos, de 1 a 100, sem repetir |
+
+```json
+{ "titulo": "Alinhamento", "data": "2026-12-28", "horaInicio": "10:00", "horaFim": "11:00", "participantes": [4, 6] }
+```
+
+- O `PUT` substitui a reunião inteira, inclusive a lista de convidados.
+- ADMIN e RH alteram qualquer reunião. O GESTOR, só as que marcou (`403 EVENTO_DE_OUTRO`).
+- Convidado inativo ou inexistente: `409 CONVIDADO_INVALIDO`.
+- O nome mostrado é o do colaborador vinculado ao usuário; sem vínculo, o e-mail.
+- Criação, edição e exclusão vão para a auditoria (RF05). Edição e exclusão guardam `{ anterior }`, com os convidados.
+
+## Telas
+
+- **Início:** calendário do mês, com o mês no endereço (`?mes=`). Em área larga aparece a grade, e o dia escolhido é detalhado embaixo; em área estreita, a lista dos dias com algo marcado. Cada tipo vem escrito, sem depender só da cor.
+- **Geral > Reuniões** (ADMIN, RH e GESTOR): lista do mês, criação, edição e exclusão com confirmação. O formulário busca convidados pelo nome.
+
+## Limitações conhecidas
+
+- Sem visões semanal e diária, lembretes, e-mail aos convidados, reunião que se repete ou confirmação de presença.
+- Reunião acontece num dia só, e a API não confere choque de horário.
+- A descrição não aparece no calendário: quem é só convidado não a vê.
+- Ao desativar um colaborador, as ausências dele somem também dos meses passados.
+- Para editar uma reunião com convidado desativado, é preciso desmarcá-lo.
+- Pagamentos e contas a pagar entram quando esses módulos existirem.
+
+## Decisões
+
+1. **Uma rota só para o calendário,** com o filtro por perfil no servidor.
+2. **Exames só para ADMIN e RH:** é dado de saúde (LGPD).
+3. **Data e horas separadas,** como na marcação de ponto, para o fuso não mudar o dia.
+4. **Convidados são usuários,** porque só quem tem login abre o calendário.

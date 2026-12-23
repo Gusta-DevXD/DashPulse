@@ -2,7 +2,7 @@
 
 Segunda parte do passo 5 do roteiro (RF17). Registra os períodos em que cada colaborador está fora do trabalho e calcula o prazo das férias de cada período aquisitivo. Quem criou, editou ou excluiu fica registrado (RF05).
 
-> **Status:** implementado. Migração `20261221T1617_ausencias`, que cria a tabela `Ausencia`. O aviso de férias perto da dobra está na tela de pendências (`READMEpendencia.md`), e o calendário do RF17 fica para o RF39.
+> **Status:** implementado. Migração `20261221T1617_ausencias`, que cria a tabela `Ausencia`. O aviso de férias perto da dobra está na tela de pendências (`READMEpendencia.md`), e o calendário do RF17 está em `READMEcalendario.md`.
 
 ## Rotas e permissões
 

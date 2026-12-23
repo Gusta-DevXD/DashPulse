@@ -16,8 +16,10 @@ Sistema web de gestão de **RH e financeiro** para empresas, com acesso por perf
 - **Férias e afastamentos:** períodos sem sobreposição e cálculo do prazo das férias de cada período aquisitivo.
 - **Faltas:** dias de falta, com ou sem justificativa; as injustificadas reduzem as férias.
 - **Pendências:** exames, fim da experiência, prazo das férias e fim do estágio que vencem nos próximos dias.
+- **Ponto:** marcações lançadas à mão, horários, feriados, espelho e banco de horas.
+- **Calendário e reuniões:** o mês na tela inicial, conforme o perfil, e reuniões com convidados.
 
-Ponto, vales e calendário estão no [roteiro](docs/readmeDashPulse.md).
+Vales, anexos e dashboard estão no [roteiro](docs/readmeDashPulse.md).
 
 ## Tecnologias
 
@@ -137,6 +139,10 @@ O `backup.env`, também fora do repositório, tem a `DATABASE_URL` e a `BACKUP_S
 | API de colaboradores | [READMEcolaborador.md](docs/READMEcolaborador.md) |
 | Exames e ASO | [READMEexame.md](docs/READMEexame.md) |
 | Férias e afastamentos | [READMEferias.md](docs/READMEferias.md) |
+| Faltas | [READMEfalta.md](docs/READMEfalta.md) |
+| Pendências | [READMEpendencia.md](docs/READMEpendencia.md) |
+| Ponto e banco de horas | [READMEponto.md](docs/READMEponto.md) |
+| Calendário e reuniões | [READMEcalendario.md](docs/READMEcalendario.md) |
 | Backup e restauração | [READMEbackup.md](docs/READMEbackup.md) |
 | Ambiente de teste (Vercel + Supabase) | [READMEvercel.md](docs/READMEvercel.md) |
 
