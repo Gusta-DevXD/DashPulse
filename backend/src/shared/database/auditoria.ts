@@ -3,6 +3,7 @@ import type { PoolClient } from "pg";
 export type AcaoAuditoria =
   | "CRIAR" | "EDITAR" | "EXCLUIR" | "ATIVAR" | "DESATIVAR"
   | "LOGIN" | "LOGIN_FALHOU" | "LOGOUT" | "TOKEN_REUTILIZADO"
+  | "APROVAR" | "RECUSAR" | "CANCELAR" // solicitações do funcionário
   | "ENVIAR_CONVITE" | "PEDIR_SENHA" | "DEFINIR_SENHA" | "TROCAR_SENHA"
   | "BAIXAR"; // único caso de leitura auditada: o download de anexo (dado de saúde)
 

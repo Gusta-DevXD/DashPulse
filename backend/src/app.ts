@@ -21,6 +21,7 @@ import { fechamentoValeRoutes } from "./modules/fechamento-vale/routes/fechament
 import { faltaRoutes } from "./modules/falta/routes/falta.routes.js";
 import { exameRoutes } from "./modules/exame/routes/exame.routes.js";
 import { pendenciaRoutes } from "./modules/pendencia/routes/pendencia.routes.js";
+import { solicitacaoRoutes } from "./modules/solicitacao/routes/solicitacao.routes.js";
 import { tipoValeRoutes } from "./modules/tipo-vale/routes/tipo-vale.routes.js";
 import { usuarioRoutes } from "./modules/usuario/routes/usuario.routes.js";
 import { valeRoutes } from "./modules/vale/routes/vale.routes.js";
@@ -71,6 +72,7 @@ export function criarApp({
   app.use("/api/vales", valeRoutes());
   app.use("/api/fechamentos-vale", fechamentoValeRoutes());
   app.use("/api/meu", meuRoutes());
+  app.use("/api/solicitacoes", solicitacaoRoutes());
   app.use("/api/usuarios", usuarioRoutes(email));
 
   // Em produção a API também entrega as telas; no desenvolvimento, quem entrega é o Vite

@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type {
-  Ausencia, ConferenciaAusencia, IAusenciaRepository,
-} from "../../src/modules/ausencia/interfaces/ausencia.interfaces.js";
+import type { Ausencia, IAusenciaRepository } from "../../src/modules/ausencia/interfaces/ausencia.interfaces.js";
 import { AusenciaService } from "../../src/modules/ausencia/services/ausencia.service.js";
+import type { ConferenciaAusencia } from "../../src/shared/regras/ausencias.js";
 
 const DADOS = { colaboradorId: 1, tipo: "FERIAS", inicio: "2026-07-01", fim: "2026-07-30" };
 const AUSENCIA: Ausencia = {
