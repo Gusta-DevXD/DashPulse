@@ -67,6 +67,7 @@ Erros: 400 (dados inválidos ou colaborador inexistente), 401, 403, 404, 409 (e-
 ## Regras
 
 - Não há exclusão, só desativação.
+- Desativar um colaborador também desativa o usuário ligado a ele (`READMEcolaborador.md`).
 - O administrador não desativa nem rebaixa a si mesmo, e sempre resta um administrador ativo.
 - Mudar e-mail ou perfil encerra as sessões; desativar também.
 - Mudar o e-mail ou desativar invalida o link pendente.

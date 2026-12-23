@@ -22,6 +22,8 @@ Sem token a resposta é `401`. `FUNCIONARIO` não acessa nenhuma rota (`403`).
 - A listagem é paginada: `pagina` começa em 1 e `porPagina` vai de 1 a 100 (padrão 50). A resposta é `{ itens, pagina, porPagina, total }`, com `total` contando todos os que passam no filtro.
 - O `PATCH` recebe `{ "ativo": false }` para desativar e `{ "ativo": true }` para reativar.
 - Não há `DELETE`: colaborador é só desativado (RF13).
+- Desativar **bloqueia o login** do usuário ligado, na mesma transação: derruba as sessões, apaga o link de senha e registra na auditoria do usuário. Reativar não devolve o acesso, que o ADMIN ativa em Usuários.
+- Ninguém desativa o próprio cadastro (`409`), e o de um ADMIN só outro ADMIN desativa (`403`).
 
 ## Campos
 

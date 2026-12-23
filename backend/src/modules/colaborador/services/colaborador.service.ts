@@ -8,6 +8,7 @@ import { ColaboradorSchema, FiltroSchema, ImportacaoSchema, StatusSchema, type C
 import type {
   Colaborador,
   ColaboradorConsulta,
+  ConferirAcesso,
   IColaboradorRepository,
   IColaboradorService,
   Importacao,
@@ -106,7 +107,9 @@ export class ColaboradorService implements IColaboradorService {
     const colaboradorId = this.validar(IdSchema, id);
     const { ativo } = this.validar(StatusSchema, dados);
 
-    const colaborador = await this.colaboradorRepository.alterarStatus(colaboradorId, ativo, usuarioId, this.regraDoCargo);
+    const colaborador = await this.colaboradorRepository.alterarStatus(
+      colaboradorId, ativo, usuarioId, this.regraDoCargo, this.regraDoAcesso,
+    );
     if (!colaborador) throw this.naoEncontrado();
     return colaborador;
   }
@@ -119,6 +122,16 @@ export class ColaboradorService implements IColaboradorService {
     }
     return resultado.data;
   }
+
+  // Desativar bloqueia o login: o RH não pode, por aqui, derrubar um administrador
+  private readonly regraDoAcesso: ConferirAcesso = ({ proprio, perfil, autorEhAdmin }) => {
+    if (proprio) {
+      throw new AppError(409, "PROPRIO_CADASTRO", "Você não pode desativar o seu próprio cadastro: isso bloquearia o seu acesso.");
+    }
+    if (perfil === "ADMIN" && !autorEhAdmin) {
+      throw new AppError(403, "ACESSO_NEGADO", "Essa pessoa é administradora: só outro administrador pode desativar o cadastro.");
+    }
+  };
 
   // O repository chama esta função dentro da transação, com o cargo travado.
   // A regra das 30 horas vale só para estagiário ativo

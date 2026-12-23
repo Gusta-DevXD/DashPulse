@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { aoEncerrarSessao, ApiError, renovarSessao, type Usuario } from './api/api'
 import Layout from './components/Layout'
 import { BOTAO, FOCO, FUNDO } from './estilos'
+import { manterFoco } from './foco'
 import AusenciaForm from './pages/AusenciaForm'
 import Ausencias from './pages/Ausencias'
 import CargoForm from './pages/CargoForm'
@@ -65,7 +66,8 @@ export default function App() {
             <p role="alert">{falha}</p>
             <button
               type="button"
-              onClick={() => {
+              onClick={(e) => {
+                manterFoco(e.currentTarget)
                 setFalha('')
                 recuperar()
               }}

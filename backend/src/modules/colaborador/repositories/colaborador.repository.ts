@@ -2,8 +2,16 @@ import type { PoolClient } from "pg";
 import { registrarAuditoria } from "../../../shared/database/auditoria.js";
 import { pool } from "../../../shared/database/pool.js";
 import { emTransacao } from "../../../shared/database/transacao.js";
+import { autorContinuaAdmin, mudarStatusDoUsuario } from "../../../shared/database/usuarios.js";
+import type { Perfil } from "../../auth/interfaces/auth.interfaces.js";
 import type { ColaboradorInput, FiltroColaborador } from "../dto/colaborador.dto.js";
-import type { AvaliarImportacao, Colaborador, IColaboradorRepository, ValidarCargo } from "../interfaces/colaborador.interfaces.js";
+import type {
+  AvaliarImportacao,
+  Colaborador,
+  ConferirAcesso,
+  IColaboradorRepository,
+  ValidarCargo,
+} from "../interfaces/colaborador.interfaces.js";
 
 // Colunas devolvidas em todas as consultas. As datas saem como texto, lidas em UTC,
 // para o dia não mudar conforme o fuso da máquina
@@ -21,6 +29,19 @@ async function lerCargaHoraria(client: PoolClient, cargoId: number): Promise<num
     [cargoId],
   );
   return rows[0]?.cargaHorariaSemanal ?? null;
+}
+
+// O login que a desativação vai bloquear: o do usuário ligado e ainda ativo. null: não há.
+// Trava os ADMINs e o colaborador até o fim da transação
+async function lerAcesso(client: PoolClient, colaboradorId: number, autorId: number) {
+  const autorEhAdmin = await autorContinuaAdmin(client, autorId);
+  const { rows } = await client.query<{ usuarioId: number; perfil: Perfil }>(
+    `SELECT u.id AS "usuarioId", u.perfil FROM "Colaborador" c JOIN "Usuario" u ON u.id = c."usuarioId"
+      WHERE c.id = $1 AND u.ativo FOR NO KEY UPDATE OF c`,
+    [colaboradorId],
+  );
+  const dono = rows[0];
+  return dono ? { ...dono, proprio: dono.usuarioId === autorId, autorEhAdmin } : null;
 }
 
 // Filtro não informado vira null, e a condição dele é ignorada.
@@ -138,8 +159,19 @@ export class ColaboradorRepository implements IColaboradorRepository {
     });
   }
 
-  async alterarStatus(id: number, ativo: boolean, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador | null> {
+  async alterarStatus(
+    id: number,
+    ativo: boolean,
+    usuarioId: number,
+    validarCargo: ValidarCargo,
+    conferirAcesso: ConferirAcesso,
+  ): Promise<Colaborador | null> {
     return emTransacao(async (client) => {
+      // Quem é desligado perde o acesso. Lido antes de gravar, para travar na mesma ordem
+      // da gestão de usuários (os ADMINs e depois o colaborador)
+      const acesso = ativo ? null : await lerAcesso(client, id, usuarioId);
+      if (acesso) conferirAcesso(acesso);
+
       // Ao reativar, o cargo pode ter passado do limite enquanto a pessoa estava fora
       if (ativo) {
         const atual = await client.query<Pick<Colaborador, "tipoContrato" | "cargoId">>(
@@ -162,6 +194,8 @@ export class ColaboradorRepository implements IColaboradorRepository {
 
       const acao = ativo ? "ATIVAR" : "DESATIVAR";
       await registrarAuditoria(client, { usuarioId, acao, entidade: "Colaborador", entidadeId: id });
+      // Reativar não devolve o acesso: quem decide isso é o ADMIN, em Usuários
+      if (acesso) await mudarStatusDoUsuario(client, acesso.usuarioId, false, usuarioId, { origem: "colaborador", colaboradorId: id });
       return colaborador;
     });
   }

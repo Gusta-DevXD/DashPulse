@@ -90,7 +90,11 @@ export default function Layout({ usuario }: { usuario: Usuario }) {
       <header className="border-b border-linha bg-cartao md:sticky md:top-0 md:flex md:h-svh md:w-60 md:shrink-0 md:flex-col md:overflow-y-auto md:border-r md:border-b-0">
         {/* flex-wrap: em tela muito estreita o tema e o "Sair" descem para a linha de baixo */}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-3 md:py-5">
-          <span className="text-xl font-semibold text-principal">DashPulse</span>
+          <span className="flex items-center gap-2 text-xl font-semibold text-principal">
+            {/* O mesmo desenho do ícone da aba. alt vazio: o nome ao lado já diz tudo */}
+            <img src="/favicon.svg" alt="" className="size-7" />
+            DashPulse
+          </span>
           <div className="flex items-center gap-3 md:hidden">
             {seletorTema('')}
             {botaoSair('')}

@@ -38,6 +38,10 @@ export type ValidarCargo = (
   colaborador: Pick<Colaborador, "tipoContrato" | "ativo">,
 ) => void;
 
+// O login que a desativação vai bloquear. O repository entrega na transação e o service
+// decide se o autor pode. Se lançar erro, nada é gravado
+export type ConferirAcesso = (acesso: { proprio: boolean; perfil: Perfil; autorEhAdmin: boolean }) => void;
+
 // Resultado da importação. O indice é a posição na lista enviada, a partir de 0
 export interface Importacao {
   importados: number; // 0 se houve erro ou se foi só conferência
@@ -55,8 +59,14 @@ export interface IColaboradorRepository {
   criar(dados: ColaboradorInput, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador>;
   importar(lista: ColaboradorInput[], usuarioId: number, avaliar: AvaliarImportacao): Promise<number>; // quantos gravou
   editar(id: number, dados: ColaboradorInput, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador | null>; // null = não existe
-  // validarCargo só é chamado ao reativar
-  alterarStatus(id: number, ativo: boolean, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador | null>; // null = não existe
+  // validarCargo só é chamado ao reativar; conferirAcesso, ao desativar quem tem login ativo
+  alterarStatus(
+    id: number,
+    ativo: boolean,
+    usuarioId: number,
+    validarCargo: ValidarCargo,
+    conferirAcesso: ConferirAcesso,
+  ): Promise<Colaborador | null>; // null = não existe
 }
 
 // Regras de negócio. O perfil decide se os dados restritos aparecem
