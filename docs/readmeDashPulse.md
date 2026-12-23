@@ -79,8 +79,8 @@ Usuário → Front-end → API REST → Autenticação e permissões
 | RF36 | Contas a pagar | Cadastro com descrição, valores, vencimento, status e forma de pagamento | Cortado\* |
 | RF37 | Contas a pagar | Alerta na tela inicial para despesas perto do vencimento | Cortado\* |
 | RF38 | Comprovantes | Anexar comprovantes às despesas e aos pagamentos | Cortado\* |
-| RF39 | Calendário | Exibir férias, exames, pagamentos, contas e reuniões, nas visões mensal, semanal e diária | Fase 2 (só visão) |
-| RF40 | Calendário | Criar, editar, excluir e filtrar eventos, com lembretes e registro de quem criou | Não fazer |
+| RF39 | Calendário | Exibir férias, exames, pagamentos, contas e reuniões, nas visões mensal, semanal e diária | Fase 2 (visão mensal na tela inicial; faltam semanal, diária, pagamentos e contas) |
+| RF40 | Calendário | Criar, editar, excluir e filtrar eventos, com lembretes e registro de quem criou | Fase 2 (reuniões com convidados, sem lembretes) |
 | RF41 | Relatórios | Relatórios gerais (Adm) | Sob demanda |
 | RF42 | Funcionário | Consultar apenas os próprios dados | Fase 2 |
 | RF43 | Funcionário | Fazer solicitações e ver notificações | Fase 2 |
@@ -90,7 +90,6 @@ Usuário → Front-end → API REST → Autenticação e permissões
 - RF21: o lançamento manual de marcações existe, mas o ponto oficial continua sendo o do relógio da empresa.
 - RF30 a RF32: a folha de pagamento fica com a contabilidade; o sistema exporta as horas (RF29).
 - RF36 a RF38*: contas a pagar é outro produto. Volta se a empresa não tiver sistema financeiro.
-- RF40: reuniões e lembretes ficam no Google Agenda ou Outlook.
 
 ---
 
@@ -316,10 +315,11 @@ Nas próximas vezes, basta `git push`.
 - ✅ **Backup do banco** criptografado, com restauração testada, veja [READMEbackup.md](READMEbackup.md)
 - ✅ **Importação de colaboradores** por planilha CSV, veja [READMEcolaborador.md](READMEcolaborador.md)
 - ✅ **Exames e ASO** (RF18, RF19), só para ADMIN e RH, veja [READMEexame.md](READMEexame.md)
-- ✅ **Férias e afastamentos** (RF17, sem o calendário), com o prazo das férias de cada período, veja [READMEferias.md](READMEferias.md)
+- ✅ **Férias e afastamentos** (RF17), com o prazo das férias de cada período, veja [READMEferias.md](READMEferias.md)
 - ✅ **Faltas** (RF28, sem o anexo do comprovante), que reduzem as férias, veja [READMEfalta.md](READMEfalta.md)
 - ✅ **Pendências** (RF20): vencimentos de exames, experiência, férias e estágio, veja [READMEpendencia.md](READMEpendencia.md)
 - ✅ **Ponto** (RF21 a RF27): marcações lançadas à mão, horários, feriados, espelho de horas e banco de horas, com telas e "Meu ponto" para qualquer perfil. Ainda sem a importação do relógio (RF25) e sem a planilha mensal (RF29), veja [READMEponto.md](READMEponto.md)
+- ✅ **Calendário e reuniões** (RF39 em parte, RF40 sem lembretes), veja [READMEcalendario.md](READMEcalendario.md)
 
 ### O que falta para o MVP (v0.1.0, primeira versão em uso)
 
@@ -329,10 +329,10 @@ A acessibilidade (RF44) vale desde a primeira tela.
 
 ### Depois do MVP
 
-5. ✅ **Férias, exames e alertas** (RF17 a RF20): concluído, veja a lista acima. O calendário (RF17) fica para o RF39
+5. ✅ **Férias, exames e alertas** (RF17 a RF20): concluído, veja a lista acima
 6. **Horas** (RF22 a RF25, RF28, RF29): faltas, ajustes e espelho de conferência já estão prontos (lista acima). Falta importar o arquivo do relógio (AFD) e gerar a planilha mensal em .xlsx, a partir de um AFD de amostra. O espelho oficial continua fora do sistema
 7. **Anexos** (RF14 e comprovantes do RF28), com as regras da LGPD para dados de saúde
-8. **Conforme o uso mostrar**: vales (RF33 a RF35), dashboard (RF07 a RF11), histórico de cargos (RF16), calendário (RF39) e acesso do funcionário (RF42, RF43)
+8. **Conforme o uso mostrar**: vales (RF33 a RF35), dashboard (RF07 a RF11), histórico de cargos (RF16) e acesso do funcionário (RF42, RF43)
 
 ### A confirmar com a empresa
 

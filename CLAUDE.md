@@ -2,7 +2,7 @@
 
 Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar neste repositório.
 
-O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores, exames e férias/afastamentos, além das faltas, a lista de pendências e o ponto (marcações, horários, feriados, espelho e banco de horas); o frontend tem login, sessão, logout, página inicial, menu por perfil e as telas de usuários, senha, cargos, colaboradores, exames, férias, faltas, pendências e ponto. Os demais módulos de negócio ainda não foram implementados.
+O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores, exames e férias/afastamentos, além das faltas, a lista de pendências e o ponto (marcações, horários, feriados, espelho e banco de horas), as reuniões e o calendário; o frontend tem login, sessão, logout, página inicial, menu por perfil e as telas de usuários, senha, cargos, colaboradores, exames, férias, faltas, pendências, ponto, reuniões e o calendário. Os demais módulos de negócio ainda não foram implementados.
 
 ## Documentação
 
@@ -18,6 +18,7 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 - `docs/READMEpendencia.md`: vencimentos de exames, experiência, férias e estágio, calculados a cada consulta; exames só para ADMIN e RH.
 - `docs/READMEcolaborador.md`: rotas, campos, regra do estágio, importação por planilha e limitações do CRUD de colaboradores.
 - `docs/READMEponto.md`: marcações, horários, feriados, espelho e banco de horas (RF21–RF27): regra de cálculo, rotas e limitações.
+- `docs/READMEcalendario.md`: calendário da tela inicial e reuniões: rotas, o que cada perfil vê e limitações.
 - `docs/READMEbackup.md`: backup criptografado do banco, teste e restauração.
 - `docs/READMEvercel.md`: ambiente de teste na Vercel + Supabase: arquitetura, variáveis, limitações e o que fazer antes de dados reais.
 
@@ -25,7 +26,7 @@ Se algum README divergir do código, vale o código.
 
 ### Requisitos que afetam o backend
 
-- Perfis: `ADMIN` (tudo: configuração, usuários, permissões, relatórios), `FINANCEIRO` (pagamentos, vales, contas a pagar), `RH` (cadastro, exames, férias, faltas, ponto), `GESTOR` (consultas e aprovações), `FUNCIONARIO` (**apenas os próprios dados**, RF42).
+- Perfis: `ADMIN` (tudo: configuração, usuários, permissões, relatórios), `FINANCEIRO` (pagamentos, vales, contas a pagar), `RH` (cadastro, exames, férias, faltas, ponto), `GESTOR` (consultas e aprovações), `FUNCIONARIO` (**apenas os próprios dados**, RF42; a exceção é o calendário, onde vê quem está de férias).
 - RF02: sessão com expiração e logout.
 - RF05: registrar quem criou, editou ou excluiu dados (`LogAuditoria`). Edição e exclusão guardam a linha anterior em `detalhes` (`{ anterior }`); login, falha de login (só de e-mail existente), logout e reutilização de refresh token também são registrados, com o IP. Leituras não são auditadas.
 - Escopo do MVP: acesso (RF01–RF06), colaboradores (RF12, RF13), cargos (RF15) e acessibilidade (RF44). O ponto é marcado no relógio da empresa; o sistema guarda marcações lançadas à mão (RF21) e calcula o espelho e o banco de horas. A importação do AFD do relógio ainda não existe. A ordem está em "Próximos Passos" do `docs/readmeDashPulse.md`.
@@ -117,7 +118,7 @@ src/
 └── server.ts            # chama criarApp() e abre a porta
 ```
 
-Há doze módulos: `auth`, `usuario`, `cargo`, `colaborador`, `exame`, `ausencia`, `falta`, `pendencia` (só leitura, com a regra em `shared/regras/pendencias.ts`), `feriado`, `horario`, `marcacao`, `horas` (espelho, só leitura, regra em `shared/regras/horas.ts` e `espelho.ts`) e `banco` (banco de horas, regra em `shared/regras/banco.ts`). Use `cargo` como modelo para um CRUD:
+Há quinze módulos: `auth`, `usuario`, `cargo`, `colaborador`, `exame`, `ausencia`, `falta`, `pendencia` (só leitura, com a regra em `shared/regras/pendencias.ts`), `feriado`, `horario`, `marcacao`, `horas` (espelho, só leitura, regra em `shared/regras/horas.ts` e `espelho.ts`) `banco` (banco de horas, regra em `shared/regras/banco.ts`), `evento` (reuniões) e `calendario` (só leitura, regra em `shared/regras/calendario.ts`). Use `cargo` como modelo para um CRUD:
 
 - `cargoRoutes(cargoService?)` cria o repository e o service, injeta pelos construtores e aceita um service substituto.
 - Services dependem apenas de `interfaces/`, não de classes concretas. Peça só os métodos usados (`Pick<...>`, como em `criarAutenticar`).

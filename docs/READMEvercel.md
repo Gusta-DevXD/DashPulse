@@ -77,7 +77,7 @@ Enquanto o teste não for mesclado, defina a *Production Branch* dos dois projet
 
 ## Antes de dados reais
 
-- [ ] Religar o gatilho `ensure_rls` e **ligar o RLS nas 13 tabelas** (ele está desligado de propósito).
+- [ ] Religar o gatilho `ensure_rls` e **ligar o RLS nas 15 tabelas** (ele está desligado de propósito).
 - [ ] Plano pago do Supabase e da Vercel (uso comercial, sem pausa).
 - [ ] **Backup** agendado e copiado para fora ([READMEbackup.md](READMEbackup.md)).
 - [ ] Domínio da empresa, com DKIM e DMARC no e-mail de envio.

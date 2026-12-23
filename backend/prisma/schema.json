@@ -20,6 +20,14 @@
       "model": "Colaborador",
       "namespace": "public"
     },
+    "Evento": {
+      "model": "Evento",
+      "namespace": "public"
+    },
+    "EventoParticipante": {
+      "model": "EventoParticipante",
+      "namespace": "public"
+    },
     "Exame": {
       "model": "Exame",
       "namespace": "public"
@@ -748,6 +756,219 @@
               },
               "namespaceId": "public",
               "table": "Colaborador"
+            }
+          },
+          "Evento": {
+            "fields": {
+              "criadoEm": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "criadoPorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "data": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "descricao": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "horaFim": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "horaInicio": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "local": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "titulo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "criadoPor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "criadoPorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Usuario",
+                  "namespace": "public"
+                }
+              },
+              "participantes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "eventoId"
+                  ]
+                },
+                "to": {
+                  "model": "EventoParticipante",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "criadoEm": {
+                  "column": "criadoEm"
+                },
+                "criadoPorId": {
+                  "column": "criadoPorId"
+                },
+                "data": {
+                  "column": "data"
+                },
+                "descricao": {
+                  "column": "descricao"
+                },
+                "horaFim": {
+                  "column": "horaFim"
+                },
+                "horaInicio": {
+                  "column": "horaInicio"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "local": {
+                  "column": "local"
+                },
+                "titulo": {
+                  "column": "titulo"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Evento"
+            }
+          },
+          "EventoParticipante": {
+            "fields": {
+              "eventoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "usuarioId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "evento": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "eventoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Evento",
+                  "namespace": "public"
+                }
+              },
+              "usuario": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "usuarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Usuario",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "eventoId": {
+                  "column": "eventoId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "usuarioId": {
+                  "column": "usuarioId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "EventoParticipante"
             }
           },
           "Exame": {
@@ -1532,6 +1753,36 @@
                   "namespace": "public"
                 }
               },
+              "eventosCriados": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "criadoPorId"
+                  ]
+                },
+                "to": {
+                  "model": "Evento",
+                  "namespace": "public"
+                }
+              },
+              "participacoes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "usuarioId"
+                  ]
+                },
+                "to": {
+                  "model": "EventoParticipante",
+                  "namespace": "public"
+                }
+              },
               "sessoes": {
                 "cardinality": "1:N",
                 "on": {
@@ -2056,6 +2307,209 @@
                 },
                 {
                   "columns": [
+                    "usuarioId"
+                  ]
+                }
+              ]
+            },
+            "Evento": {
+              "columns": {
+                "criadoEm": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "criadoPorId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "data": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "descricao": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "horaFim": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "horaInicio": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "local": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "titulo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Evento_criadoPorId_idx_b3526585"
+                  },
+                  "source": {
+                    "columns": [
+                      "criadoPorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Evento"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Usuario"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "criadoPorId"
+                  ],
+                  "name": "Evento_criadoPorId_idx_b3526585",
+                  "prefix": "Evento_criadoPorId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "data"
+                  ],
+                  "name": "Evento_data_idx_45c4cf84",
+                  "prefix": "Evento_data_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "EventoParticipante": {
+              "columns": {
+                "eventoId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "usuarioId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "EventoParticipante_eventoId_idx_58f6b36b"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "eventoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "EventoParticipante"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Evento"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "EventoParticipante_usuarioId_idx_5f01c7d6"
+                  },
+                  "source": {
+                    "columns": [
+                      "usuarioId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "EventoParticipante"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Usuario"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "eventoId"
+                  ],
+                  "name": "EventoParticipante_eventoId_idx_58f6b36b",
+                  "prefix": "EventoParticipante_eventoId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "usuarioId"
+                  ],
+                  "name": "EventoParticipante_usuarioId_idx_5f01c7d6",
+                  "prefix": "EventoParticipante_usuarioId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "eventoId",
                     "usuarioId"
                   ]
                 }
@@ -2830,7 +3284,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3ee357de95f149cd41c224b73ce4cc9b9d1a6e640ae913d0e4b777d3c59f3bfb"
+    "storageHash": "a9da44e47be71a6cdd2518033379eaecf4b3d3431416e40b962af267800a828a"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

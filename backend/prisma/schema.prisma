@@ -25,6 +25,8 @@ model Usuario {
   colaborador Colaborador?
   sessoes     SessaoRefresh[]
   tokensSenha TokenSenha[]
+  eventosCriados Evento[]             // reuniões que a pessoa marcou
+  participacoes  EventoParticipante[] // reuniões em que foi convidada
 }
 
 model Cargo {
@@ -210,4 +212,35 @@ model AjusteHoras {
   criadoEm      DateTime        @default(now())
 
   @@index([colaboradorId, data])
+}
+
+// Uma reunião (RF40). Data e horas ficam separadas, como na Marcacao:
+// assim o fuso não muda o dia. Acontece num dia só, com fim depois do início
+model Evento {
+  id            Int                  @id @default(autoincrement())
+  titulo        String
+  data          DateTime
+  horaInicio    String               // "HH:MM"
+  horaFim       String               // "HH:MM"
+  local         String?
+  descricao     String?
+  criadoPorId   Int                  // o GESTOR só edita as que ele criou
+  criadoPor     Usuario              @relation(fields: [criadoPorId], references: [id])
+  criadoEm      DateTime             @default(now())
+  participantes EventoParticipante[]
+
+  @@index([data]) // o calendário e a lista buscam por mês
+}
+
+// Um convidado de uma reunião. Só quem é convidado (ou ADMIN, RH e GESTOR) vê a reunião.
+// Apagar a reunião apaga os convites
+model EventoParticipante {
+  id        Int     @id @default(autoincrement())
+  eventoId  Int
+  evento    Evento  @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  usuarioId Int
+  usuario   Usuario @relation(fields: [usuarioId], references: [id])
+
+  @@unique([eventoId, usuarioId]) // a mesma pessoa não é convidada duas vezes
+  @@index([usuarioId])            // o calendário busca as reuniões de quem está logado
 }
