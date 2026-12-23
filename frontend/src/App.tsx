@@ -25,6 +25,7 @@ import ImportarColaboradores from './pages/ImportarColaboradores'
 import Inicio from './pages/Inicio'
 import Login from './pages/Login'
 import Marcacoes from './pages/Marcacoes'
+import MeusDados from './pages/MeusDados'
 import Pendencias from './pages/Pendencias'
 import TiposVale from './pages/TiposVale'
 import TipoValeForm from './pages/TipoValeForm'
@@ -113,6 +114,7 @@ export default function App() {
     '/vales': <Vales podeFechar={podeFecharVales(usuario.perfil)} />,
     '/tipos-vale': <TiposVale />,
     '/usuarios': <Usuarios />,
+    '/meus-dados': <MeusDados />,
     '/trocar-senha': <TrocarSenha />,
   }
 
