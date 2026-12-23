@@ -27,6 +27,7 @@ model Usuario {
   tokensSenha TokenSenha[]
   eventosCriados Evento[]             // reuniões que a pessoa marcou
   participacoes  EventoParticipante[] // reuniões em que foi convidada
+  anexosEnviados Anexo[]              // arquivos que a pessoa enviou
 }
 
 model Cargo {
@@ -61,6 +62,7 @@ model Colaborador {
   marcacoes    Marcacao[]
   controleHorasDesde DateTime? // início do banco de horas; sem ela não há saldo
   ajustesHoras AjusteHoras[]
+  anexos       Anexo[]      // documentos, atestados e ASOs
 }
 
 // Tipos de ASO previstos na NR-7
@@ -82,6 +84,7 @@ model Exame {
   dataRealizacao DateTime?   // vazia: exame agendado ou ainda por fazer (pendente)
   dataVencimento DateTime?   // quando precisa ser refeito; o demissional não tem
   observacao     String?
+  anexos         Anexo[]     // o ASO em arquivo
 
   @@index([colaboradorId]) // a lista é sempre filtrada por colaborador
 }
@@ -105,7 +108,7 @@ model Ausencia {
   @@index([colaboradorId])
 }
 
-// Um dia de falta. Guarda só a data e o motivo: o comprovante (arquivo) vem no passo 7.
+// Um dia de falta. Guarda a data e o motivo; o comprovante fica em Anexo.
 // Só a falta injustificada reduz as férias (art. 130 da CLT)
 model Falta {
   id            Int         @id @default(autoincrement())
@@ -114,6 +117,7 @@ model Falta {
   data          DateTime
   justificada   Boolean     @default(false) // atestado ou abono
   motivo        String?     // pode ser de saúde: o GESTOR não recebe
+  anexos        Anexo[]     // o comprovante (atestado) em arquivo
 
   @@unique([colaboradorId, data]) // uma falta por dia; o índice também serve a busca por colaborador
 }
@@ -243,4 +247,37 @@ model EventoParticipante {
 
   @@unique([eventoId, usuarioId]) // a mesma pessoa não é convidada duas vezes
   @@index([usuarioId])            // o calendário busca as reuniões de quem está logado
+}
+
+// Que documento é. Na falta é sempre ATESTADO; no exame, ASO (a API define)
+enum TipoAnexo {
+    CONTRATO
+    DOCUMENTO
+    ATESTADO
+    ASO
+    OUTRO
+}
+
+// Um arquivo anexado (passo 7). O conteúdo fica no banco: entra no backup e é
+// gravado na mesma transação da auditoria. Só ADMIN e RH acessam (dado de saúde e pessoal).
+// Sem falta nem exame, é documento do próprio colaborador; nunca os dois (a API garante).
+// Sem cascata: a API apaga os anexos junto com a falta ou o exame, registrando na auditoria.
+// O Prisma cria sozinho os índices das chaves estrangeiras (colaborador, falta, exame)
+model Anexo {
+  id            Int         @id @default(autoincrement())
+  colaboradorId Int
+  colaborador   Colaborador @relation(fields: [colaboradorId], references: [id])
+  faltaId       Int?        // comprovante da falta
+  falta         Falta?      @relation(fields: [faltaId], references: [id])
+  exameId       Int?        // ASO do exame
+  exame         Exame?      @relation(fields: [exameId], references: [id])
+  tipo          TipoAnexo
+  nomeArquivo   String      // como veio do computador de quem enviou
+  formato       String      // application/pdf, image/jpeg ou image/png
+  tamanho       Int         // em bytes (até 3 MB)
+  hash          String      // SHA-256 do conteúdo, em hex: mostra na auditoria qual arquivo era
+  conteudo      Bytes       // o arquivo; as listas nunca leem esta coluna
+  enviadoPorId  Int
+  enviadoPor    Usuario     @relation(fields: [enviadoPorId], references: [id])
+  enviadoEm     DateTime    @default(now())
 }
