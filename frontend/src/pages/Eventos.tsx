@@ -73,17 +73,24 @@ export default function Eventos({ usuario }: { usuario: Usuario }) {
                     {evento.horaInicio} às {evento.horaFim}
                   </td>
                   <th scope="row" className={`${CELULA} font-medium wrap-anywhere`}>
-                    {podeMexer(evento, usuario) ? (
-                      <Link to={`/eventos/${evento.id}`} className={`text-principal underline underline-offset-4 ${FOCO}`}>
-                        {evento.titulo}
-                      </Link>
-                    ) : (
-                      evento.titulo
-                    )}
-                    {evento.local && <span className="block font-normal text-suave">{evento.local}</span>}
+                    {/* Largura mínima: no celular a tabela rola de lado em vez de espremer o título */}
+                    <div className="min-w-40">
+                      {podeMexer(evento, usuario) ? (
+                        <Link to={`/eventos/${evento.id}`} className={`text-principal underline underline-offset-4 ${FOCO}`}>
+                          {evento.titulo}
+                        </Link>
+                      ) : (
+                        evento.titulo
+                      )}
+                      {evento.local && <span className="block font-normal text-suave">{evento.local}</span>}
+                    </div>
                   </th>
-                  <td className={`${CELULA} wrap-anywhere`}>{evento.participantes.map((p) => p.nome).join(', ')}</td>
-                  <td className={`${CELULA} wrap-anywhere text-suave`}>{evento.criadoPor.nome}</td>
+                  <td className={`${CELULA} wrap-anywhere`}>
+                    <div className="min-w-40">{evento.participantes.map((p) => p.nome).join(', ')}</div>
+                  </td>
+                  <td className={`${CELULA} wrap-anywhere text-suave`}>
+                    <div className="min-w-40">{evento.criadoPor.nome}</div>
+                  </td>
                 </tr>
               ))}
             </tbody>
