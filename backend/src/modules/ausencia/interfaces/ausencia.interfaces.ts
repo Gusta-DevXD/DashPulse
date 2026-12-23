@@ -1,3 +1,4 @@
+import type { ConferenciaAusencia } from "../../../shared/regras/ausencias.js";
 import type { Perfil } from "../../auth/interfaces/auth.interfaces.js";
 import type { AusenciaInput, TIPOS_AUSENCIA } from "../dto/ausencia.dto.js";
 
@@ -18,10 +19,7 @@ export interface Ausencia {
 export type AusenciaComDias = Ausencia & { dias: number };
 export type AusenciaConsulta = Omit<AusenciaComDias, "motivo"> & { motivo?: string | null };
 
-// O que o repository descobre na transação para o service decidir.
-// admissao null: o colaborador não existe
-export type ConferenciaAusencia = { admissao: string | null; sobrepoe: boolean; temFalta: boolean };
-// Se lançar erro, nada é gravado
+// O repository chama na transação, com o que descobriu, para o service decidir. Se lançar erro, nada é gravado
 export type ValidarAusencia = (conferencia: ConferenciaAusencia) => void;
 
 export type FiltroAusencia = { colaboradorId?: number | undefined; tipo?: TipoAusencia | undefined };

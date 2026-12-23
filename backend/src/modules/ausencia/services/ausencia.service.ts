@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import { AppError } from "../../../shared/errors/app-error.js";
+import { exigirPeriodoLivre } from "../../../shared/regras/ausencias.js";
 import { diasEntre } from "../../../shared/regras/datas.js";
 import { IdSchema } from "../../../shared/validation/id.js";
 import type { Perfil } from "../../auth/interfaces/auth.interfaces.js";
@@ -46,17 +47,7 @@ export class AusenciaService implements IAusenciaService {
 
   // O repository chama esta função dentro da transação, com o colaborador travado
   private regras(dados: AusenciaInput): ValidarAusencia {
-    return ({ admissao, sobrepoe, temFalta }) => {
-      if (!admissao) throw new AppError(400, "COLABORADOR_INVALIDO", "Colaborador não encontrado.");
-      // No formato AAAA-MM-DD, comparar o texto é o mesmo que comparar as datas
-      if (dados.inicio < admissao) {
-        throw new AppError(400, "ANTES_DA_ADMISSAO", "A ausência não pode começar antes da admissão.");
-      }
-      if (sobrepoe) {
-        throw new AppError(409, "AUSENCIA_SOBREPOSTA", "Já há férias ou afastamento registrado nessas datas.");
-      }
-      if (temFalta) throw new AppError(409, "FALTA_NO_PERIODO", "Há falta registrada dentro desse período.");
-    };
+    return (conferencia) => exigirPeriodoLivre(dados.inicio, conferencia);
   }
 
   // Valida com qualquer schema e responde 400 com a mensagem do primeiro problema

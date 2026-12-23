@@ -5,6 +5,7 @@ type Props = {
   botao: string // o nome do botão que abre a pergunta
   pergunta: string
   sim: string
+  nao?: string // quando "Cancelar" confundiria, como em cancelar um pedido
   enviando: boolean
   // Chamado antes de abrir: false mantém fechado (há algo a corrigir)
   antes?: () => boolean
@@ -13,7 +14,7 @@ type Props = {
 }
 
 // Ação que pede confirmação na própria página
-export default function Confirmacao({ botao, pergunta, sim, enviando, antes, aoConfirmar, className = BOTAO }: Props) {
+export default function Confirmacao({ botao, pergunta, sim, nao = 'Cancelar', enviando, antes, aoConfirmar, className = BOTAO }: Props) {
   const [aberta, setAberta] = useState(false)
   const gatilho = useRef<HTMLButtonElement>(null)
   const idPergunta = useId()
@@ -55,7 +56,7 @@ export default function Confirmacao({ botao, pergunta, sim, enviando, antes, aoC
               }}
               className={`${BOTAO_SECUNDARIO} ${FOCO}`}
             >
-              Cancelar
+              {nao}
             </button>
           </div>
         </div>

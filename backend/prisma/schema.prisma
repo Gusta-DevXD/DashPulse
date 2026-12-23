@@ -29,6 +29,7 @@ model Usuario {
   participacoes  EventoParticipante[] // reuniões em que foi convidada
   anexosEnviados Anexo[]              // arquivos que a pessoa enviou
   fechamentosVale FechamentoVale[]    // meses de vales que a pessoa fechou
+  solicitacoesRespondidas Solicitacao[] // pedidos que a pessoa aprovou ou recusou
 }
 
 model Cargo {
@@ -66,6 +67,7 @@ model Colaborador {
   anexos       Anexo[]      // documentos, atestados e ASOs
   vales        ValeColaborador[]
   itensVale    ItemVale[]   // o histórico dos vales fechados
+  solicitacoes Solicitacao[]
 }
 
 // Tipos de ASO previstos na NR-7
@@ -109,6 +111,31 @@ model Ausencia {
   motivo        String?      // pode ser de saúde: o GESTOR não recebe
 
   @@index([colaboradorId])
+}
+
+enum StatusSolicitacao {
+    ABERTA
+    APROVADA  // as férias foram lançadas em Ausencia
+    RECUSADA
+    CANCELADA // pela própria pessoa, antes da resposta
+}
+
+// Um pedido de férias do próprio colaborador (RF43). Guarda o que foi pedido e a resposta.
+// Quem vale para calendário, saldo e vales é a Ausencia, criada só na aprovação
+model Solicitacao {
+  id              Int               @id @default(autoincrement())
+  colaboradorId   Int
+  colaborador     Colaborador       @relation(fields: [colaboradorId], references: [id])
+  inicio          DateTime
+  fim             DateTime          // último dia fora do trabalho (inclusive)
+  observacao      String?
+  status          StatusSolicitacao @default(ABERTA)
+  criadaEm        DateTime          @default(now())
+  respondidaPorId Int?
+  respondidaPor   Usuario?          @relation(fields: [respondidaPorId], references: [id])
+  respondidaEm    DateTime?
+  motivoRecusa    String?           // obrigatório na recusa (a API é quem exige)
+  vistaEm         DateTime?         // quando a pessoa viu a resposta; vazia: ainda é novidade
 }
 
 // Um dia de falta. Guarda a data e o motivo; o comprovante fica em Anexo.

@@ -31,6 +31,8 @@ const PAGINAS: { caminho: string; nome: string; grupo: string; perfis?: Perfil[]
   { caminho: '/exames', nome: 'Exames e ASO', grupo: 'Recursos humanos', perfis: ['ADMIN', 'RH'] },
   // O GESTOR consulta para planejar a equipe, igual à rota da API
   { caminho: '/ausencias', nome: 'Férias e afastamentos', grupo: 'Recursos humanos', perfis: ['ADMIN', 'RH', 'GESTOR'] },
+  // Quem lança férias responde aos pedidos, igual à rota da API
+  { caminho: '/solicitacoes', nome: 'Solicitações', grupo: 'Recursos humanos', perfis: ['ADMIN', 'RH'] },
   // Igual às férias: o GESTOR consulta, sem o motivo, que pode ser um atestado
   { caminho: '/faltas', nome: 'Faltas', grupo: 'Recursos humanos', perfis: ['ADMIN', 'RH', 'GESTOR'] },
   // O ponto: o espelho é da equipe (como as faltas); "Meu ponto" é de qualquer um, só dos próprios dados
@@ -44,6 +46,7 @@ const PAGINAS: { caminho: string; nome: string; grupo: string; perfis?: Perfil[]
   { caminho: '/usuarios', nome: 'Usuários', grupo: 'Administração', perfis: ['ADMIN'] },
   // Os próprios dados, de qualquer perfil: quem está no RH também é colaborador
   { caminho: '/meus-dados', nome: 'Meus dados', grupo: 'Minha conta' },
+  { caminho: '/minhas-solicitacoes', nome: 'Minhas solicitações', grupo: 'Minha conta' },
   { caminho: '/trocar-senha', nome: 'Trocar senha', grupo: 'Minha conta' },
 ]
 
