@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../api/api'
 import { listarColaboradores } from '../api/colaboradores'
 import { buscarExame, criarExame, editarExame, excluirExame, NOMES_TIPOS } from '../api/exames'
+import Anexos from '../components/Anexos'
 import Campo from '../components/Campo'
 import Falha from '../components/Falha'
 import { camposDe, EXAME_VAZIO, validarExame, type CamposExame, type ErrosExame } from '../exameForm'
@@ -148,6 +149,8 @@ export default function ExameForm() {
         </form>
       )}
 
+      {id && campos && <Anexos dono={{ exameId: id }} titulo="ASO" />}
+
       {/* Excluir pede confirmação na própria página */}
       {id && campos && (
         <div className="space-y-3 border-t border-linha pt-6">
@@ -156,7 +159,7 @@ export default function ExameForm() {
           </button>
           {confirmando && (
             <div role="group" aria-labelledby="pergunta-excluir" className="space-y-3">
-              <p id="pergunta-excluir">Excluir este exame? Não dá para desfazer.</p>
+              <p id="pergunta-excluir">Excluir este exame? Os arquivos anexados também são apagados. Não dá para desfazer.</p>
               <div className="flex flex-wrap gap-3">
                 <button type="button" aria-disabled={enviando} onClick={() => concluir(() => excluirExame(id), 'Exame excluído.')} className={`${BOTAO_PERIGO} ${FOCO}`}>
                   Sim, excluir

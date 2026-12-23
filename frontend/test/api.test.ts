@@ -83,6 +83,27 @@ test('se o logout não chega à API, o erro sobe e a sessão continua', async ()
   expect(aviso).not.toHaveBeenCalled()
 })
 
+test('no envio de arquivo, o tipo informado é mantido', async () => {
+  fetchFalso.mockResolvedValueOnce(ok({}))
+  await api.chamarApi('/anexos', { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: 'x' })
+  expect(new Headers(fetchFalso.mock.calls[0][1]?.headers).get('Content-Type')).toBe('application/pdf')
+})
+
+test('o download devolve o arquivo, renovando a sessão se preciso', async () => {
+  fetchFalso
+    .mockResolvedValueOnce(falha(401))
+    .mockResolvedValueOnce(sessao('novo'))
+    .mockResolvedValueOnce(new Response('%PDF-1.7'))
+  const arquivo = await api.baixarDaApi('/anexos/1/arquivo')
+  await expect(arquivo.text()).resolves.toBe('%PDF-1.7')
+  expect(autorizacao(2)).toBe('Bearer novo')
+})
+
+test('download recusado traz a mensagem da API', async () => {
+  fetchFalso.mockResolvedValueOnce(falha(404))
+  await expect(api.baixarDaApi('/anexos/9/arquivo')).rejects.toMatchObject({ status: 404, message: 'falhou' })
+})
+
 test('depois de trocar a senha, passa a usar o token novo', async () => {
   fetchFalso
     .mockResolvedValueOnce(sessao('velho'))

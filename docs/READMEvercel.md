@@ -69,6 +69,7 @@ Enquanto o teste não for mesclado, defina a *Production Branch* dos dois projet
 
 - **Limite de login em memória, por instância.** Zera quando a instância esfria, e duas instâncias têm contadores separados.
 - **Sem backup.** O plano grátis do Supabase não guarda cópias.
+- **Os anexos contam no limite do banco** (500 MB no Supabase Free): cerca de 160 arquivos de 3 MB.
 - **O Supabase Free pausa o projeto após 7 dias sem uso.** O primeiro acesso depois disso falha até ele retomar.
 - **O plano Hobby da Vercel proíbe uso comercial.**
 - **Cold start:** a primeira chamada depois de um tempo parado leva alguns segundos.
@@ -77,12 +78,12 @@ Enquanto o teste não for mesclado, defina a *Production Branch* dos dois projet
 
 ## Antes de dados reais
 
-- [ ] Religar o gatilho `ensure_rls` e **ligar o RLS nas 15 tabelas** (ele está desligado de propósito).
+- [ ] Religar o gatilho `ensure_rls` e **ligar o RLS nas 16 tabelas** (ele está desligado de propósito).
 - [ ] Plano pago do Supabase e da Vercel (uso comercial, sem pausa).
 - [ ] **Backup** agendado e copiado para fora ([READMEbackup.md](READMEbackup.md)).
 - [ ] Domínio da empresa, com DKIM e DMARC no e-mail de envio.
 - [ ] Contador do limite de login compartilhado entre instâncias (por exemplo Redis).
-- [ ] Revisão de LGPD (há dados de saúde: exames e ASO).
+- [ ] Revisão de LGPD (há dados de saúde: exames, ASO e atestados anexados; definir o prazo de guarda).
 
 ## Armadilhas
 

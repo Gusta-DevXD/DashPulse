@@ -8,6 +8,10 @@
       "model": "AjusteHoras",
       "namespace": "public"
     },
+    "Anexo": {
+      "model": "Anexo",
+      "namespace": "public"
+    },
     "Ausencia": {
       "model": "Ausencia",
       "namespace": "public"
@@ -117,6 +121,31 @@
               {
                 "name": "AJUSTE",
                 "value": "AJUSTE"
+              }
+            ]
+          },
+          "TipoAnexo": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "CONTRATO",
+                "value": "CONTRATO"
+              },
+              {
+                "name": "DOCUMENTO",
+                "value": "DOCUMENTO"
+              },
+              {
+                "name": "ATESTADO",
+                "value": "ATESTADO"
+              },
+              {
+                "name": "ASO",
+                "value": "ASO"
+              },
+              {
+                "name": "OUTRO",
+                "value": "OUTRO"
               }
             ]
           },
@@ -281,6 +310,211 @@
               },
               "namespaceId": "public",
               "table": "AjusteHoras"
+            }
+          },
+          "Anexo": {
+            "fields": {
+              "colaboradorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "conteudo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bytea@1",
+                  "kind": "scalar"
+                }
+              },
+              "enviadoEm": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "enviadoPorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "exameId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "faltaId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "formato": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "hash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nomeArquivo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tamanho": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "tipo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "TipoAnexo",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "colaborador": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "colaboradorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Colaborador",
+                  "namespace": "public"
+                }
+              },
+              "enviadoPor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "enviadoPorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Usuario",
+                  "namespace": "public"
+                }
+              },
+              "exame": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "exameId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Exame",
+                  "namespace": "public"
+                }
+              },
+              "falta": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "faltaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Falta",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "colaboradorId": {
+                  "column": "colaboradorId"
+                },
+                "conteudo": {
+                  "column": "conteudo"
+                },
+                "enviadoEm": {
+                  "column": "enviadoEm"
+                },
+                "enviadoPorId": {
+                  "column": "enviadoPorId"
+                },
+                "exameId": {
+                  "column": "exameId"
+                },
+                "faltaId": {
+                  "column": "faltaId"
+                },
+                "formato": {
+                  "column": "formato"
+                },
+                "hash": {
+                  "column": "hash"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "nomeArquivo": {
+                  "column": "nomeArquivo"
+                },
+                "tamanho": {
+                  "column": "tamanho"
+                },
+                "tipo": {
+                  "column": "tipo"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Anexo"
             }
           },
           "Ausencia": {
@@ -597,6 +831,21 @@
                 },
                 "to": {
                   "model": "AjusteHoras",
+                  "namespace": "public"
+                }
+              },
+              "anexos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "colaboradorId"
+                  ]
+                },
+                "to": {
+                  "model": "Anexo",
                   "namespace": "public"
                 }
               },
@@ -1029,6 +1278,21 @@
               }
             },
             "relations": {
+              "anexos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "exameId"
+                  ]
+                },
+                "to": {
+                  "model": "Anexo",
+                  "namespace": "public"
+                }
+              },
               "colaborador": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -1113,6 +1377,21 @@
               }
             },
             "relations": {
+              "anexos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "faltaId"
+                  ]
+                },
+                "to": {
+                  "model": "Anexo",
+                  "namespace": "public"
+                }
+              },
               "colaborador": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -1737,6 +2016,21 @@
               }
             },
             "relations": {
+              "anexosEnviados": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "enviadoPorId"
+                  ]
+                },
+                "to": {
+                  "model": "Anexo",
+                  "namespace": "public"
+                }
+              },
               "colaborador": {
                 "cardinality": "1:1",
                 "nullable": true,
@@ -1953,6 +2247,212 @@
                   ],
                   "name": "AjusteHoras_colaboradorId_idx_79c061b8",
                   "prefix": "AjusteHoras_colaboradorId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "Anexo": {
+              "checks": [
+                {
+                  "expression": "\"tipo\" IN ('CONTRATO', 'DOCUMENTO', 'ATESTADO', 'ASO', 'OUTRO')",
+                  "name": "Anexo_tipo_check_eddb2c40",
+                  "prefix": "Anexo_tipo_check"
+                }
+              ],
+              "columns": {
+                "colaboradorId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "conteudo": {
+                  "codecId": "pg/bytea@1",
+                  "dataType": "pg/bytea",
+                  "nullable": false
+                },
+                "enviadoEm": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "enviadoPorId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "exameId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "faltaId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "formato": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "hash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "nomeArquivo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tamanho": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TipoAnexo",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Anexo_colaboradorId_idx_79c061b8"
+                  },
+                  "source": {
+                    "columns": [
+                      "colaboradorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Anexo"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Colaborador"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Anexo_enviadoPorId_idx_a8da0367"
+                  },
+                  "source": {
+                    "columns": [
+                      "enviadoPorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Anexo"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Usuario"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Anexo_exameId_idx_5f86ea62"
+                  },
+                  "source": {
+                    "columns": [
+                      "exameId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Anexo"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Exame"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Anexo_faltaId_idx_9c635e71"
+                  },
+                  "source": {
+                    "columns": [
+                      "faltaId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Anexo"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Falta"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "colaboradorId"
+                  ],
+                  "name": "Anexo_colaboradorId_idx_79c061b8",
+                  "prefix": "Anexo_colaboradorId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "enviadoPorId"
+                  ],
+                  "name": "Anexo_enviadoPorId_idx_a8da0367",
+                  "prefix": "Anexo_enviadoPorId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "exameId"
+                  ],
+                  "name": "Anexo_exameId_idx_5f86ea62",
+                  "prefix": "Anexo_exameId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "faltaId"
+                  ],
+                  "name": "Anexo_faltaId_idx_9c635e71",
+                  "prefix": "Anexo_faltaId_idx",
                   "unique": false
                 }
               ],
@@ -3254,6 +3754,16 @@
                 "AJUSTE"
               ]
             },
+            "TipoAnexo": {
+              "kind": "valueSet",
+              "values": [
+                "CONTRATO",
+                "DOCUMENTO",
+                "ATESTADO",
+                "ASO",
+                "OUTRO"
+              ]
+            },
             "TipoAusencia": {
               "kind": "valueSet",
               "values": [
@@ -3284,7 +3794,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "a9da44e47be71a6cdd2518033379eaecf4b3d3431416e40b962af267800a828a"
+    "storageHash": "97bd3bd697d3cbc95ce5ea8ba173874c7d9cd954a1711ffead566c10b9dc522d"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

@@ -1,4 +1,5 @@
 import type { PoolClient } from "pg";
+import { excluirAnexos, moverAnexos } from "../../../shared/database/anexos.js";
 import { registrarAuditoria } from "../../../shared/database/auditoria.js";
 import { pool } from "../../../shared/database/pool.js";
 import { emTransacao } from "../../../shared/database/transacao.js";
@@ -66,6 +67,7 @@ export class ExameRepository implements IExameRepository {
          WHERE id = $6`,
         [...valores(dados), id],
       );
+      await moverAnexos(client, "exameId", id, anterior.colaboradorId, dados.colaboradorId, usuarioId);
       await registrarAuditoria(client, { usuarioId, acao: "EDITAR", entidade: "Exame", entidadeId: id, detalhes: { anterior } });
       return (await buscar(client, id))!; // a linha está travada, então ainda existe
     });
@@ -78,6 +80,7 @@ export class ExameRepository implements IExameRepository {
       const anterior = atual.rows[0];
       if (!anterior) return false;
 
+      await excluirAnexos(client, "exameId", id, usuarioId); // antes do exame: a chave estrangeira não tem cascata
       await client.query(`DELETE FROM "Exame" WHERE id = $1`, [id]);
       await registrarAuditoria(client, { usuarioId, acao: "EXCLUIR", entidade: "Exame", entidadeId: id, detalhes: { anterior } });
       return true;

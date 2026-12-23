@@ -4,6 +4,7 @@ import { ApiError } from '../api/api'
 import { buscarFalta, criarFalta, editarFalta, excluirFalta } from '../api/faltas'
 import { listarColaboradores } from '../api/colaboradores'
 import { FALTA_VAZIA, camposDe, validarFalta, type CamposFalta, type ErrosFalta } from '../faltaForm'
+import Anexos from '../components/Anexos'
 import Campo from '../components/Campo'
 import Falha from '../components/Falha'
 import { hojeLocal } from '../formato'
@@ -138,6 +139,9 @@ export default function FaltaForm() {
         </form>
       )}
 
+      {/* Comprovante da falta (RF28) */}
+      {id && campos && <Anexos dono={{ faltaId: id }} titulo="Comprovante" />}
+
       {/* Excluir pede confirmação na própria página */}
       {id && campos && (
         <div className="space-y-3 border-t border-linha pt-6">
@@ -146,7 +150,7 @@ export default function FaltaForm() {
           </button>
           {confirmando && (
             <div role="group" aria-labelledby="pergunta-excluir" className="space-y-3">
-              <p id="pergunta-excluir">Excluir esta falta? Não dá para desfazer.</p>
+              <p id="pergunta-excluir">Excluir esta falta? Os arquivos anexados também são apagados. Não dá para desfazer.</p>
               <div className="flex flex-wrap gap-3">
                 <button
                   type="button"

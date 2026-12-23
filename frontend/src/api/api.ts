@@ -39,22 +39,30 @@ export function aoEncerrarSessao(avisar: () => void) {
   }
 }
 
-// Faz a requisição e desembrulha o envelope { ok, data | error }
-async function requisitar<T>(caminho: string, init: RequestInit = {}): Promise<T> {
+// Faz a requisição e devolve a resposta que deu certo. Recusa vira ApiError com a mensagem da API
+async function pedir(caminho: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers)
-  if (init.body) headers.set('Content-Type', 'application/json')
+  // Corpo sem tipo informado é JSON; o envio de arquivo informa o dele
+  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
 
   const resposta = await fetch(`/api${caminho}`, { ...init, headers }).catch(() => {
     throw new ApiError(0, SEM_SERVIDOR)
   })
-  if (resposta.status === 204) return undefined as T
+  if (resposta.ok) return resposta
 
   // Com a API fora do ar, o proxy responde um erro sem JSON
   const corpo = await resposta.json().catch(() => null)
-  if (!resposta.ok || !corpo?.ok) {
-    throw new ApiError(resposta.status, corpo?.error ?? SEM_SERVIDOR)
-  }
+  throw new ApiError(resposta.status, corpo?.error ?? SEM_SERVIDOR)
+}
+
+// Desembrulha o envelope { ok, data }
+async function requisitar<T>(caminho: string, init?: RequestInit): Promise<T> {
+  const resposta = await pedir(caminho, init)
+  if (resposta.status === 204) return undefined as T
+
+  const corpo = await resposta.json().catch(() => null)
+  if (!corpo?.ok) throw new ApiError(resposta.status, corpo?.error ?? SEM_SERVIDOR)
   return corpo.data as T
 }
 
@@ -92,10 +100,10 @@ export async function entrar(email: string, senha: string): Promise<Usuario> {
 }
 
 // Para as rotas protegidas. No 401, renova a sessão e tenta mais uma vez
-export async function chamarApi<T>(caminho: string, init?: RequestInit): Promise<T> {
+async function comSessao<T>(fazer: () => Promise<T>): Promise<T> {
   const tokenUsado = accessToken
   try {
-    return await requisitar<T>(caminho, init)
+    return await fazer()
   } catch (erro) {
     if (!(erro instanceof ApiError) || erro.status !== 401) throw erro
     // Se o token já mudou, outra chamada renovou: basta repetir
@@ -103,9 +111,14 @@ export async function chamarApi<T>(caminho: string, init?: RequestInit): Promise
       encerrarNestaAba()
       throw erro
     }
-    return requisitar<T>(caminho, init)
+    return fazer()
   }
 }
+
+export const chamarApi = <T>(caminho: string, init?: RequestInit) => comSessao(() => requisitar<T>(caminho, init))
+
+// Para arquivo: a resposta é o próprio conteúdo, sem o envelope
+export const baixarDaApi = (caminho: string) => comSessao(async () => (await pedir(caminho)).blob())
 
 // Se a API não responder, o erro sobe: o cookie continua valendo e a pessoa não saiu
 export async function sair(): Promise<void> {

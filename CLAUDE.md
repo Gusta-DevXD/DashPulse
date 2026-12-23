@@ -2,7 +2,7 @@
 
 Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar neste repositório.
 
-O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores, exames e férias/afastamentos, além das faltas, a lista de pendências e o ponto (marcações, horários, feriados, espelho e banco de horas), as reuniões e o calendário; o frontend tem login, sessão, logout, página inicial, menu por perfil e as telas de usuários, senha, cargos, colaboradores, exames, férias, faltas, pendências, ponto, reuniões e o calendário. Os demais módulos de negócio ainda não foram implementados.
+O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores, exames e férias/afastamentos, além das faltas, a lista de pendências e o ponto (marcações, horários, feriados, espelho e banco de horas), as reuniões, o calendário e os anexos; o frontend tem login, sessão, logout, página inicial, menu por perfil e as telas de usuários, senha, cargos, colaboradores, exames, férias, faltas, pendências, ponto, reuniões, o calendário e os anexos. Os demais módulos de negócio ainda não foram implementados.
 
 ## Documentação
 
@@ -14,7 +14,8 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 - `docs/READMEcargo.md`: rotas, campos e limitações do CRUD de cargos.
 - `docs/READMEexame.md`: exames e ASO: rotas, status calculado e por que só ADMIN e RH acessam.
 - `docs/READMEferias.md`: férias e afastamentos: rotas, sobreposição, regra do período concessivo e limitações.
-- `docs/READMEfalta.md`: faltas (RF28, sem anexo): rotas, conflito com férias e como reduzem as férias (art. 130).
+- `docs/READMEfalta.md`: faltas (RF28): rotas, conflito com férias e como reduzem as férias (art. 130).
+- `docs/READMEanexo.md`: arquivos do colaborador, da falta e do exame: rotas, limites e auditoria do download.
 - `docs/READMEpendencia.md`: vencimentos de exames, experiência, férias e estágio, calculados a cada consulta; exames só para ADMIN e RH.
 - `docs/READMEcolaborador.md`: rotas, campos, regra do estágio, importação por planilha e limitações do CRUD de colaboradores.
 - `docs/READMEponto.md`: marcações, horários, feriados, espelho e banco de horas (RF21–RF27): regra de cálculo, rotas e limitações.
@@ -28,7 +29,7 @@ Se algum README divergir do código, vale o código.
 
 - Perfis: `ADMIN` (tudo: configuração, usuários, permissões, relatórios), `FINANCEIRO` (pagamentos, vales, contas a pagar), `RH` (cadastro, exames, férias, faltas, ponto), `GESTOR` (consultas e aprovações), `FUNCIONARIO` (**apenas os próprios dados**, RF42; a exceção é o calendário, onde vê quem está de férias).
 - RF02: sessão com expiração e logout.
-- RF05: registrar quem criou, editou ou excluiu dados (`LogAuditoria`). Edição e exclusão guardam a linha anterior em `detalhes` (`{ anterior }`); login, falha de login (só de e-mail existente), logout e reutilização de refresh token também são registrados, com o IP. Leituras não são auditadas.
+- RF05: registrar quem criou, editou ou excluiu dados (`LogAuditoria`). Edição e exclusão guardam a linha anterior em `detalhes` (`{ anterior }`); login, falha de login (só de e-mail existente), logout e reutilização de refresh token também são registrados, com o IP. Leituras não são auditadas, exceto o download de anexo (`BAIXAR`).
 - Escopo do MVP: acesso (RF01–RF06), colaboradores (RF12, RF13), cargos (RF15) e acessibilidade (RF44). O ponto é marcado no relógio da empresa; o sistema guarda marcações lançadas à mão (RF21) e calcula o espelho e o banco de horas. A importação do AFD do relógio ainda não existe. A ordem está em "Próximos Passos" do `docs/readmeDashPulse.md`.
 - Em produção a própria API entrega as telas (`Dockerfile` na raiz), numa instância só.
 
@@ -118,7 +119,7 @@ src/
 └── server.ts            # chama criarApp() e abre a porta
 ```
 
-Há quinze módulos: `auth`, `usuario`, `cargo`, `colaborador`, `exame`, `ausencia`, `falta`, `pendencia` (só leitura, com a regra em `shared/regras/pendencias.ts`), `feriado`, `horario`, `marcacao`, `horas` (espelho, só leitura, regra em `shared/regras/horas.ts` e `espelho.ts`) `banco` (banco de horas, regra em `shared/regras/banco.ts`), `evento` (reuniões) e `calendario` (só leitura, regra em `shared/regras/calendario.ts`). Use `cargo` como modelo para um CRUD:
+Há dezesseis módulos: `auth`, `usuario`, `cargo`, `colaborador`, `exame`, `ausencia`, `falta`, `anexo` (arquivos, só ADMIN e RH), `pendencia` (só leitura, com a regra em `shared/regras/pendencias.ts`), `feriado`, `horario`, `marcacao`, `horas` (espelho, só leitura, regra em `shared/regras/horas.ts` e `espelho.ts`) `banco` (banco de horas, regra em `shared/regras/banco.ts`), `evento` (reuniões) e `calendario` (só leitura, regra em `shared/regras/calendario.ts`). Use `cargo` como modelo para um CRUD:
 
 - `cargoRoutes(cargoService?)` cria o repository e o service, injeta pelos construtores e aceita um service substituto.
 - Services dependem apenas de `interfaces/`, não de classes concretas. Peça só os métodos usados (`Pick<...>`, como em `criarAutenticar`).
@@ -177,7 +178,7 @@ src/
 - Tela nova: entra em `PAGINAS` (`paginas.ts`, com os mesmos perfis da rota da API) e em `telas` (`App.tsx`). O menu e `podeAlterar` só organizam a interface: quem barra o acesso é a API.
 - A validação do formulário só antecipa os erros comuns; a mensagem da API é mostrada na tela. Campos usam o `Campo`, que liga rótulo, dica e erro (RF44).
 - O filtro e a página da lista de colaboradores ficam no endereço (`filtroColaboradores.ts`).
-- A importação de colaboradores lê o CSV no navegador (`importacao.ts`) e envia JSON: a API não recebe arquivos.
+- A importação de colaboradores lê o CSV no navegador (`importacao.ts`) e envia JSON. A única rota que recebe arquivo é `POST /api/anexos` (`express.raw`, até 3 MB).
 - O token de acesso fica só na memória; não use `localStorage`. A renovação é uma por vez, inclusive entre abas (`navigator.locks`), e o logout avisa as outras abas (`BroadcastChannel`).
 - As cores são tokens em `index.css` (`bg-fundo`, `text-suave`, `bg-principal`...), com tema claro e escuro (`light-dark()`; a escolha do menu fica em `tema.ts`); não escreva cores do Tailwind direto nas telas (a exceção é o vermelho do botão de excluir).
 

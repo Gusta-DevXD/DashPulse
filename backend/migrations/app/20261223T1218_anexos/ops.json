@@ -1,0 +1,451 @@
+[
+  {
+    "id": "table.Anexo",
+    "label": "Create table \"Anexo\"",
+    "summary": "Creates table \"Anexo\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Anexo"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Anexo\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Anexo\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Anexo\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Anexo\"",
+        "sql": "CREATE TABLE \"public\".\"Anexo\" (\n  \"colaboradorId\" int4 NOT NULL,\n  \"conteudo\" bytea NOT NULL,\n  \"enviadoEm\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"enviadoPorId\" int4 NOT NULL,\n  \"exameId\" int4,\n  \"faltaId\" int4,\n  \"formato\" text NOT NULL,\n  \"hash\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"nomeArquivo\" text NOT NULL,\n  \"tamanho\" int4 NOT NULL,\n  \"tipo\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Anexo_tipo_check_eddb2c40\" CHECK (\"tipo\" IN ('CONTRATO', 'DOCUMENTO', 'ATESTADO', 'ASO', 'OUTRO'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Anexo\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Anexo\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Anexo\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.Anexo.Anexo_colaboradorId_idx_79c061b8",
+    "label": "Create index \"Anexo_colaboradorId_idx_79c061b8\" on \"Anexo\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Anexo_colaboradorId_idx_79c061b8",
+        "table": "Anexo"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Anexo_colaboradorId_idx_79c061b8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Anexo_colaboradorId_idx_79c061b8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Anexo_colaboradorId_idx_79c061b8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Anexo_colaboradorId_idx_79c061b8\"",
+        "sql": "CREATE INDEX \"Anexo_colaboradorId_idx_79c061b8\" ON \"public\".\"Anexo\" (\"colaboradorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Anexo_colaboradorId_idx_79c061b8\" exists on \"Anexo\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Anexo_colaboradorId_idx_79c061b8\"",
+          "i",
+          "I",
+          "\"public\".\"Anexo\"",
+          "btree",
+          "[\"colaboradorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Anexo.Anexo_enviadoPorId_idx_a8da0367",
+    "label": "Create index \"Anexo_enviadoPorId_idx_a8da0367\" on \"Anexo\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Anexo_enviadoPorId_idx_a8da0367",
+        "table": "Anexo"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Anexo_enviadoPorId_idx_a8da0367\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Anexo_enviadoPorId_idx_a8da0367\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Anexo_enviadoPorId_idx_a8da0367\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Anexo_enviadoPorId_idx_a8da0367\"",
+        "sql": "CREATE INDEX \"Anexo_enviadoPorId_idx_a8da0367\" ON \"public\".\"Anexo\" (\"enviadoPorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Anexo_enviadoPorId_idx_a8da0367\" exists on \"Anexo\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Anexo_enviadoPorId_idx_a8da0367\"",
+          "i",
+          "I",
+          "\"public\".\"Anexo\"",
+          "btree",
+          "[\"enviadoPorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Anexo.Anexo_exameId_idx_5f86ea62",
+    "label": "Create index \"Anexo_exameId_idx_5f86ea62\" on \"Anexo\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Anexo_exameId_idx_5f86ea62",
+        "table": "Anexo"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Anexo_exameId_idx_5f86ea62\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Anexo_exameId_idx_5f86ea62\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Anexo_exameId_idx_5f86ea62\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Anexo_exameId_idx_5f86ea62\"",
+        "sql": "CREATE INDEX \"Anexo_exameId_idx_5f86ea62\" ON \"public\".\"Anexo\" (\"exameId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Anexo_exameId_idx_5f86ea62\" exists on \"Anexo\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Anexo_exameId_idx_5f86ea62\"",
+          "i",
+          "I",
+          "\"public\".\"Anexo\"",
+          "btree",
+          "[\"exameId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Anexo.Anexo_faltaId_idx_9c635e71",
+    "label": "Create index \"Anexo_faltaId_idx_9c635e71\" on \"Anexo\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Anexo_faltaId_idx_9c635e71",
+        "table": "Anexo"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Anexo_faltaId_idx_9c635e71\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Anexo_faltaId_idx_9c635e71\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Anexo_faltaId_idx_9c635e71\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Anexo_faltaId_idx_9c635e71\"",
+        "sql": "CREATE INDEX \"Anexo_faltaId_idx_9c635e71\" ON \"public\".\"Anexo\" (\"faltaId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Anexo_faltaId_idx_9c635e71\" exists on \"Anexo\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Anexo_faltaId_idx_9c635e71\"",
+          "i",
+          "I",
+          "\"public\".\"Anexo\"",
+          "btree",
+          "[\"faltaId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Anexo.Anexo_colaboradorId_fkey",
+    "label": "Add foreign key \"Anexo_colaboradorId_fkey\" on \"Anexo\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Anexo_colaboradorId_fkey",
+        "table": "Anexo"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Anexo_colaboradorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Anexo_colaboradorId_fkey",
+          "public",
+          "\"public\".\"Anexo\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Anexo_colaboradorId_fkey\" on \"Anexo\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Anexo_colaboradorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Anexo\"\nADD CONSTRAINT \"Anexo_colaboradorId_fkey\"\nFOREIGN KEY (\"colaboradorId\")\nREFERENCES \"public\".\"Colaborador\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Anexo_colaboradorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Anexo_colaboradorId_fkey",
+          "public",
+          "\"public\".\"Anexo\"",
+          "f",
+          "[\"colaboradorId\"]",
+          "\"public\".\"Colaborador\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Anexo.Anexo_enviadoPorId_fkey",
+    "label": "Add foreign key \"Anexo_enviadoPorId_fkey\" on \"Anexo\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Anexo_enviadoPorId_fkey",
+        "table": "Anexo"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Anexo_enviadoPorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Anexo_enviadoPorId_fkey",
+          "public",
+          "\"public\".\"Anexo\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Anexo_enviadoPorId_fkey\" on \"Anexo\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Anexo_enviadoPorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Anexo\"\nADD CONSTRAINT \"Anexo_enviadoPorId_fkey\"\nFOREIGN KEY (\"enviadoPorId\")\nREFERENCES \"public\".\"Usuario\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Anexo_enviadoPorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Anexo_enviadoPorId_fkey",
+          "public",
+          "\"public\".\"Anexo\"",
+          "f",
+          "[\"enviadoPorId\"]",
+          "\"public\".\"Usuario\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Anexo.Anexo_exameId_fkey",
+    "label": "Add foreign key \"Anexo_exameId_fkey\" on \"Anexo\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Anexo_exameId_fkey",
+        "table": "Anexo"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Anexo_exameId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Anexo_exameId_fkey",
+          "public",
+          "\"public\".\"Anexo\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Anexo_exameId_fkey\" on \"Anexo\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Anexo_exameId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Anexo\"\nADD CONSTRAINT \"Anexo_exameId_fkey\"\nFOREIGN KEY (\"exameId\")\nREFERENCES \"public\".\"Exame\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Anexo_exameId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Anexo_exameId_fkey",
+          "public",
+          "\"public\".\"Anexo\"",
+          "f",
+          "[\"exameId\"]",
+          "\"public\".\"Exame\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Anexo.Anexo_faltaId_fkey",
+    "label": "Add foreign key \"Anexo_faltaId_fkey\" on \"Anexo\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Anexo_faltaId_fkey",
+        "table": "Anexo"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Anexo_faltaId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Anexo_faltaId_fkey",
+          "public",
+          "\"public\".\"Anexo\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Anexo_faltaId_fkey\" on \"Anexo\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Anexo_faltaId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Anexo\"\nADD CONSTRAINT \"Anexo_faltaId_fkey\"\nFOREIGN KEY (\"faltaId\")\nREFERENCES \"public\".\"Falta\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Anexo_faltaId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Anexo_faltaId_fkey",
+          "public",
+          "\"public\".\"Anexo\"",
+          "f",
+          "[\"faltaId\"]",
+          "\"public\".\"Falta\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]
