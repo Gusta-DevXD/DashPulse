@@ -12,6 +12,12 @@ export function lerDinheiro(texto: string): number | null {
   return valor > 0 && valor <= 99999999.99 ? valor : null
 }
 
+// 1536 vira "2 KB"; 1572864 vira "1,5 MB"
+export const tamanhoDeArquivo = (bytes: number) =>
+  bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`
+
 // "2026-03-01" vira "01/03/2026". Sem passar por Date, que mudaria o dia conforme o fuso
 export const data = (iso: string) => iso.split('-').reverse().join('/')
 
