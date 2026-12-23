@@ -18,10 +18,11 @@ Sistema web de gestão de **RH e financeiro** para empresas, com acesso por perf
 - **Anexos:** contrato e documentos do colaborador, comprovante da falta e ASO, em PDF, JPEG ou PNG de até 3 MB (só Admin e RH).
 - **Pendências:** exames, fim da experiência, prazo das férias e fim do estágio que vencem nos próximos dias.
 - **Ponto:** marcações lançadas à mão, horários, feriados, espelho e banco de horas.
+- **Vales:** tipos, quem recebe, fechamento do mês com desconto das faltas, pagamento e planilha.
 - **Dashboard:** na tela inicial, os indicadores de cada perfil, o que precisa de atenção e os próximos 7 dias.
 - **Calendário e reuniões:** o mês na tela inicial, conforme o perfil, e reuniões com convidados.
 
-O que falta, como os vales, está no [roteiro](docs/readmeDashPulse.md).
+O que falta, como o acesso do funcionário aos próprios dados, está no [roteiro](docs/readmeDashPulse.md).
 
 ## Tecnologias
 

@@ -28,6 +28,7 @@ model Usuario {
   eventosCriados Evento[]             // reuniões que a pessoa marcou
   participacoes  EventoParticipante[] // reuniões em que foi convidada
   anexosEnviados Anexo[]              // arquivos que a pessoa enviou
+  fechamentosVale FechamentoVale[]    // meses de vales que a pessoa fechou
 }
 
 model Cargo {
@@ -63,6 +64,8 @@ model Colaborador {
   controleHorasDesde DateTime? // início do banco de horas; sem ela não há saldo
   ajustesHoras AjusteHoras[]
   anexos       Anexo[]      // documentos, atestados e ASOs
+  vales        ValeColaborador[]
+  itensVale    ItemVale[]   // o histórico dos vales fechados
 }
 
 // Tipos de ASO previstos na NR-7
@@ -280,4 +283,72 @@ model Anexo {
   enviadoPorId  Int
   enviadoPor    Usuario     @relation(fields: [enviadoPorId], references: [id])
   enviadoEm     DateTime    @default(now())
+}
+
+enum BaseVale {
+    DIARIO // valor por dia de trabalho
+    MENSAL // valor cheio, todo mês
+}
+
+// Um benefício que a empresa paga: transporte, refeição...
+model TipoVale {
+  id             Int               @id @default(autoincrement())
+  nome           String            @unique
+  base           BaseVale
+  valorPadrao    NumericString(10, 2) // sugestão: cada colaborador tem o seu valor
+  descontaFaltas Boolean           @default(true) // só tem efeito no DIARIO
+  ativo          Boolean           @default(true)
+  vales          ValeColaborador[]
+}
+
+// Quem recebe qual vale. Para mudar o valor, encerra este e cria outro
+model ValeColaborador {
+  id            Int         @id @default(autoincrement())
+  colaboradorId Int
+  colaborador   Colaborador @relation(fields: [colaboradorId], references: [id])
+  tipoId        Int
+  tipo          TipoVale    @relation(fields: [tipoId], references: [id])
+  valor         NumericString(10, 2) // por dia ou por mês, conforme o tipo
+  inicio        DateTime
+  fim           DateTime?   // vazio: sem data para acabar
+  itens         ItemVale[]
+
+  @@index([colaboradorId])
+  @@index([tipoId])
+}
+
+// Um mês fechado. Reabrir apaga a linha e os itens dela
+model FechamentoVale {
+  id           Int        @id @default(autoincrement())
+  mes          String     @unique // "AAAA-MM"
+  faltasDe     DateTime   // período das faltas descontadas, com os dois dias incluídos
+  faltasAte    DateTime   // o próximo fechamento começa no dia seguinte
+  fechadoPorId Int
+  fechadoPor   Usuario    @relation(fields: [fechadoPorId], references: [id])
+  fechadoEm    DateTime   @default(now())
+  itens        ItemVale[]
+}
+
+// Os valores são cópias: mudar o tipo ou o vale depois não muda o mês fechado
+model ItemVale {
+  id            Int             @id @default(autoincrement())
+  fechamentoId  Int
+  fechamento    FechamentoVale  @relation(fields: [fechamentoId], references: [id], onDelete: Cascade)
+  valeId        Int
+  vale          ValeColaborador @relation(fields: [valeId], references: [id])
+  colaboradorId Int
+  colaborador   Colaborador     @relation(fields: [colaboradorId], references: [id])
+  tipoNome      String
+  base          BaseVale
+  valor         NumericString(10, 2)
+  dias          Int?            // vazio no MENSAL
+  faltas        Int             @default(0) // descontadas dos dias
+  ajuste        NumericString(10, 2) // para mais ou para menos; 0 sem ajuste
+  ajusteMotivo  String?         // obrigatório quando há ajuste (a API é quem exige)
+  total         NumericString(10, 2)
+  pagoEm        DateTime?       // vazio: ainda não foi pago
+
+  @@unique([fechamentoId, valeId]) // um item por vale em cada mês
+  @@index([valeId])
+  @@index([colaboradorId]) // o histórico de cada colaborador
 }

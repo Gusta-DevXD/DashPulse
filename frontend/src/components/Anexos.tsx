@@ -5,6 +5,7 @@ import { EXTENSOES, formatoDe, validarArquivo } from '../anexoForm'
 import { BOTAO_SECUNDARIO, CARTAO, ERRO, FOCO } from '../estilos'
 import { dataHora, tamanhoDeArquivo } from '../formato'
 import { useBusca } from '../useBusca'
+import { salvarArquivo } from '../salvarArquivo'
 import Aviso from './Aviso'
 import BotaoExcluir from './BotaoExcluir'
 import Campo from './Campo'
@@ -67,15 +68,9 @@ export default function Anexos({ dono, titulo, escolherTipo }: Props) {
   }
 
   // A API exige o token, então um link comum não serve: o conteúdo vem por ela
-  // e um link temporário o entrega ao navegador como download
   const baixar = ({ id, nomeArquivo }: Anexo) =>
     fazer(async () => {
-      const url = URL.createObjectURL(await baixarAnexo(id))
-      const link = document.createElement('a')
-      link.href = url
-      link.download = nomeArquivo
-      link.click()
-      setTimeout(() => URL.revokeObjectURL(url)) // libera a memória depois de o download começar
+      salvarArquivo(await baixarAnexo(id), nomeArquivo)
     })
 
   const excluir = (id: number) =>

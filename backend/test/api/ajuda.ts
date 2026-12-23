@@ -14,7 +14,7 @@ export const SENHA = "segredo1";
 
 export async function limparBanco() {
   urlDeTeste(env.DATABASE_URL); // a trava fica junto do comando que apaga
-  await pool.query(`TRUNCATE "Anexo", "TokenSenha", "SessaoRefresh", "LogAuditoria", "Exame", "Ausencia", "Falta", "Marcacao", "AjusteHoras", "Colaborador", "Horario", "Feriado", "Cargo", "EventoParticipante", "Evento", "Usuario" RESTART IDENTITY CASCADE`);
+  await pool.query(`TRUNCATE "ItemVale", "FechamentoVale", "ValeColaborador", "TipoVale", "Anexo", "TokenSenha", "SessaoRefresh", "LogAuditoria", "Exame", "Ausencia", "Falta", "Marcacao", "AjusteHoras", "Colaborador", "Horario", "Feriado", "Cargo", "EventoParticipante", "Evento", "Usuario" RESTART IDENTITY CASCADE`);
 }
 
 export async function criarUsuario(perfil: Perfil = "ADMIN", { ativo = true } = {}) {
@@ -123,7 +123,7 @@ export const mudarStatus = (api: Api, token: string, id: number, ativo: unknown)
   api.pedir(`/api/colaboradores/${id}/status`, { metodo: "PATCH", token, corpo: { ativo } });
 
 // Só os registros de uma entidade: o login também é auditado
-export async function auditoriaDe(entidade: "Ausencia" | "Cargo" | "Colaborador" | "Exame" | "Falta" | "Feriado" | "Horario" | "Marcacao" | "AjusteHoras" | "Evento" | "Usuario" | "Anexo") {
+export async function auditoriaDe(entidade: "Ausencia" | "Cargo" | "Colaborador" | "Exame" | "Falta" | "Feriado" | "Horario" | "Marcacao" | "AjusteHoras" | "Evento" | "Usuario" | "Anexo" | "TipoVale" | "ValeColaborador" | "FechamentoVale") {
   const { rows } = await pool.query(
     `SELECT "usuarioId", acao, "entidadeId", detalhes FROM "LogAuditoria" WHERE entidade = $1 ORDER BY id`,
     [entidade],

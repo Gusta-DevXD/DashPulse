@@ -32,7 +32,7 @@ export interface DiaCalculado {
 }
 
 // Dia da semana de uma data AAAA-MM-DD, em UTC (mesmo cuidado de datas.ts)
-const diaDaSemana = (iso: string) => new Date(`${iso}T00:00:00Z`).getUTCDay();
+export const diaDaSemana = (iso: string) => new Date(`${iso}T00:00:00Z`).getUTCDay();
 
 // Soma os pares entrada/saída do dia, na ordem das horas. Sobra ímpar fica de fora
 function minutosTrabalhados(horas: string[]): { total: number; incompleto: boolean } {

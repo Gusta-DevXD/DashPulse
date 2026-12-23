@@ -8,6 +8,7 @@ import Anexos from '../components/Anexos'
 import Aviso from '../components/Aviso'
 import Campo from '../components/Campo'
 import Falha from '../components/Falha'
+import ValesColaborador from '../components/ValesColaborador'
 import { BOTAO, BOTAO_SECUNDARIO, ERRO, ETIQUETA, FOCO } from '../estilos'
 
 const mensagemDe = (falha: unknown) => (falha instanceof ApiError ? falha.message : 'Algo deu errado. Tente novamente.')
@@ -195,6 +196,9 @@ export default function ColaboradorForm() {
           </button>
         </div>
       )}
+
+      {/* Quem abre este cadastro (ADMIN e RH) também cuida dos vales */}
+      {id && <ValesColaborador colaboradorId={id} />}
 
       {/* Contrato e documentos (RF14) */}
       {id && <Anexos dono={{ colaboradorId: id }} titulo="Documentos" escolherTipo />}
