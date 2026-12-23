@@ -49,9 +49,9 @@ Usuário → Front-end → API REST → Autenticação e permissões
 | RF06 | Acesso | Histórico de acessos | MVP |
 | RF07 | Dashboard | Dashboard inicial próprio de cada perfil, com cards de indicadores | Fase 2 |
 | RF08 | Dashboard | Clique em indicador leva à página do módulo responsável | Fase 2 |
-| RF09 | Dashboard | Gráficos de despesas e pagamentos | Fase 2 |
-| RF10 | Dashboard | Notificações de pendências e vencimentos | Fase 2 |
-| RF11 | Dashboard | Últimas alterações e demandas próximas | Fase 2 |
+| RF09 | Dashboard | Gráficos de despesas e pagamentos | Fase 2 (sem dados: a folha e as contas a pagar estão fora do plano) |
+| RF10 | Dashboard | Notificações de pendências e vencimentos | Fase 2 (na tela inicial; falta o e-mail) |
+| RF11 | Dashboard | Últimas alterações e demandas próximas | Fase 2 (próximos 7 dias na tela inicial; faltam as últimas alterações) |
 | RF12 | Colaboradores | Cadastro (dados pessoais, contrato, status, data de admissão) | MVP |
 | RF13 | Colaboradores | Pesquisar por nome, editar, ativar e desativar | MVP |
 | RF14 | Colaboradores | Anexar documentos e contrato | Fase 2 |
@@ -322,6 +322,7 @@ Nas próximas vezes, basta `git push`.
 - ✅ **Calendário e reuniões** (RF39 em parte, RF40 sem lembretes), veja [READMEcalendario.md](READMEcalendario.md)
 - ✅ **Anexos** (RF14, comprovante do RF28 e ASO), só para ADMIN e RH, veja [READMEanexo.md](READMEanexo.md)
 - ✅ **Histórico de cargos** (RF16): o que mudou, quando e por quem, na tela do cargo, só para ADMIN e RH, veja [READMEcargo.md](READMEcargo.md)
+- ✅ **Dashboard** (RF07, RF08; RF10 e RF11 em parte): na tela inicial, os indicadores de cada perfil, o que precisa de atenção e os próximos 7 dias, veja [READMEcalendario.md](READMEcalendario.md)
 
 ### O que falta para o MVP (v0.1.0, primeira versão em uso)
 
@@ -334,7 +335,7 @@ A acessibilidade (RF44) vale desde a primeira tela.
 5. ✅ **Férias, exames e alertas** (RF17 a RF20): concluído, veja a lista acima
 6. **Horas** (RF22 a RF25, RF28, RF29): faltas, ajustes e espelho de conferência já estão prontos (lista acima). Falta importar o arquivo do relógio (AFD) e gerar a planilha mensal em .xlsx, a partir de um AFD de amostra. O espelho oficial continua fora do sistema
 7. ✅ **Anexos** (RF14, comprovantes do RF28 e ASO): concluído, veja a lista acima
-8. **Conforme o uso mostrar**: vales (RF33 a RF35), dashboard (RF07 a RF11) e acesso do funcionário (RF42, RF43). O histórico de cargos (RF16) está pronto, veja a lista acima
+8. **Conforme o uso mostrar**: vales (RF33 a RF35), acesso do funcionário (RF42, RF43) e o que ficou de fora do dashboard: gráficos (RF09), aviso por e-mail (RF10) e últimas alterações (RF11). O histórico de cargos (RF16) e o dashboard (RF07, RF08) estão prontos, veja a lista acima
 
 ### A confirmar com a empresa
 

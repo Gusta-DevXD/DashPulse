@@ -1,8 +1,30 @@
-# Calendário e reuniões
+# Tela inicial, calendário e reuniões
 
-Calendário do mês na tela inicial (RF39) e cadastro de reuniões com convidados (RF40).
+Dashboard (RF07, RF08) e calendário do mês (RF39) na tela inicial, e cadastro de reuniões com convidados (RF40).
 
-> **Status:** implementado. Migração `20261222T1947_eventos`, que cria as tabelas `Evento` e `EventoParticipante`. Só há a visão mensal.
+> **Status:** implementado. Migração `20261222T1947_eventos`, que cria as tabelas `Evento` e `EventoParticipante`. O calendário só tem a visão mensal, e o dashboard não tem rota nem tabela próprias.
+
+## Dashboard
+
+No topo da tela inicial ficam os cartões, "Precisa de atenção" e "Próximos 7 dias". São montados no frontend (`components/Painel.tsx`, com as contas em `painel.ts`), só com rotas que já existiam: quem filtra os dados por perfil continua sendo cada rota.
+
+| Cartão | Perfis | Rota | Leva a |
+|---|---|---|---|
+| Vencidas | todos menos o FUNCIONARIO | `/api/pendencias?dias=30` | Pendências |
+| Vencem em 30 dias | todos menos o FUNCIONARIO | a mesma busca | Pendências |
+| Fora hoje | todos menos o FUNCIONARIO | `/api/calendario` | Férias e afastamentos (o FINANCEIRO não tem o link) |
+| Colaboradores ativos | ADMIN, RH, FINANCEIRO | `/api/colaboradores?ativo=true` | Colaboradores |
+| Reuniões em 7 dias | GESTOR, FUNCIONARIO | `/api/calendario` | Reuniões (o FUNCIONARIO não tem o link) |
+| De férias hoje | FUNCIONARIO | `/api/calendario` | sem link |
+| Meu banco de horas | FUNCIONARIO | `/api/banco-horas/meu` | Meu ponto |
+
+- O cartão só tem link se o perfil abre a tela (`paginas.ts`).
+- O que vence hoje conta em "Vencem em 30 dias", não em "Vencidas".
+- "Fora hoje" são as férias e os afastamentos que incluem hoje. Falta não conta.
+- "Precisa de atenção" mostra até 5 pendências, as vencidas primeiro. O FUNCIONARIO não tem esse bloco.
+- "Próximos 7 dias" vai de hoje a hoje + 6: reuniões, feriados e as férias e afastamentos que começam no período. Vencimento de exame fica só em "Precisa de atenção", para ADMIN e RH.
+- Cada bloco carrega e falha sozinho.
+- Sem colaborador ligado, sem início do controle ou sem horário, o cartão do banco de horas explica, em vez de mostrar zero.
 
 ## Calendário
 
@@ -56,7 +78,7 @@ Sem token a resposta é `401`. FINANCEIRO e FUNCIONARIO recebem `403`: veem só 
 
 ## Telas
 
-- **Início:** calendário do mês, com o mês no endereço (`?mes=`). Em área larga aparece a grade, e o dia escolhido é detalhado embaixo; em área estreita, a lista dos dias com algo marcado. Cada tipo vem escrito, sem depender só da cor.
+- **Início:** o dashboard e, abaixo dele, o calendário do mês, com o mês no endereço (`?mes=`). Em área larga aparece a grade, e o dia escolhido é detalhado embaixo; em área estreita, a lista dos dias com algo marcado. Cada tipo vem escrito, sem depender só da cor.
 - **Geral > Reuniões** (ADMIN, RH e GESTOR): lista do mês, criação, edição e exclusão com confirmação. O formulário busca convidados pelo nome.
 
 ## Limitações conhecidas
@@ -67,6 +89,8 @@ Sem token a resposta é `401`. FINANCEIRO e FUNCIONARIO recebem `403`: veem só 
 - Ao desativar um colaborador, as ausências dele somem também dos meses passados.
 - Para editar uma reunião com convidado desativado, é preciso desmarcá-lo.
 - Pagamentos e contas a pagar entram quando esses módulos existirem.
+- Dashboard sem gráficos (RF09: não há despesas nem pagamentos no sistema), sem aviso por e-mail (RF10) e sem as últimas alterações (RF11).
+- Os números do dashboard são buscados ao abrir a tela e não se atualizam sozinhos.
 
 ## Decisões
 
@@ -74,3 +98,4 @@ Sem token a resposta é `401`. FINANCEIRO e FUNCIONARIO recebem `403`: veem só 
 2. **Exames só para ADMIN e RH:** é dado de saúde (LGPD).
 3. **Data e horas separadas,** como na marcação de ponto, para o fuso não mudar o dia.
 4. **Convidados são usuários,** porque só quem tem login abre o calendário.
+5. **Dashboard montado no frontend,** para a permissão continuar só na rota de cada dado. Se a tela ficar lenta, vale criar uma rota única.

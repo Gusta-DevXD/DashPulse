@@ -40,3 +40,7 @@ export function somarMes(mes: string, quantos: number): string {
 
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 export const diaDaSemana = (iso: string) => DIAS[new Date(`${iso}T00:00:00Z`).getUTCDay()]!
+
+// "2026-12-31" mais 1 dá "2027-01-01". Em UTC, para o fuso não mudar o dia
+export const somarDias = (iso: string, quantos: number) =>
+  new Date(Date.parse(`${iso}T00:00:00Z`) + quantos * 86_400_000).toISOString().slice(0, 10)

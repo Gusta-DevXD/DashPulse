@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { data, dinheiro, lerDinheiro, tamanhoDeArquivo } from '../src/formato'
+import { data, dinheiro, lerDinheiro, quandoVence, tamanhoDeArquivo } from '../src/formato'
 
 test('mostra o dinheiro em reais', () => {
   // O Intl separa o "R$" com um espaço que não quebra a linha
@@ -20,4 +20,8 @@ test('tamanho de arquivo em KB ou MB', () => {
 
 test('mostra a data no formato brasileiro', () => {
   expect(data('2026-03-01')).toBe('01/03/2026')
+})
+
+test('diz quando vence, com singular e plural', () => {
+  expect([0, 1, 3, -1, -2].map(quandoVence)).toEqual(['vence hoje', 'vence em 1 dia', 'vence em 3 dias', 'venceu há 1 dia', 'venceu há 2 dias'])
 })

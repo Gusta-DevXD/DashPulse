@@ -16,7 +16,7 @@ export default function Titulo({ titulo, subtitulo, id, children }: Props) {
         <h1 id={id} className="text-3xl font-semibold">
           {titulo}
         </h1>
-        <p className="mt-1 text-suave">{subtitulo}</p>
+        <p className="mt-1 wrap-anywhere text-suave">{subtitulo}</p>
       </div>
       {children}
     </div>

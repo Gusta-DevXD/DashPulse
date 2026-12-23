@@ -1,10 +1,10 @@
 import type { ItemCalendario, TipoItem } from './api/calendario'
-import { periodoDoMes } from './tempo'
+import { periodoDoMes, somarDias } from './tempo'
 
 // Datas lidas e escritas em UTC: o dia não muda com o fuso de quem olha
 const UTC = { timeZone: 'UTC' } as const
 const emData = (iso: string) => new Date(`${iso}T00:00:00Z`)
-const seguinte = (iso: string) => new Date(emData(iso).getTime() + 86_400_000).toISOString().slice(0, 10)
+const seguinte = (iso: string) => somarDias(iso, 1)
 const DIA_MES = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', ...UTC })
 const EXTENSO = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', ...UTC })
 const MES_ANO = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', ...UTC })
