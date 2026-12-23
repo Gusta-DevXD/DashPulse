@@ -26,10 +26,13 @@ import Inicio from './pages/Inicio'
 import Login from './pages/Login'
 import Marcacoes from './pages/Marcacoes'
 import Pendencias from './pages/Pendencias'
+import TiposVale from './pages/TiposVale'
+import TipoValeForm from './pages/TipoValeForm'
 import TrocarSenha from './pages/TrocarSenha'
 import UsuarioForm from './pages/UsuarioForm'
 import Usuarios from './pages/Usuarios'
-import { paginasDe, podeAlterar, podeMarcarReunioes } from './paginas'
+import ValesDoColaborador from './pages/ValesDoColaborador'
+import { paginasDe, podeAlterar, podeMarcarReunioes, podeVerVales } from './paginas'
 
 // Todas as telas do sistema são declaradas aqui
 export default function App() {
@@ -97,7 +100,7 @@ export default function App() {
     '/pendencias': <Pendencias podeAbrirColaborador={podeAlterar(usuario.perfil)} />,
     '/eventos': <Eventos usuario={usuario} />,
     '/cargos': <Cargos podeAlterar={podeAlterar(usuario.perfil)} />,
-    '/colaboradores': <Colaboradores podeAlterar={podeAlterar(usuario.perfil)} />,
+    '/colaboradores': <Colaboradores podeAlterar={podeAlterar(usuario.perfil)} podeVerVales={podeVerVales(usuario.perfil)} />,
     '/exames': <Exames />,
     '/ausencias': <Ausencias podeAlterar={podeAlterar(usuario.perfil)} />,
     '/faltas': <Faltas podeAlterar={podeAlterar(usuario.perfil)} />,
@@ -106,6 +109,7 @@ export default function App() {
     '/marcacoes': <Marcacoes />,
     '/horarios': <Horarios />,
     '/feriados': <Feriados podeAlterar={podeAlterar(usuario.perfil)} />,
+    '/tipos-vale': <TiposVale />,
     '/usuarios': <Usuarios />,
     '/trocar-senha': <TrocarSenha />,
   }
@@ -140,6 +144,13 @@ export default function App() {
           <>
             <Route path="/eventos/nova" element={<EventoForm usuario={usuario} />} />
             <Route path="/eventos/:id" element={<EventoForm usuario={usuario} />} />
+          </>
+        )}
+        {podeVerVales(usuario.perfil) && (
+          <>
+            <Route path="/tipos-vale/novo" element={<TipoValeForm />} />
+            <Route path="/tipos-vale/:id" element={<TipoValeForm />} />
+            <Route path="/colaboradores/:id/vales" element={<ValesDoColaborador />} />
           </>
         )}
         {usuario.perfil === 'ADMIN' && (

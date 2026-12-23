@@ -4,8 +4,8 @@ import { paginasDe } from '../src/paginas'
 
 const nomes = (perfil: Perfil) => paginasDe(perfil).map((pagina) => pagina.nome)
 
-test('o financeiro vê pendências, cargos e colaboradores', () => {
-  expect(nomes('FINANCEIRO')).toEqual(['Início', 'Pendências', 'Colaboradores', 'Cargos', 'Meu ponto', 'Trocar senha'])
+test('o financeiro vê pendências, cargos, colaboradores e os tipos de vale', () => {
+  expect(nomes('FINANCEIRO')).toEqual(['Início', 'Pendências', 'Colaboradores', 'Cargos', 'Meu ponto', 'Tipos de vale', 'Trocar senha'])
 })
 
 test('o gestor também vê as reuniões, as férias, os afastamentos e as faltas', () => {
@@ -15,14 +15,14 @@ test('o gestor também vê as reuniões, as férias, os afastamentos e as faltas
 test('o RH também vê os exames', () => {
   expect(nomes('RH')).toEqual([
     'Início', 'Pendências', 'Reuniões', 'Colaboradores', 'Cargos', 'Exames e ASO', 'Férias e afastamentos', 'Faltas',
-    'Espelho de ponto', 'Meu ponto', 'Marcações', 'Horários', 'Feriados', 'Trocar senha',
+    'Espelho de ponto', 'Meu ponto', 'Marcações', 'Horários', 'Feriados', 'Tipos de vale', 'Trocar senha',
   ])
 })
 
 test('só o administrador vê os usuários', () => {
   expect(nomes('ADMIN')).toEqual([
     'Início', 'Pendências', 'Reuniões', 'Colaboradores', 'Cargos', 'Exames e ASO', 'Férias e afastamentos', 'Faltas',
-    'Espelho de ponto', 'Meu ponto', 'Marcações', 'Horários', 'Feriados', 'Usuários', 'Trocar senha',
+    'Espelho de ponto', 'Meu ponto', 'Marcações', 'Horários', 'Feriados', 'Tipos de vale', 'Usuários', 'Trocar senha',
   ])
 })
 

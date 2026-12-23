@@ -20,7 +20,7 @@ function contagem(total: number) {
 
 type Resultado = { chave: string; erro?: string; dados?: PaginaColaboradores; cargos?: Map<number, string> }
 
-export default function Colaboradores({ podeAlterar }: { podeAlterar: boolean }) {
+export default function Colaboradores({ podeAlterar, podeVerVales }: { podeAlterar: boolean; podeVerVales: boolean }) {
   // Aviso deixado pelo formulário ("Colaborador criado.") ou pela importação
   const aviso: string | undefined = useLocation().state?.aviso
   const [endereco, setEndereco] = useSearchParams()
@@ -133,8 +133,9 @@ export default function Colaboradores({ podeAlterar }: { podeAlterar: boolean })
               {dados.itens.map((pessoa) => (
                 <tr key={pessoa.id}>
                   <th scope="row" className={`${CELULA} font-medium wrap-anywhere`}>
-                    {podeAlterar ? (
-                      <Link to={`/colaboradores/${pessoa.id}`} className={`text-principal underline underline-offset-4 ${FOCO}`}>
+                    {/* O FINANCEIRO não abre o cadastro: o nome leva aos vales */}
+                    {podeAlterar || podeVerVales ? (
+                      <Link to={`/colaboradores/${pessoa.id}${podeAlterar ? '' : '/vales'}`} className={`text-principal underline underline-offset-4 ${FOCO}`}>
                         {pessoa.nome}
                       </Link>
                     ) : (

@@ -65,6 +65,7 @@ Migração só com tabelas novas. Tipo ou vale já usado num fechamento não é 
 - **Vales** (menu novo "Benefícios"): escolhe o mês, mostra a prévia ou o fechado, com ajustes, total, fechar, reabrir, marcar pago e baixar CSV.
 - **Tipos de vale:** lista e formulário.
 - **Colaborador:** bloco "Vales", com os vigentes e o histórico.
+- **Vales do colaborador** (`/colaboradores/:id/vales`): o mesmo bloco numa tela própria, para o FINANCEIRO, que não abre o cadastro.
 - **CSV** feito no navegador, com nome, CPF, tipo, dias, faltas, valor, ajuste, total e data de pagamento. Textos que o Excel leria como fórmula são neutralizados.
 
 Os ajustes ficam só na tela até fechar: sair da página os descarta, com aviso.
@@ -73,6 +74,7 @@ Os ajustes ficam só na tela até fechar: sair da página os descarta, com aviso
 
 - Desconto do vale-transporte no salário (até 6%): é da folha.
 - Afastamento lançado depois do fechamento: corrige-se com ajuste no mês seguinte.
+- Falta lançada depois do fechamento com data anterior ao corte: não é descontada sozinha; corrige-se com ajuste no mês seguinte.
 - Recarga em operadora de cartão, funcionário vendo os próprios vales (RF42), vales no dashboard e no calendário.
 
 ## Etapas (branch `feat/vales`)

@@ -15,6 +15,9 @@ const CONSULTA: Perfil[] = ['ADMIN', 'RH', 'FINANCEIRO', 'GESTOR']
 // Quem marca reuniões, igual às rotas da API
 const MARCA_REUNIOES: Perfil[] = ['ADMIN', 'RH', 'GESTOR']
 
+// Quem cadastra e consulta vales, igual às rotas da API
+const VALES: Perfil[] = ['ADMIN', 'RH', 'FINANCEIRO']
+
 // Telas do menu, na ordem em que aparecem. Sem "perfis", todos veem
 const PAGINAS: { caminho: string; nome: string; grupo: string; perfis?: Perfil[] }[] = [
   { caminho: '/', nome: 'Início', grupo: 'Geral' },
@@ -36,6 +39,7 @@ const PAGINAS: { caminho: string; nome: string; grupo: string; perfis?: Perfil[]
   { caminho: '/marcacoes', nome: 'Marcações', grupo: 'Ponto', perfis: ['ADMIN', 'RH'] },
   { caminho: '/horarios', nome: 'Horários', grupo: 'Ponto', perfis: ['ADMIN', 'RH'] },
   { caminho: '/feriados', nome: 'Feriados', grupo: 'Ponto', perfis: ['ADMIN', 'RH', 'GESTOR'] },
+  { caminho: '/tipos-vale', nome: 'Tipos de vale', grupo: 'Benefícios', perfis: VALES },
   { caminho: '/usuarios', nome: 'Usuários', grupo: 'Administração', perfis: ['ADMIN'] },
   { caminho: '/trocar-senha', nome: 'Trocar senha', grupo: 'Minha conta' },
 ]
@@ -47,6 +51,9 @@ export function paginasDe(perfil: Perfil) {
 
 // Quem cria, edita e exclui cargos e colaboradores, igual às rotas da API
 export const podeAlterar = (perfil: Perfil) => perfil === 'ADMIN' || perfil === 'RH'
+
+// Quem abre os vales de um colaborador e o cadastro de tipos
+export const podeVerVales = (perfil: Perfil) => VALES.includes(perfil)
 
 // Quem abre as telas de criar e editar reunião
 export const podeMarcarReunioes = (perfil: Perfil) => MARCA_REUNIOES.includes(perfil)
