@@ -4,6 +4,7 @@ import { pool } from "./shared/database/pool.js";
 import { criarEnviadorEmail, type EnviadorEmail } from "./shared/email/enviador.js";
 import { errorHandler } from "./shared/middlewares/error-handler.js";
 import { telas } from "./shared/telas/telas.js";
+import { anexoRoutes } from "./modules/anexo/routes/anexo.routes.js";
 import { authRoutes } from "./modules/auth/routes/auth.routes.js";
 import { ausenciaRoutes } from "./modules/ausencia/routes/ausencia.routes.js";
 import { bancoRoutes } from "./modules/banco/routes/banco.routes.js";
@@ -53,6 +54,7 @@ export function criarApp({
   app.use("/api/exames", exameRoutes());
   app.use("/api/ausencias", ausenciaRoutes());
   app.use("/api/faltas", faltaRoutes());
+  app.use("/api/anexos", anexoRoutes());
   app.use("/api/feriados", feriadoRoutes());
   app.use("/api/horarios", horarioRoutes());
   app.use("/api/marcacoes", marcacaoRoutes());
