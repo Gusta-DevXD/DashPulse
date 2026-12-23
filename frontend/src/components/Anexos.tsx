@@ -108,16 +108,19 @@ export default function Anexos({ dono, titulo, escolherTipo }: Props) {
                   {NOMES_ANEXOS[anexo.tipo]} · {tamanhoDeArquivo(anexo.tamanho)} · {dataHora(anexo.enviadoEm)}
                 </p>
               </div>
-              <button
-                type="button"
-                aria-label={`Baixar ${anexo.nomeArquivo}`}
-                aria-disabled={ocupado}
-                onClick={() => baixar(anexo)}
-                className={`${BOTAO_SECUNDARIO} ${FOCO}`}
-              >
-                Baixar
-              </button>
-              <BotaoExcluir item={`o arquivo ${anexo.nomeArquivo}`} aoConfirmar={() => excluir(anexo.id)} />
+              {/* Juntos: em tela estreita, os dois botões descem para baixo do nome */}
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  aria-label={`Baixar ${anexo.nomeArquivo}`}
+                  aria-disabled={ocupado}
+                  onClick={() => baixar(anexo)}
+                  className={`${BOTAO_SECUNDARIO} ${FOCO}`}
+                >
+                  Baixar
+                </button>
+                <BotaoExcluir item={`o arquivo ${anexo.nomeArquivo}`} aoConfirmar={() => excluir(anexo.id)} />
+              </div>
             </li>
           ))}
         </ul>
