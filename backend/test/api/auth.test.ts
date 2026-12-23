@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, afterEach, beforeEach, describe, it } from "node:test";
 import { SessaoRepository } from "../../src/modules/auth/repositories/sessao.repository.js";
 import { pool } from "../../src/shared/database/pool.js";
-import { criarUsuario, limparBanco, logar, SENHA, subirApi, type Api } from "./ajuda.js";
+import { criarUsuario, limparBanco, logar, PERFIS, SENHA, subirApi, type Api } from "./ajuda.js";
 
 let api: Api;
 beforeEach(async () => {
@@ -185,7 +185,7 @@ describe("sessão", () => {
 });
 
 describe("limite de tentativas", () => {
-  it("bloqueia o IP depois de 5 logins errados; os certos não contam", async () => {
+  it("bloqueia a conta naquele IP depois de 5 logins errados; os certos não contam", async () => {
     const { email } = await criarUsuario();
 
     for (let i = 0; i < 6; i++) assert.equal((await entrar(email)).status, 200);
@@ -193,6 +193,39 @@ describe("limite de tentativas", () => {
     assert.equal((await entrar(email)).status, 429); // nem a senha certa passa
   });
 
+  it("muita gente entrando junto do mesmo IP não trava o escritório", async () => {
+    const pessoas = [];
+    for (const perfil of PERFIS) pessoas.push(await criarUsuario(perfil));
+
+    // Quinze logins certos ao mesmo tempo, três por conta
+    const juntos = await Promise.all([...pessoas, ...pessoas, ...pessoas].map((p) => entrar(p.email)));
+    assert.deepEqual(juntos.map((r) => r.status), Array(15).fill(200));
+  });
+
+  it("o login recusado por excesso não conta: a vaga volta quando os outros terminam", async () => {
+    const { email } = await criarUsuario();
+
+    const juntos = await Promise.all(Array.from({ length: 12 }, () => entrar(email)));
+    assert.ok(juntos.some((r) => r.status === 429)); // passou do limite de 5 por vez
+    assert.equal((await entrar(email)).status, 200);
+  });
+
+  it("quem erra a senha não bloqueia os colegas do mesmo IP", async () => {
+    const esquecido = await criarUsuario("RH");
+    const colega = await criarUsuario("GESTOR");
+
+    for (let i = 0; i < 5; i++) assert.equal((await entrar(esquecido.email, "errada1")).status, 401);
+    assert.equal((await entrar(esquecido.email)).status, 429);
+    assert.equal((await entrar(colega.email)).status, 200);
+  });
+
+  it("bloqueia o IP que testa senhas em muitas contas", async () => {
+    const { email } = await criarUsuario();
+
+    for (let i = 0; i < 30; i++) assert.equal((await entrar(`pessoa${i}@empresa.com`, "errada1")).status, 401);
+    // Insistir não soma, mas também não libera
+    for (let i = 0; i < 3; i++) assert.equal((await entrar(email)).status, 429);
+  });
   it("bloqueia a conta atacada a partir de vários IPs, sem bloquear as outras", async () => {
     const atacada = await criarUsuario("RH");
     const outra = await criarUsuario("GESTOR");

@@ -141,7 +141,7 @@ import { autenticar } from "../../auth/autenticar.js"; // já montado
 router.post("/", autenticar, autorizar("ADMIN", "RH"), controller.criar.bind(controller));
 ```
 
-- `POST /api/auth/login` (pública, até 5 falhas por IP e 20 por conta a cada 15 min) devolve um JWT (HS256, 15 min) e o cookie `refreshToken`. `GET /api/auth/me` e `POST /api/auth/logout` são protegidas.
+- `POST /api/auth/login` (pública, a cada 15 min, até 5 falhas por conta em cada IP, 30 por IP e 20 por conta) devolve um JWT (HS256, 15 min) e o cookie `refreshToken`. `GET /api/auth/me` e `POST /api/auth/logout` são protegidas.
 - `POST /api/auth/refresh` (pública, identificada pelo cookie) troca o refresh token a cada uso e dá mais 7 dias. O banco guarda só o hash (`SessaoRefresh`). Reusar um token gasto há mais de 10s encerra todas as sessões, então o frontend deve fazer uma renovação por vez.
 - O cookie é `SameSite=Strict` e `Secure`: o frontend precisa de proxy (mesma origem), não de CORS.
 - O token leva `v`, a `versaoSessao` do usuário, e o `autenticar` recusa quando ela mudou. Somar 1 derruba as sessões de todos os dispositivos: é o que fazem o logout, a definição e a troca de senha, o seed e a mudança de e-mail, perfil ou status pelo admin.

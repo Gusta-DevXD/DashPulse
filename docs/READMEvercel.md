@@ -63,7 +63,7 @@ Enquanto o teste não for mesclado, defina a *Production Branch* dos dois projet
 - Login, renovação, logout e e-mail de "esqueci a senha" (chega pela Brevo).
 - CRUD de cargo, colaborador, exame e férias, com as validações (400 e 409). Cada alteração aparece no `LogAuditoria`, com o registro anterior e o **IP real** do usuário.
 - F5 em rotas internas e em `/definir-senha`: sem 404 e sem erro de CSP.
-- Limite de login: depois de 5 falhas, aquele IP é bloqueado, e outra rede continua entrando.
+- Limite de login: depois de 5 falhas, a conta é bloqueada naquele IP, e outra rede continua entrando.
 
 ## Limitações do teste
 
