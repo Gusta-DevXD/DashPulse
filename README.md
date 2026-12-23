@@ -21,8 +21,9 @@ Sistema web de gestão de **RH e financeiro** para empresas, com acesso por perf
 - **Vales:** tipos, quem recebe, fechamento do mês com desconto das faltas, pagamento e planilha.
 - **Dashboard:** na tela inicial, os indicadores de cada perfil, o que precisa de atenção e os próximos 7 dias.
 - **Calendário e reuniões:** o mês na tela inicial, conforme o perfil, e reuniões com convidados.
+- **Acesso do funcionário:** cada pessoa consulta o próprio cadastro, férias, faltas, vales e pendências.
 
-O que falta, como o acesso do funcionário aos próprios dados, está no [roteiro](docs/readmeDashPulse.md).
+O que falta, como a importação do relógio de ponto e as solicitações do funcionário, está no [roteiro](docs/readmeDashPulse.md).
 
 ## Tecnologias
 
@@ -147,6 +148,8 @@ O `backup.env`, também fora do repositório, tem a `DATABASE_URL` e a `BACKUP_S
 | Pendências | [READMEpendencia.md](docs/READMEpendencia.md) |
 | Ponto e banco de horas | [READMEponto.md](docs/READMEponto.md) |
 | Tela inicial, calendário e reuniões | [READMEcalendario.md](docs/READMEcalendario.md) |
+| Vales | [READMEvales.md](docs/READMEvales.md) |
+| Acesso do funcionário | [READMEfuncionario.md](docs/READMEfuncionario.md) |
 | Backup e restauração | [READMEbackup.md](docs/READMEbackup.md) |
 | Ambiente de teste (Vercel + Supabase) | [READMEvercel.md](docs/READMEvercel.md) |
 

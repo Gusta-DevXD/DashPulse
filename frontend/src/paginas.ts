@@ -42,6 +42,8 @@ const PAGINAS: { caminho: string; nome: string; grupo: string; perfis?: Perfil[]
   { caminho: '/vales', nome: 'Vales', grupo: 'Benefícios', perfis: VALES },
   { caminho: '/tipos-vale', nome: 'Tipos de vale', grupo: 'Benefícios', perfis: VALES },
   { caminho: '/usuarios', nome: 'Usuários', grupo: 'Administração', perfis: ['ADMIN'] },
+  // Os próprios dados, de qualquer perfil: quem está no RH também é colaborador
+  { caminho: '/meus-dados', nome: 'Meus dados', grupo: 'Minha conta' },
   { caminho: '/trocar-senha', nome: 'Trocar senha', grupo: 'Minha conta' },
 ]
 

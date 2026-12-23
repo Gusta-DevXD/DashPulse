@@ -3,6 +3,7 @@ import { ApiError, type Perfil } from '../api/api'
 import { listarCalendario, NOMES_ITENS, type ItemCalendario } from '../api/calendario'
 import { listarColaboradores } from '../api/colaboradores'
 import { buscarMeuBanco } from '../api/horas'
+import { listarMinhasPendencias } from '../api/meu'
 import { listarPendencias, type Pendencia } from '../api/pendencias'
 import { CARTAO, ERRO, ETIQUETA, FOCO } from '../estilos'
 import { data, hojeLocal, quandoVence } from '../formato'
@@ -24,6 +25,17 @@ const numero = (n: number | undefined, erro?: string, aoTentar?: () => void): Co
 const meuBanco = (): Promise<Conteudo> =>
   buscarMeuBanco().then(
     (banco) => ({ texto: saldoHhmm(banco.saldo) }),
+    (falha) => {
+      const aviso = falha instanceof ApiError ? avisoDoBanco(falha.status) : undefined
+      if (!aviso) throw falha
+      return { aviso }
+    },
+  )
+
+// O mesmo para as próprias pendências: sem colaborador ligado, o bloco explica
+const minhasPendencias = (): Promise<{ lista?: Pendencia[]; aviso?: string }> =>
+  listarMinhasPendencias(PRAZO).then(
+    (lista) => ({ lista }),
     (falha) => {
       const aviso = falha instanceof ApiError ? avisoDoBanco(falha.status) : undefined
       if (!aviso) throw falha
@@ -76,6 +88,29 @@ function CartaoResumo({ cartao, conteudo }: { cartao: Cartao; conteudo: Conteudo
   )
 }
 
+// O texto diz a situação: a cor só reforça
+const Situacao = ({ pendencia }: { pendencia: Pendencia }) => (
+  <span className={`${ETIQUETA} ${pendencia.situacao === 'VENCIDO' ? 'bg-erro/10 text-erro' : 'bg-texto/5 text-suave'}`}>{quandoVence(pendencia.dias)}</span>
+)
+
+// As próprias pendências: sem o nome, que seria sempre o de quem está olhando
+function MinhaLista({ pendencias }: { pendencias: Pendencia[] }) {
+  if (pendencias.length === 0) return <p>Nada vencido nem a vencer nos próximos {PRAZO} dias.</p>
+  return (
+    <ul className={`divide-y divide-linha ${CARTAO}`}>
+      {pendencias.map((p) => (
+        <li key={`${p.tipo}-${p.vencimento}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3">
+          <div className="min-w-0 wrap-anywhere">
+            <p className="font-medium">{p.descricao}</p>
+            <p className="text-sm text-suave tabular-nums">Até {data(p.vencimento)}</p>
+          </div>
+          <Situacao pendencia={p} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 // Só ADMIN e RH abrem o cadastro do colaborador
 function ListaAtencao({ pendencias, abreColaborador }: { pendencias: Pendencia[]; abreColaborador: boolean }) {
   if (pendencias.length === 0) return <p>Nada vencido nem a vencer nos próximos {PRAZO} dias.</p>
@@ -95,8 +130,7 @@ function ListaAtencao({ pendencias, abreColaborador }: { pendencias: Pendencia[]
             </p>
             <p className="text-sm text-suave">{p.descricao}</p>
           </div>
-          {/* O texto diz a situação: a cor só reforça */}
-          <span className={`${ETIQUETA} ${p.situacao === 'VENCIDO' ? 'bg-erro/10 text-erro' : 'bg-texto/5 text-suave'}`}>{quandoVence(p.dias)}</span>
+          <Situacao pendencia={p} />
         </li>
       ))}
     </ul>
@@ -123,7 +157,7 @@ function ListaProximos({ itens, hoje }: { itens: ItemCalendario[]; hoje: string 
   )
 }
 
-// Resumo da tela inicial (RF07, RF08, RF10). Cada bloco carrega e falha sozinho
+// Resumo da tela inicial (RF07, RF08, RF10, RF42). Cada bloco carrega e falha sozinho
 export default function Painel({ perfil }: { perfil: Perfil }) {
   const hoje = hojeLocal()
   const cartoes = cartoesDe(perfil)
@@ -141,6 +175,9 @@ export default function Painel({ perfil }: { perfil: Perfil }) {
   // Uma linha basta: o que interessa é o total
   const ativos = useBusca(() => listarColaboradores(new URLSearchParams({ ativo: 'true', porPagina: '1' })), 'ativos', tem('ATIVOS'))
   const banco = useBusca(meuBanco, 'banco', tem('BANCO'))
+  // Só o funcionário: os outros perfis já têm a lista da equipe (RF42)
+  const funcionario = perfil === 'FUNCIONARIO'
+  const minhas = useBusca(minhasPendencias, 'minhas', funcionario, 'Não foi possível carregar as suas pendências.')
 
   const resumo = pendencias.dados && resumoPendencias(pendencias.dados)
   const proximos = agenda.dados && proximosDias(agenda.dados, hoje)
@@ -190,6 +227,28 @@ export default function Painel({ perfil }: { perfil: Perfil }) {
             <ListaAtencao pendencias={resumo.primeiras} abreColaborador={podeAlterar(perfil)} />
           ) : (
             <p role="status">Carregando…</p>
+          )}
+        </section>
+      )}
+
+      {funcionario && (
+        <section aria-labelledby="titulo-minhas" className="space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+            <h2 id="titulo-minhas" className="text-xl font-semibold">
+              Minhas pendências
+            </h2>
+            <Link to="/meus-dados" className={LINK}>
+              Ver meus dados
+            </Link>
+          </div>
+          {minhas.erro ? (
+            <Falha mensagem={minhas.erro} aoTentar={minhas.recarregar} />
+          ) : !minhas.dados ? (
+            <p role="status">Carregando…</p>
+          ) : minhas.dados.lista ? (
+            <MinhaLista pendencias={minhas.dados.lista} />
+          ) : (
+            <p>{minhas.dados.aviso}</p>
           )}
         </section>
       )}
