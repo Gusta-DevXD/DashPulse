@@ -328,16 +328,16 @@ Nas próximas vezes, basta `git push`.
 
 ### O que falta para o MVP (v0.1.0, primeira versão em uso)
 
-4. **Colocar no ar**: hospedagem da API e do banco, e-mail real, e backup agendado e copiado para fora do servidor. *Adiado até decidir a hospedagem: o código já está pronto para produção (Dockerfile, backup testado), e o desenvolvimento segue no passo 5.*
+4. **Colocar no ar**: hospedagem da API e do banco, e-mail real, e backup agendado e copiado para fora do servidor. *Fica para o final do projeto: o código já está pronto para produção (Dockerfile, backup testado), e o desenvolvimento segue nos passos abaixo.*
 
 A acessibilidade (RF44) vale desde a primeira tela.
 
 ### Depois do MVP
 
 5. ✅ **Férias, exames e alertas** (RF17 a RF20): concluído, veja a lista acima
-6. **Horas** (RF22 a RF25, RF28, RF29): faltas, ajustes e espelho de conferência já estão prontos (lista acima). Falta importar o arquivo do relógio (AFD) e gerar a planilha mensal em .xlsx, a partir de um AFD de amostra. O espelho oficial continua fora do sistema
+6. **Horas** (RF22 a RF25, RF28, RF29): faltas, ajustes e espelho de conferência já estão prontos (lista acima). Falta importar o arquivo do relógio (AFD) e gerar a planilha mensal em .xlsx, a partir de um AFD de amostra. *Também fica para o final do projeto.* O espelho oficial continua fora do sistema
 7. ✅ **Anexos** (RF14, comprovantes do RF28 e ASO): concluído, veja a lista acima
-8. **Conforme o uso mostrar**: solicitações e notificações do funcionário (RF43) e o que ficou de fora do dashboard: gráficos (RF09), aviso por e-mail (RF10) e últimas alterações (RF11). Os vales (RF33 a RF35), o histórico de cargos (RF16), o dashboard (RF07, RF08) e o acesso do funcionário (RF42) estão prontos, veja a lista acima
+8. **Solicitações e notificações do funcionário** (RF43): *em andamento.* Primeiro o pedido de férias, depois o envio de atestado. Conforme o uso mostrar, o que ficou de fora do dashboard: gráficos (RF09), aviso por e-mail (RF10) e últimas alterações (RF11). Os vales (RF33 a RF35), o histórico de cargos (RF16), o dashboard (RF07, RF08) e o acesso do funcionário (RF42) estão prontos, veja a lista acima
 
 ### A confirmar com a empresa
 
@@ -346,7 +346,6 @@ A acessibilidade (RF44) vale desde a primeira tela.
 3. Quem faz a folha de pagamento e o que precisa receber por mês
 4. Número de funcionários
 5. Se há sistema financeiro e acordo de banco de horas
-6. Se os funcionários vão entrar no sistema
 
 ---
 
