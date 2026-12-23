@@ -66,7 +66,7 @@ Migração só com tabelas novas. Tipo ou vale já usado num fechamento não é 
 - **Tipos de vale:** lista e formulário.
 - **Colaborador:** bloco "Vales", com os vigentes e o histórico.
 - **Vales do colaborador** (`/colaboradores/:id/vales`): o mesmo bloco numa tela própria, para o FINANCEIRO, que não abre o cadastro.
-- **CSV** feito no navegador, com nome, CPF, tipo, dias, faltas, valor, ajuste, total e data de pagamento. Textos que o Excel leria como fórmula são neutralizados.
+- **CSV** do mês fechado, feito no navegador, com nome, CPF, tipo, dias, faltas, valor, ajuste, total e data de pagamento. Textos que o Excel leria como fórmula são neutralizados.
 
 Os ajustes ficam só na tela até fechar: sair da página os descarta, com aviso.
 
