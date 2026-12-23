@@ -14,7 +14,7 @@ O sistema já sabe o horário de cada colaborador, os feriados, as férias, os a
 
 - **O vale é pago adiantado.** As faltas são descontadas no fechamento seguinte.
 - **Faltas contam por data de corte, não por mês.** Cada fechamento desconta as faltas desde o dia seguinte ao corte anterior até ontem. Se janeiro fecha em 28/12, uma falta em 30/12 entra no fechamento de fevereiro. No primeiro fechamento, contam desde o dia 1º do mês anterior ao do vale.
-- **Toda falta desconta**, até a justificada, nos tipos marcados com "desconta faltas". Só conta falta em dia de trabalho e dentro da vigência do vale.
+- **Toda falta desconta**, até a justificada, nos tipos marcados com "desconta faltas". Só conta falta em dia de trabalho e em que a pessoa tinha aquele tipo de vale. Se o valor mudou depois e o vale antigo já acabou, a falta sai do vale novo, uma vez só e pelo valor novo.
 - **Quem acessa:** ADMIN, RH e FINANCEIRO cadastram tipos, definem quem recebe e veem os meses. Só ADMIN e FINANCEIRO fecham, reabrem e marcam pagamento. GESTOR e FUNCIONARIO não acessam. O FINANCEIRO vê a quantidade de faltas, nunca o motivo.
 - **Auditoria (RF05):** toda criação, edição, exclusão, fechamento, reabertura e pagamento.
 
