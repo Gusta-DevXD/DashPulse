@@ -253,7 +253,7 @@ Arquivos modificados:
 - **Migrações Prisma 8 aplicadas** — tabelas `Usuario`, `Cargo`, `Colaborador`, `LogAuditoria` criadas
 - **Seed automatizado** — `npm run prisma:seed` cria usuário `admin@empresa.com` / `123456` (perfil ADMIN)
 - **Contrato Prisma 8 emitido** — `prisma/schema.json` e `prisma/schema.d.ts` gerados
-- Limite de 5 tentativas falhas de login a cada 15 minutos por IP
+- Limite de tentativas falhas de login a cada 15 minutos: 5 por conta em cada IP, 30 por IP e 20 por conta, somando todos os IPs
 - Validação das variáveis de ambiente e tratamento global de erros
 - Middlewares `autenticar` e `autorizar`, e a rota protegida `GET /api/auth/me`
 - Sessão com refresh token e `POST /api/auth/refresh` (RF02)
@@ -363,7 +363,7 @@ npm run start:dev
 | 5 | `400` | `{ "ok": false, "error": "Dados de entrada inválidos." }` |
 | 6 | `200` | `{ "ok": true, "data": { "id": 1, "email": "admin@empresa.com", "perfil": "ADMIN" } }` |
 
-Depois de 5 tentativas falhas em 15 minutos, o login responde `429`. Usuário desativado com a senha correta recebe `401` "Usuário inativo. Entre em contato com o administrador.".
+Depois de 5 tentativas falhas em 15 minutos na mesma conta, o login dela responde `429` naquele IP; os colegas continuam entrando. Usuário desativado com a senha correta recebe `401` "Usuário inativo. Entre em contato com o administrador.".
 
 **Usuário de teste padrão:**
 | Campo | Valor |

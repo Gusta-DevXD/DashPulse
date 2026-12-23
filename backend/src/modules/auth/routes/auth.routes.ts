@@ -1,6 +1,6 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import cookieParser from "cookie-parser";
-import { rateLimit } from "express-rate-limit";
+import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import { env } from "../../../config/env.js";
 import type { EnviadorEmail } from "../../../shared/email/enviador.js";
 import { AuthController } from "../controllers/auth.controller.js";
@@ -32,19 +32,25 @@ export function authRoutes(email: EnviadorEmail): Router {
 
   const controller = new AuthController(service, senhas);
 
-  // Só as tentativas que falham contam
+  // Só as tentativas que falham contam. A vaga é ocupada na chegada e volta no sucesso
   const opcoes = {
     windowMs: 15 * 60 * 1000,
     skipSuccessfulRequests: true,
+    // O 429 também devolve a vaga: nele, nenhuma senha foi testada
+    requestWasSuccessful: (_req: Request, res: Response) => res.statusCode < 400 || res.statusCode === 429,
     message: { ok: false, error: "Muitas tentativas. Tente novamente em 15 minutos." },
   };
-  const limitePorIp = rateLimit({ ...opcoes, limit: 5 });
-  // Freia quem tenta a senha de uma mesma conta a partir de vários IPs
-  const limitePorConta = rateLimit({
+  const conta = (req: Request) => String(req.body?.email ?? "").trim().toLowerCase();
+  // Quem erra a senha trava só a própria conta naquele IP, e não os colegas do escritório
+  const limitePorContaEIp = rateLimit({
     ...opcoes,
-    limit: 20,
-    keyGenerator: (req) => String(req.body?.email ?? "").trim().toLowerCase(),
+    limit: 5,
+    keyGenerator: (req) => `${ipKeyGenerator(req.ip ?? "")} ${conta(req)}`,
   });
+  // Freia quem testa senhas em muitas contas a partir de um IP
+  const limitePorIp = rateLimit({ ...opcoes, limit: 30 });
+  // Freia quem tenta a senha de uma mesma conta a partir de vários IPs
+  const limitePorConta = rateLimit({ ...opcoes, limit: 20, keyGenerator: conta });
 
   // Sem cookie não há token a adivinhar: é só alguém sem sessão abrindo o site, e não conta
   const limiteRefresh = rateLimit({ ...opcoes, limit: 30, skip: (req) => !req.cookies?.refreshToken });
@@ -52,11 +58,7 @@ export function authRoutes(email: EnviadorEmail): Router {
   // Pedido de link: conta toda tentativa, porque todas respondem 200
   const todas = { ...opcoes, skipSuccessfulRequests: false };
   const limiteEsqueciIp = rateLimit({ ...todas, limit: 10 });
-  const limiteEsqueciConta = rateLimit({
-    ...todas,
-    limit: 3,
-    keyGenerator: (req) => String(req.body?.email ?? "").trim().toLowerCase(),
-  });
+  const limiteEsqueciConta = rateLimit({ ...todas, limit: 3, keyGenerator: conta });
   const limiteDefinir = rateLimit({ ...opcoes, limit: 10 });
   // Freia quem, com a sessão de outra pessoa, tenta adivinhar a senha atual
   const limiteTrocar = rateLimit({ ...opcoes, limit: 5, keyGenerator: (req) => String(req.usuario!.id) });
@@ -67,7 +69,7 @@ export function authRoutes(email: EnviadorEmail): Router {
   router.post("/senha", autenticar, limiteTrocar, controller.trocarSenha.bind(controller));
 
   // Pública: é aqui que o usuário consegue o token
-  router.post("/login", limitePorIp, limitePorConta, controller.login.bind(controller));
+  router.post("/login", limitePorContaEIp, limitePorIp, limitePorConta, controller.login.bind(controller));
   // Pública: quem prova a identidade aqui é o cookie
   router.post("/refresh", limiteRefresh, controller.refresh.bind(controller));
 
