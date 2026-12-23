@@ -25,7 +25,7 @@ ABERTA ──> APROVADA   lança as férias na mesma transação
 - **Quem pede:** qualquer perfil ligado a um colaborador ativo. O colaborador sai do login, nunca da requisição.
 - **Quem responde:** ADMIN e RH, os mesmos que lançam férias. O GESTOR fica de fora porque o cadastro não diz quem é da equipe dele. Ninguém responde ao próprio pedido.
 - **Barra o pedido:** início antes de hoje ou a mais de um ano, menos de 5 dias (só CLT, art. 134), antes da admissão, ou datas com férias, afastamento, falta ou outro pedido aberto.
-- **Só avisa quem responde:** pedido acima do saldo, menos de 30 dias até o início (art. 135) ou início que já passou. A decisão é do RH.
+- **Só avisa quem responde:** pedido acima do saldo, menos de 30 dias até o início (art. 135), dias depois do prazo para conceder, pagos em dobro (art. 137), ou início que já passou. A decisão é do RH.
 - **Saldo:** o que a pessoa terá no dia do início, pela regra de `ferias.ts`. Estágio não tem saldo.
 - **Na aprovação** as datas são conferidas de novo. Se algo foi lançado no meio do caminho, responde 409 e o pedido continua aberto.
 - **Colaborador desativado:** o pedido aberto só pode ser recusado.

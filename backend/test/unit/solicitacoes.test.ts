@@ -41,6 +41,20 @@ describe("avaliação do pedido de férias", () => {
     assert.deepEqual(avaliarPedido(pedido({ inicio: "2026-07-01", fim: "2026-07-10" }), HOJE).avisos, []);
   });
 
+  it("avisa quantos dias passam do prazo para conceder, e serão pagos em dobro", () => {
+    const aviso = (dias: number) => `Dias pagos em dobro, por passarem do prazo de 09/01/2027: ${dias} (art. 137 da CLT).`;
+    // Termina no último dia do prazo: nada em dobro
+    assert.deepEqual(avaliarPedido(pedido({ inicio: "2026-12-31", fim: "2027-01-09" }), HOJE).avisos, []);
+    // De 10 a 14 já passou do prazo
+    assert.deepEqual(avaliarPedido(pedido({ inicio: "2027-01-05", fim: "2027-01-14" }), HOJE).avisos, [aviso(5)]);
+    // Todo depois do prazo: os dias continuam no saldo, junto com os do segundo período
+    const depois = { inicio: "2027-02-01", fim: "2027-02-10" };
+    assert.deepEqual(avaliarPedido(pedido(depois), HOJE), { saldo: 60, avisos: [aviso(10)] });
+    // Só 5 dias saem do período vencido; os outros 5 são do seguinte, que está no prazo
+    const ferias = [{ inicio: "2026-03-02", fim: "2026-03-26" }]; // 25 dias
+    assert.deepEqual(avaliarPedido(pedido({ ...depois, ferias }), HOJE), { saldo: 35, avisos: [aviso(5)] });
+  });
+
   it("avisa quando o início já passou sem resposta", () => {
     assert.deepEqual(avaliarPedido(pedido({ inicio: "2026-05-20", fim: "2026-06-05" }), HOJE).avisos, ["O início já passou."]);
   });
