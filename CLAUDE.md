@@ -2,7 +2,7 @@
 
 Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar neste repositório.
 
-O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores, exames e férias/afastamentos, além das faltas, a lista de pendências e o ponto (marcações, horários, feriados, espelho e banco de horas), as reuniões, o calendário e os anexos; o frontend tem login, sessão, logout, página inicial, menu por perfil e as telas de usuários, senha, cargos, colaboradores, exames, férias, faltas, pendências, ponto, reuniões, o calendário e os anexos. Os demais módulos de negócio ainda não foram implementados.
+O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores, exames e férias/afastamentos, além das faltas, a lista de pendências e o ponto (marcações, horários, feriados, espelho e banco de horas), as reuniões, o calendário e os anexos; o frontend tem login, sessão, logout, página inicial com o dashboard de cada perfil, menu por perfil e as telas de usuários, senha, cargos, colaboradores, exames, férias, faltas, pendências, ponto, reuniões, o calendário e os anexos. Os demais módulos de negócio ainda não foram implementados.
 
 ## Documentação
 
@@ -19,7 +19,7 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 - `docs/READMEpendencia.md`: vencimentos de exames, experiência, férias e estágio, calculados a cada consulta; exames só para ADMIN e RH.
 - `docs/READMEcolaborador.md`: rotas, campos, regra do estágio, importação por planilha e limitações do CRUD de colaboradores.
 - `docs/READMEponto.md`: marcações, horários, feriados, espelho e banco de horas (RF21–RF27): regra de cálculo, rotas e limitações.
-- `docs/READMEcalendario.md`: calendário da tela inicial e reuniões: rotas, o que cada perfil vê e limitações.
+- `docs/READMEcalendario.md`: tela inicial (dashboard e calendário) e reuniões: rotas, o que cada perfil vê e limitações.
 - `docs/READMEbackup.md`: backup criptografado do banco, teste e restauração.
 - `docs/READMEvercel.md`: ambiente de teste na Vercel + Supabase: arquitetura, variáveis, limitações e o que fazer antes de dados reais.
 
@@ -177,6 +177,7 @@ src/
 - Telas chamam a API por `chamarApi`, que envia o token e, após um 401, renova a sessão e repete a chamada uma vez.
 - Tela nova: entra em `PAGINAS` (`paginas.ts`, com os mesmos perfis da rota da API) e em `telas` (`App.tsx`). O menu e `podeAlterar` só organizam a interface: quem barra o acesso é a API.
 - A validação do formulário só antecipa os erros comuns; a mensagem da API é mostrada na tela. Campos usam o `Campo`, que liga rótulo, dica e erro (RF44).
+- O dashboard (`components/Painel.tsx`) só usa rotas que já existem. Cartão novo: nome e tela em `CARTOES`, perfis em `POR_PERFIL` (`painel.ts`) e o valor em `conteudos` (`Painel.tsx`).
 - O filtro e a página da lista de colaboradores ficam no endereço (`filtroColaboradores.ts`).
 - A importação de colaboradores lê o CSV no navegador (`importacao.ts`) e envia JSON. A única rota que recebe arquivo é `POST /api/anexos` (`express.raw`, até 3 MB).
 - O token de acesso fica só na memória; não use `localStorage`. A renovação é uma por vez, inclusive entre abas (`navigator.locks`), e o logout avisa as outras abas (`BroadcastChannel`).

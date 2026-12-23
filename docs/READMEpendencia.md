@@ -2,7 +2,7 @@
 
 Última parte do passo 5 do roteiro (RF20). Uma lista do que vence ou já venceu entre os colaboradores ativos: exames, fim da experiência, prazo das férias e fim do estágio. Não grava nada: tudo é calculado a cada consulta, a partir dos cadastros de colaboradores, exames e ausências.
 
-> **Status:** implementado, sem migração. Avisos por e-mail ou na tela inicial (RF10) ficam para depois.
+> **Status:** implementado, sem migração. As primeiras da lista aparecem na tela inicial (RF10, veja `READMEcalendario.md`); o aviso por e-mail fica para depois.
 
 ## Rota e permissões
 
@@ -49,7 +49,7 @@ A regra pura fica em `src/shared/regras/pendencias.ts` (`montarPendencias`); o r
 
 ## Limitações conhecidas
 
-- Sem aviso ativo: ninguém é notificado, é preciso abrir a tela (RF10, RF20 por e-mail).
+- Sem aviso por e-mail: só quem entra no sistema vê (RF10, RF20).
 - A experiência considera sempre 45 + 45 dias: outro prazo combinado no contrato não é conhecido pelo sistema.
 - Herda as limitações das férias: afastamentos longos não mudam o período (`READMEferias.md`).
 - Exames pendentes (sem data de realização) não aparecem: a lista olha só vencimentos.

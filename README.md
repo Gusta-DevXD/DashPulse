@@ -18,9 +18,10 @@ Sistema web de gestão de **RH e financeiro** para empresas, com acesso por perf
 - **Anexos:** contrato e documentos do colaborador, comprovante da falta e ASO, em PDF, JPEG ou PNG de até 3 MB (só Admin e RH).
 - **Pendências:** exames, fim da experiência, prazo das férias e fim do estágio que vencem nos próximos dias.
 - **Ponto:** marcações lançadas à mão, horários, feriados, espelho e banco de horas.
+- **Dashboard:** na tela inicial, os indicadores de cada perfil, o que precisa de atenção e os próximos 7 dias.
 - **Calendário e reuniões:** o mês na tela inicial, conforme o perfil, e reuniões com convidados.
 
-Vales e dashboard estão no [roteiro](docs/readmeDashPulse.md).
+O que falta, como os vales, está no [roteiro](docs/readmeDashPulse.md).
 
 ## Tecnologias
 
@@ -144,7 +145,7 @@ O `backup.env`, também fora do repositório, tem a `DATABASE_URL` e a `BACKUP_S
 | Anexos | [READMEanexo.md](docs/READMEanexo.md) |
 | Pendências | [READMEpendencia.md](docs/READMEpendencia.md) |
 | Ponto e banco de horas | [READMEponto.md](docs/READMEponto.md) |
-| Calendário e reuniões | [READMEcalendario.md](docs/READMEcalendario.md) |
+| Tela inicial, calendário e reuniões | [READMEcalendario.md](docs/READMEcalendario.md) |
 | Backup e restauração | [READMEbackup.md](docs/READMEbackup.md) |
 | Ambiente de teste (Vercel + Supabase) | [READMEvercel.md](docs/READMEvercel.md) |
 
