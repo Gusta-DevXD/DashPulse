@@ -6,6 +6,7 @@ import { buscarMeuBanco } from '../api/horas'
 import { listarMinhasPendencias } from '../api/meu'
 import { listarPendencias, type Pendencia } from '../api/pendencias'
 import { CARTAO, ERRO, ETIQUETA, FOCO } from '../estilos'
+import { manterFoco } from '../foco'
 import { data, hojeLocal, quandoVence } from '../formato'
 import { podeAlterar } from '../paginas'
 import { avisoDoBanco, cartoesDe, foraEm, juntarMeses, mesesDe, PRAZO, proximosDias, resumoPendencias, type Cartao, type TipoCartao } from '../painel'
@@ -78,7 +79,14 @@ function CartaoResumo({ cartao, conteudo }: { cartao: Cartao; conteudo: Conteudo
         <div className="p-4">
           {corpo}
           {erro && aoTentar && (
-            <button type="button" onClick={aoTentar} className={`mt-1 min-h-11 cursor-pointer text-sm ${LINK}`}>
+            <button
+              type="button"
+              onClick={(e) => {
+                manterFoco(e.currentTarget)
+                aoTentar()
+              }}
+              className={`mt-1 min-h-11 cursor-pointer text-sm ${LINK}`}
+            >
               Tentar novamente
             </button>
           )}
