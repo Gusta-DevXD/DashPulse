@@ -1,8 +1,8 @@
 # Faltas
 
-Primeira parte do passo 6 do roteiro (RF28, sem o anexo do comprovante). Registra os dias em que um colaborador faltou, com ou sem justificativa, e usa as faltas injustificadas para reduzir as férias (CLT, art. 130). Quem criou, editou ou excluiu fica registrado (RF05).
+Primeira parte do passo 6 do roteiro (RF28). Registra os dias em que um colaborador faltou, com ou sem justificativa, e usa as faltas injustificadas para reduzir as férias (CLT, art. 130). Quem criou, editou ou excluiu fica registrado (RF05).
 
-> **Status:** implementado. Migração `20261221T1721_faltas`, que cria a tabela `Falta`. O comprovante (atestado em arquivo) fica para o passo 7, com as regras da LGPD para dado de saúde.
+> **Status:** implementado. Migração `20261221T1721_faltas`, que cria a tabela `Falta`. O comprovante (atestado em arquivo) é um [anexo](READMEanexo.md).
 
 ## Rotas e permissões
 
@@ -66,7 +66,6 @@ O direito reduzido vira o saldo do período, e o prazo para começar as férias 
 
 ## Limitações conhecidas
 
-- **Sem comprovante:** o atestado em arquivo vem no passo 7. Por enquanto, só a marca "justificada" e o motivo.
 - **Meia falta, atraso e horas** não existem: a falta é sempre um dia inteiro. As horas vêm com a importação do relógio.
 - **Falta e feriado ou folga** não são conferidos: o sistema não conhece a escala de cada pessoa. Quem lança é o RH.
 - O formulário carrega no máximo 100 colaboradores ativos, e a lista não é paginada.
@@ -76,4 +75,4 @@ O direito reduzido vira o saldo do período, e o prazo para começar as férias 
 1. **`justificada` em vez de um tipo "atestado".** O que importa para a lei é se a falta conta ou não para as férias.
 2. **Um dia por falta,** com uma restrição única por colaborador e data. Facilita contar e filtrar.
 3. **Falta e ausência não se misturam.** Quem está de férias ou afastado não falta: a conferência vale nos dois módulos.
-4. **O motivo fica escondido do GESTOR,** como nas férias. Excluir apaga a linha, e a auditoria guarda a falta como estava (`{ anterior }`).
+4. **O motivo fica escondido do GESTOR,** como nas férias. Excluir apaga a linha, e a auditoria guarda a falta como estava (`{ anterior }`). Excluir apaga também os anexos, e trocar o colaborador leva os anexos junto.

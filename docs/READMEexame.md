@@ -52,17 +52,16 @@ Calculado a cada consulta, em `src/shared/regras/exame.ts`, e nunca gravado:
 
 ## Telas
 
-**Recursos humanos > Exames e ASO**, só para ADMIN e RH: lista com filtro de status (que fica no endereço), cadastro, edição e exclusão com confirmação. O formulário oferece os colaboradores ativos; na edição, o colaborador desativado de um exame antigo continua na lista.
+**Recursos humanos > Exames e ASO**, só para ADMIN e RH: lista com filtro de status (que fica no endereço), cadastro, edição e exclusão com confirmação. O formulário oferece os colaboradores ativos; na edição, o colaborador desativado de um exame antigo continua na lista. Na edição, o bloco **ASO** guarda o arquivo ([anexos](READMEanexo.md)).
 
 ## Limitações conhecidas
 
 - O formulário carrega no máximo 100 colaboradores ativos (o limite de uma página da API). Com mais gente, é preciso trocar a lista por uma busca.
 - A lista de exames não é paginada.
-- Sem anexo do ASO: os anexos são o passo 7 do roteiro, com as regras da LGPD para dados de saúde.
 - O sistema não sugere o vencimento pela periodicidade da NR-7: quem cadastra informa a data.
 
 ## Decisões
 
-1. **Só datas, sem resultado clínico.** Para alertar vencimentos, as datas bastam, e assim o sistema guarda menos dado sensível.
+1. **Nos campos, só datas, sem resultado clínico.** Para alertar vencimentos, as datas bastam. O ASO em arquivo, se anexado, é restrito a ADMIN e RH, com download auditado.
 2. **Status calculado, não gravado:** não fica desatualizado com a passagem dos dias e não precisa de rotina agendada.
-3. **Excluir apaga a linha.** A auditoria guarda o exame como estava (`{ anterior }`), como em cargos.
+3. **Excluir apaga a linha.** A auditoria guarda o exame como estava (`{ anterior }`), como em cargos. Os anexos do exame são apagados junto.

@@ -93,6 +93,10 @@ O navegador lê o CSV e envia JSON para a API:
 
 Cada item tem os mesmos campos do `POST`. A resposta é `{ importados, erros: [{ indice, mensagem }] }`, com `indice` contado a partir de 0. Com algum erro, ou com `confirmar: false`, `importados` é 0 e nada é gravado. Na auditoria, cada pessoa tem o próprio registro, com `detalhes: { "origem": "importacao" }`.
 
+## Documentos
+
+Contrato e documentos (RF14) são [anexos](READMEanexo.md), na tela de edição.
+
 ## Limitações conhecidas
 
 - O limite de 2 anos de estágio não é verificado, porque há exceção (pessoa com deficiência) que o sistema não registra.
@@ -108,7 +112,6 @@ Cada item tem os mesmos campos do `POST`. A resposta é `{ importados, erros: [{
 
 ## Fora do escopo
 
-- Anexos (RF14)
 - Vínculo com o usuário de login
 - Acesso do funcionário aos próprios dados (RF42)
 - Histórico de salário

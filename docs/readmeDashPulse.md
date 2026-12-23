@@ -316,10 +316,11 @@ Nas próximas vezes, basta `git push`.
 - ✅ **Importação de colaboradores** por planilha CSV, veja [READMEcolaborador.md](READMEcolaborador.md)
 - ✅ **Exames e ASO** (RF18, RF19), só para ADMIN e RH, veja [READMEexame.md](READMEexame.md)
 - ✅ **Férias e afastamentos** (RF17), com o prazo das férias de cada período, veja [READMEferias.md](READMEferias.md)
-- ✅ **Faltas** (RF28, sem o anexo do comprovante), que reduzem as férias, veja [READMEfalta.md](READMEfalta.md)
+- ✅ **Faltas** (RF28), que reduzem as férias, veja [READMEfalta.md](READMEfalta.md)
 - ✅ **Pendências** (RF20): vencimentos de exames, experiência, férias e estágio, veja [READMEpendencia.md](READMEpendencia.md)
 - ✅ **Ponto** (RF21 a RF27): marcações lançadas à mão, horários, feriados, espelho de horas e banco de horas, com telas e "Meu ponto" para qualquer perfil. Ainda sem a importação do relógio (RF25) e sem a planilha mensal (RF29), veja [READMEponto.md](READMEponto.md)
 - ✅ **Calendário e reuniões** (RF39 em parte, RF40 sem lembretes), veja [READMEcalendario.md](READMEcalendario.md)
+- ✅ **Anexos** (RF14, comprovante do RF28 e ASO), só para ADMIN e RH, veja [READMEanexo.md](READMEanexo.md)
 
 ### O que falta para o MVP (v0.1.0, primeira versão em uso)
 
@@ -331,7 +332,7 @@ A acessibilidade (RF44) vale desde a primeira tela.
 
 5. ✅ **Férias, exames e alertas** (RF17 a RF20): concluído, veja a lista acima
 6. **Horas** (RF22 a RF25, RF28, RF29): faltas, ajustes e espelho de conferência já estão prontos (lista acima). Falta importar o arquivo do relógio (AFD) e gerar a planilha mensal em .xlsx, a partir de um AFD de amostra. O espelho oficial continua fora do sistema
-7. **Anexos** (RF14, comprovantes do RF28 e ASO), com as regras da LGPD para dados de saúde. *Em andamento: veja [a especificação](superpowers/specs/2026-12-23-anexos-design.md)*
+7. ✅ **Anexos** (RF14, comprovantes do RF28 e ASO): concluído, veja a lista acima
 8. **Conforme o uso mostrar**: vales (RF33 a RF35), dashboard (RF07 a RF11), histórico de cargos (RF16) e acesso do funcionário (RF42, RF43)
 
 ### A confirmar com a empresa
