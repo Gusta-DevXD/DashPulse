@@ -27,7 +27,10 @@ import Inicio from './pages/Inicio'
 import Login from './pages/Login'
 import Marcacoes from './pages/Marcacoes'
 import MeusDados from './pages/MeusDados'
+import MinhasSolicitacoes from './pages/MinhasSolicitacoes'
 import Pendencias from './pages/Pendencias'
+import SolicitacaoForm from './pages/SolicitacaoForm'
+import Solicitacoes from './pages/Solicitacoes'
 import TiposVale from './pages/TiposVale'
 import TipoValeForm from './pages/TipoValeForm'
 import TrocarSenha from './pages/TrocarSenha'
@@ -107,6 +110,7 @@ export default function App() {
     '/colaboradores': <Colaboradores podeAlterar={podeAlterar(usuario.perfil)} podeVerVales={podeVerVales(usuario.perfil)} />,
     '/exames': <Exames />,
     '/ausencias': <Ausencias podeAlterar={podeAlterar(usuario.perfil)} />,
+    '/solicitacoes': <Solicitacoes />,
     '/faltas': <Faltas podeAlterar={podeAlterar(usuario.perfil)} />,
     '/espelho': <EspelhoPonto equipe podeAlterar={podeAlterar(usuario.perfil)} />,
     '/meu-ponto': <EspelhoPonto equipe={false} podeAlterar={false} />,
@@ -117,6 +121,7 @@ export default function App() {
     '/tipos-vale': <TiposVale />,
     '/usuarios': <Usuarios />,
     '/meus-dados': <MeusDados />,
+    '/minhas-solicitacoes': <MinhasSolicitacoes />,
     '/trocar-senha': <TrocarSenha />,
   }
 
@@ -127,6 +132,8 @@ export default function App() {
         {paginasDe(usuario.perfil).map(({ caminho }) => (
           <Route key={caminho} path={caminho} element={telas[caminho]} />
         ))}
+        {/* Qualquer perfil pede as próprias férias */}
+        <Route path="/minhas-solicitacoes/nova" element={<SolicitacaoForm />} />
         {podeAlterar(usuario.perfil) && (
           <>
             <Route path="/cargos/novo" element={<CargoForm />} />
