@@ -10,6 +10,7 @@ Primeiro módulo de negócio do DashPulse (RF15), protegido por login e perfil, 
 |---|---|---|
 | `GET /api/cargos` | ADMIN, RH, FINANCEIRO, GESTOR | 200 |
 | `GET /api/cargos/:id` | ADMIN, RH, FINANCEIRO, GESTOR | 200, 404 |
+| `GET /api/cargos/:id/historico` | ADMIN, RH | 200, 400, 404 |
 | `POST /api/cargos` | ADMIN, RH | 201, 400, 409 (nome repetido) |
 | `PUT /api/cargos/:id` | ADMIN, RH | 200, 400, 404, 409 (nome repetido ou carga acima de 30h com estagiário ativo) |
 | `DELETE /api/cargos/:id` | ADMIN, RH | 200, 404, 409 (há colaborador no cargo, ativo ou não) |
@@ -37,17 +38,45 @@ Exemplo de corpo para `POST` e `PUT`:
 
 O `PUT` substitui o cargo inteiro: sem `descricao`, a descrição atual é apagada.
 
+## Histórico de alterações (RF16)
+
+A tela de edição do cargo mostra o que mudou, quando e quem mudou, da alteração mais nova para a mais antiga. Só `ADMIN` e `RH` veem.
+
+Não há tabela própria: o histórico é lido da `LogAuditoria`. Cada edição guarda como o cargo estava antes; o "depois" é o "antes" da edição seguinte ou, na mais recente, o cargo atual. A regra fica em `src/shared/regras/historico-cargo.ts`.
+
+Resposta de `GET /api/cargos/:id/historico`:
+
+```json
+{
+  "ok": true,
+  "data": [
+    {
+      "quando": "2026-12-23T17:10:00.000Z",
+      "autor": "rh@empresa.com",
+      "acao": "EDITAR",
+      "mudancas": [{ "campo": "salarioReferencia", "de": "3200.00", "para": "3500.00" }]
+    },
+    { "quando": "2026-12-18T14:30:00.000Z", "autor": "admin@empresa.com", "acao": "CRIAR", "mudancas": [] }
+  ]
+}
+```
+
+- Salvar sem mudar nada fica na auditoria, mas não aparece no histórico.
+- Edições gravadas antes de a auditoria guardar o valor anterior vêm com `mudancas: null` e aparecem como "Alterado (sem detalhes)".
+
 ## Limitações conhecidas
 
 - O nome único diferencia maiúsculas: "Analista" e "analista" são dois cargos.
 - Um caractere invisível no meio do nome é aceito, então dois cargos podem parecer iguais na tela.
 - O `id` na URL aceita formas como `0x1` e `1e0`, lidas como `1`.
+- O histórico de um cargo excluído continua na auditoria, mas não aparece em nenhuma tela. Não há paginação.
+- Na tela, a mudança de descrição aparece só como "Descrição alterada", sem o texto anterior.
 
 ## Decisões
 
 1. **Excluir apaga a linha**, mas só se nenhum colaborador usar o cargo. O registro da exclusão fica na auditoria.
 2. **A alteração e o registro na auditoria vão na mesma transação:** ou os dois são gravados, ou nenhum.
-3. **A auditoria guarda quem, o quê e quando** (`CRIAR`, `EDITAR`, `EXCLUIR`). Na edição e na exclusão, `detalhes` guarda a linha como estava (`{ anterior }`). Uma tela de histórico é o RF16, da Fase 2.
+3. **A auditoria guarda quem, o quê e quando** (`CRIAR`, `EDITAR`, `EXCLUIR`). Na edição e na exclusão, `detalhes` guarda a linha como estava (`{ anterior }`). É dela que sai o histórico (RF16).
 
 ## Etapas
 
@@ -82,4 +111,3 @@ Cada etapa é um commit e compila sozinha.
 ## Fora do escopo
 
 - Paginação
-- Histórico dos valores alterados (RF16)

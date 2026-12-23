@@ -11,7 +11,7 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 - `docs/READMELogin.md`: como o login foi implementado, passo a passo, com os casos de teste manual.
 - `docs/READMEmiddleware.md`: `autenticar` / `autorizar`, as decisões deles e como proteger uma rota.
 - `docs/READMEusuario.md`: usuários, links de senha, primeiro admin e e-mail.
-- `docs/READMEcargo.md`: rotas, campos e limitações do CRUD de cargos.
+- `docs/READMEcargo.md`: rotas, campos, histórico de alterações e limitações do CRUD de cargos.
 - `docs/READMEexame.md`: exames e ASO: rotas, status calculado e por que só ADMIN e RH acessam.
 - `docs/READMEferias.md`: férias e afastamentos: rotas, sobreposição, regra do período concessivo e limitações.
 - `docs/READMEfalta.md`: faltas (RF28): rotas, conflito com férias e como reduzem as férias (art. 130).

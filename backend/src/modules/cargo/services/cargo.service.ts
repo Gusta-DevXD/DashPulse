@@ -1,6 +1,7 @@
 import { AppError } from "../../../shared/errors/app-error.js";
 import { VE_DADOS_RESTRITOS } from "../../../shared/regras/acesso.js";
 import { CARGA_MAXIMA_ESTAGIO } from "../../../shared/regras/estagio.js";
+import { montarHistorico, type EntradaHistorico } from "../../../shared/regras/historico-cargo.js";
 import { IdSchema } from "../../../shared/validation/id.js";
 import { CargoSchema, type CargoInput } from "../dto/cargo.dto.js";
 import type { Perfil } from "../../auth/interfaces/auth.interfaces.js";
@@ -24,6 +25,14 @@ export class CargoService implements ICargoService {
     const cargo = await this.cargoRepository.buscarPorId(this.validarId(id));
     if (!cargo) throw this.naoEncontrado();
     return this.ocultarSalario(cargo, perfil);
+  }
+
+  // Lê o cargo antes da auditoria: uma edição feita no meio só fica de fora até a próxima leitura
+  async historico(id: unknown): Promise<EntradaHistorico[]> {
+    const cargoId = this.validarId(id);
+    const cargo = await this.cargoRepository.buscarPorId(cargoId);
+    if (!cargo) throw this.naoEncontrado();
+    return montarHistorico(cargo, await this.cargoRepository.historico(cargoId));
   }
 
   async criar(dados: unknown, usuarioId: number): Promise<Cargo> {

@@ -25,7 +25,7 @@ const novoColaborador = (cargoId: number, troca: object = {}) =>
 
 describe("cargos: acesso", () => {
   it("todas as rotas exigem token", async () => {
-    const rotas = [["GET", ""], ["GET", "/1"], ["POST", ""], ["PUT", "/1"], ["DELETE", "/1"]] as const;
+    const rotas = [["GET", ""], ["GET", "/1"], ["POST", ""], ["PUT", "/1"], ["DELETE", "/1"], ["GET", "/1/historico"]] as const;
     for (const [metodo, caminho] of rotas) {
       const r = await api.pedir(`/api/cargos${caminho}`, { metodo });
       assert.equal(r.status, 401, `${metodo} ${caminho}`);
@@ -162,5 +162,34 @@ describe("cargos: auditoria", () => {
       { ...base, acao: "EDITAR", detalhes: { anterior: cargo } },
       { ...base, acao: "EXCLUIR", detalhes: { anterior: editado } },
     ]);
+  });
+});
+
+describe("cargos: histórico", () => {
+  it("mostra o que mudou e quem mudou, sem a edição que não mudou nada", async () => {
+    const cargo = await novoCargo();
+    const corpo = dadosCargo({ salarioReferencia: 4000 });
+    await pedir(`/${cargo.id}`, { metodo: "PUT", corpo });
+    await pedir(`/${cargo.id}`, { metodo: "PUT", corpo }); // igual: não aparece
+
+    const r = await pedir(`/${cargo.id}/historico`);
+    assert.equal(r.status, 200);
+    assert.deepEqual(
+      r.corpo.data.map(({ quando: _, ...entrada }: { quando: string }) => entrada),
+      [
+        { autor: "admin@empresa.com", acao: "EDITAR", mudancas: [{ campo: "salarioReferencia", de: "3500.00", para: "4000.00" }] },
+        { autor: "admin@empresa.com", acao: "CRIAR", mudancas: [] },
+      ],
+    );
+  });
+
+  it("só ADMIN e RH consultam, e cargo que não existe dá 404", async () => {
+    const { id } = await novoCargo();
+    for (const perfil of PERFIS) {
+      const { token } = perfil === "ADMIN" ? admin : await logar(api, perfil);
+      const esperado = perfil === "ADMIN" || perfil === "RH" ? 200 : 403;
+      assert.equal((await pedir(`/${id}/historico`, { token })).status, esperado, perfil);
+    }
+    assert.equal((await pedir("/999/historico")).status, 404);
   });
 });

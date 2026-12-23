@@ -5,6 +5,7 @@ import { buscarCargo, criarCargo, editarCargo, excluirCargo } from '../api/cargo
 import { camposDe, CARGO_VAZIO, validarCargo, type CamposCargo, type ErrosCargo } from '../cargoForm'
 import Campo from '../components/Campo'
 import Falha from '../components/Falha'
+import HistoricoCargo from '../components/HistoricoCargo'
 import { BOTAO, BOTAO_PERIGO, BOTAO_SECUNDARIO, ERRO, FOCO } from '../estilos'
 
 const mensagemDe = (falha: unknown) => (falha instanceof ApiError ? falha.message : 'Algo deu errado. Tente novamente.')
@@ -112,6 +113,9 @@ export default function CargoForm() {
           </div>
         </form>
       )}
+
+      {/* Quem chega aqui é ADMIN ou RH, os mesmos da rota */}
+      {id && campos && <HistoricoCargo id={id} />}
 
       {/* Excluir pede confirmação na própria página */}
       {id && campos && (

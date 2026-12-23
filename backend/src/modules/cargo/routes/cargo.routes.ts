@@ -20,6 +20,8 @@ export function cargoRoutes(cargoService?: ICargoService): Router {
   // Toda rota daqui passa primeiro pelo autenticar, depois pelo perfil
   router.get("/", autenticar, podeConsultar, controller.listar.bind(controller));
   router.get("/:id", autenticar, podeConsultar, controller.buscarPorId.bind(controller));
+  // Mostra o e-mail de quem editou: só quem altera cargos
+  router.get("/:id/historico", autenticar, podeAlterar, controller.historico.bind(controller));
   router.post("/", autenticar, podeAlterar, controller.criar.bind(controller));
   router.put("/:id", autenticar, podeAlterar, controller.editar.bind(controller));
   router.delete("/:id", autenticar, podeAlterar, controller.excluir.bind(controller));

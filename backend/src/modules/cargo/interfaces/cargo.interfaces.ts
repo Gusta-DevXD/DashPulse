@@ -1,5 +1,6 @@
 import type { Perfil } from "../../auth/interfaces/auth.interfaces.js";
 import type { CargoInput } from "../dto/cargo.dto.js";
+import type { EntradaHistorico, RegistroCargo } from "../../../shared/regras/historico-cargo.js";
 
 // Cargo como a API devolve
 export interface Cargo {
@@ -24,6 +25,7 @@ export interface ICargoRepository {
   criar(dados: CargoInput, usuarioId: number): Promise<Cargo>;
   editar(id: number, dados: CargoInput, usuarioId: number, validarEstagiarios: ValidarEstagiarios): Promise<Cargo | null>; // null = não existe
   excluir(id: number, usuarioId: number): Promise<boolean>; // false = não existe
+  historico(id: number): Promise<RegistroCargo[]>; // do mais antigo para o mais novo
 }
 
 // Regras de negócio. id e dados são "unknown" porque vêm da requisição
@@ -34,4 +36,5 @@ export interface ICargoService {
   criar(dados: unknown, usuarioId: number): Promise<Cargo>;
   editar(id: unknown, dados: unknown, usuarioId: number): Promise<Cargo>;
   excluir(id: unknown, usuarioId: number): Promise<void>;
+  historico(id: unknown): Promise<EntradaHistorico[]>;
 }
