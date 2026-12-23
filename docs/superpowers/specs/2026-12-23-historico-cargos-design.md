@@ -29,8 +29,8 @@ Na tela do cargo, mostrar o que mudou, quando e quem mudou.
 ```text
 Histórico de alterações
 Quando            Quem             O que mudou
-23/12 14:10       rh@empresa.com   Salário: R$ 3.200,00 → R$ 3.500,00
-20/12 09:02       admin@...        Carga: 40 h → 44 h; Descrição alterada
+23/12 14:10       rh@empresa.com   Salário: de R$ 3.200,00 para R$ 3.500,00
+20/12 09:02       admin@...        Carga: de 40 h para 44 h; Descrição alterada
 18/12 11:30       admin@...        Cargo criado
 ```
 

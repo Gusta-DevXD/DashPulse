@@ -1,6 +1,7 @@
 import { registrarAuditoria } from "../../../shared/database/auditoria.js";
 import { pool } from "../../../shared/database/pool.js";
 import { emTransacao } from "../../../shared/database/transacao.js";
+import type { RegistroCargo } from "../../../shared/regras/historico-cargo.js";
 import type { CargoInput } from "../dto/cargo.dto.js";
 import type { Cargo, ICargoRepository, ValidarEstagiarios } from "../interfaces/cargo.interfaces.js";
 
@@ -18,6 +19,18 @@ export class CargoRepository implements ICargoRepository {
   async buscarPorId(id: number): Promise<Cargo | null> {
     const { rows } = await pool.query<Cargo>(`SELECT ${COLUNAS} FROM "Cargo" WHERE id = $1`, [id]);
     return rows[0] ?? null;
+  }
+
+  // O JOIN traz o e-mail de quem fez (usuário nunca é excluído, só inativado)
+  async historico(id: number): Promise<RegistroCargo[]> {
+    const { rows } = await pool.query<RegistroCargo>(
+      `SELECT l.acao, l."criadoEm" AS quando, u.email AS autor, l.detalhes->'anterior' AS anterior
+         FROM "LogAuditoria" l JOIN "Usuario" u ON u.id = l."usuarioId"
+        WHERE l.entidade = 'Cargo' AND l."entidadeId" = $1 AND l.acao IN ('CRIAR', 'EDITAR')
+        ORDER BY l.id`,
+      [id],
+    );
+    return rows;
   }
 
   async criar(dados: CargoInput, usuarioId: number): Promise<Cargo> {

@@ -17,6 +17,7 @@ function montar(trocas: Partial<ICargoRepository> = {}) {
     async criar() { return CARGO; },
     async editar() { return CARGO; },
     async excluir() { return true; },
+    async historico() { return []; },
     ...trocas,
   };
   return new CargoService(repository);

@@ -17,6 +17,11 @@ export class CargoController {
     return res.status(200).json({ ok: true, data: cargo });
   }
 
+  async historico(req: Request, res: Response): Promise<Response> {
+    const historico = await this.cargoService.historico(req.params.id);
+    return res.status(200).json({ ok: true, data: historico });
+  }
+
   async criar(req: Request, res: Response): Promise<Response> {
     const cargo = await this.cargoService.criar(req.body, req.usuario!.id);
     return res.status(201).json({ ok: true, data: cargo });
