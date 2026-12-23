@@ -113,5 +113,4 @@ Contrato e documentos (RF14) são [anexos](READMEanexo.md), na tela de edição.
 ## Fora do escopo
 
 - Vínculo com o usuário de login
-- Acesso do funcionário aos próprios dados (RF42)
 - Histórico de salário

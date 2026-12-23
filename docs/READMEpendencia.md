@@ -10,7 +10,7 @@
 |---|---|---|
 | `GET /api/pendencias?dias=` | ADMIN, RH, GESTOR, FINANCEIRO | 200, 400 |
 
-Sem token a resposta é `401`. O FUNCIONARIO recebe `403`.
+Sem token a resposta é `401`. O FUNCIONARIO recebe `403`: os vencimentos dele, inclusive o do próprio exame, saem em `GET /api/meu/pendencias` (`READMEfuncionario.md`).
 
 - `dias` vai de 1 a 365, com padrão 60: até quantos dias à frente procurar. O que já venceu sempre aparece, se ainda estiver pendente.
 - **Exames só saem para ADMIN e RH**, os mesmos perfis da tela de exames: o vencimento de um ASO é ligado à saúde (LGPD). GESTOR e FINANCEIRO recebem a lista sem eles.

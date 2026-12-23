@@ -21,7 +21,7 @@ No topo da tela inicial ficam os cartões, "Precisa de atenção" e "Próximos 7
 - O cartão só tem link se o perfil abre a tela (`paginas.ts`).
 - O que vence hoje conta em "Vencem em 30 dias", não em "Vencidas".
 - "Fora hoje" são as férias e os afastamentos que incluem hoje. Falta não conta.
-- "Precisa de atenção" mostra até 5 pendências, as vencidas primeiro. O FUNCIONARIO não tem esse bloco.
+- "Precisa de atenção" mostra até 5 pendências, as vencidas primeiro. O FUNCIONARIO, no lugar, vê "Minhas pendências", só as próprias (`READMEfuncionario.md`).
 - "Próximos 7 dias" vai de hoje a hoje + 6: reuniões, feriados e as férias e afastamentos que começam no período. Vencimento de exame fica só em "Precisa de atenção", para ADMIN e RH.
 - Cada bloco carrega e falha sozinho.
 - Sem colaborador ligado, sem início do controle ou sem horário, o cartão do banco de horas explica, em vez de mostrar zero.
