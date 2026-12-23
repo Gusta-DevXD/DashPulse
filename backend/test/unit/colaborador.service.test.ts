@@ -79,6 +79,18 @@ describe("ColaboradorService", () => {
     await assert.rejects(montar({ carga: null }).criar(DADOS, 1), { status: 400, codigo: "CARGO_INVALIDO" });
   });
 
+  it("não deixa bloquear o próprio login, nem o de um administrador sem ser um", async () => {
+    const desativar = (proprio: boolean, perfil: "ADMIN" | "FUNCIONARIO", autorEhAdmin: boolean) =>
+      montar({}, {
+        async alterarStatus(_id, _ativo, _usuario, _validar, conferir) { conferir({ proprio, perfil, autorEhAdmin }); return BIA; },
+      }).alterarStatus("1", { ativo: false }, 1);
+
+    await assert.rejects(desativar(true, "ADMIN", true), { status: 409, codigo: "PROPRIO_CADASTRO" });
+    await assert.rejects(desativar(false, "ADMIN", false), { status: 403, codigo: "ACESSO_NEGADO" });
+    await desativar(false, "ADMIN", true);
+    await desativar(false, "FUNCIONARIO", false);
+  });
+
   it("limita a 30 horas o estagiário ativo", async () => {
     const esperado = { status: 409, codigo: "CARGA_DE_ESTAGIO" };
 

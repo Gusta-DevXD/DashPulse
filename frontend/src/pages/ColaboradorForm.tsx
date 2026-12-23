@@ -73,7 +73,11 @@ export default function ColaboradorForm() {
     gravar(async () => {
       await alterarStatus(id!, ativo)
       setCarregado((atual) => ({ ...atual!, ativo }))
-      setAviso(ativo ? 'Colaborador reativado.' : 'Colaborador desativado.')
+      setAviso(
+        ativo
+          ? 'Colaborador reativado. Se a pessoa tinha login, um administrador precisa ativá-lo em Usuários.'
+          : 'Colaborador desativado. Se a pessoa tinha login, ele foi bloqueado.',
+      )
     })
   }
 
@@ -194,6 +198,7 @@ export default function ColaboradorForm() {
           <button type="button" aria-disabled={enviando} onClick={() => mudarStatus(!ativo)} className={`${BOTAO_SECUNDARIO} ${FOCO}`}>
             {ativo ? 'Desativar colaborador' : 'Reativar colaborador'}
           </button>
+          {ativo && <p className="text-sm text-suave">Desativar também bloqueia o login da pessoa, se ela tiver um.</p>}
         </div>
       )}
 

@@ -2,6 +2,7 @@ import type { PoolClient } from "pg";
 import { registrarAuditoria } from "../../../shared/database/auditoria.js";
 import { pool } from "../../../shared/database/pool.js";
 import { emTransacao } from "../../../shared/database/transacao.js";
+import { autorContinuaAdmin, mudarStatusDoUsuario } from "../../../shared/database/usuarios.js";
 import type { Paginacao } from "../../../shared/validation/paginacao.js";
 import type { UsuarioInput } from "../dto/usuario.dto.js";
 import type { Acesso, IUsuarioGestaoRepository, RegrasUsuario, Usuario } from "../interfaces/usuario.interfaces.js";
@@ -17,16 +18,6 @@ const ACESSOS = `FROM "LogAuditoria"
 async function ler(banco: Pick<PoolClient, "query">, id: number): Promise<Usuario | null> {
   const { rows } = await banco.query<Usuario>(`${SELECIONAR} WHERE u.id = $1`, [id]);
   return rows[0] ?? null;
-}
-
-// Trava os ADMINs ativos até o fim da transação e diz se o autor ainda é um deles.
-// Assim dois admins não desativam um ao outro ao mesmo tempo, e sempre sobra um:
-// quem altera é um admin ativo, e não pode tirar a si mesmo
-async function autorContinuaAdmin(client: PoolClient, autorId: number): Promise<boolean> {
-  const { rows } = await client.query<{ id: number }>(
-    `SELECT id FROM "Usuario" WHERE perfil = 'ADMIN' AND ativo ORDER BY id FOR NO KEY UPDATE`,
-  );
-  return rows.some((admin) => admin.id === autorId);
 }
 
 // Trava o colaborador antes de conferir de quem ele é
@@ -111,16 +102,7 @@ export class UsuarioGestaoRepository implements IUsuarioGestaoRepository {
     return emTransacao(async (client) => {
       regras.autor(await autorContinuaAdmin(client, autorId));
 
-      // Desativar derruba as sessões e os links
-      const { rowCount } = await client.query(
-        `UPDATE "Usuario" SET ativo = $2, "versaoSessao" = "versaoSessao" + $3 WHERE id = $1`,
-        [id, ativo, ativo ? 0 : 1],
-      );
-      if (!rowCount) return null;
-      if (!ativo) await client.query(`DELETE FROM "TokenSenha" WHERE "usuarioId" = $1`, [id]);
-
-      const acao = ativo ? "ATIVAR" : "DESATIVAR";
-      await registrarAuditoria(client, { usuarioId: autorId, acao, entidade: "Usuario", entidadeId: id });
+      if (!(await mudarStatusDoUsuario(client, id, ativo, autorId))) return null;
       return ler(client, id);
     });
   }
