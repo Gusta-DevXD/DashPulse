@@ -92,15 +92,16 @@ function Faltas({ faltas }: { faltas: Dados['faltas'] }) {
   return (
     <ul className={LISTA}>
       {faltas.map((f) => (
-        <li key={f.data} className={LINHA}>
-          <div className="min-w-0 wrap-anywhere">
+        <li key={f.data} className="px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <p className="font-medium tabular-nums">{data(f.data)}</p>
-            {f.motivo && <p className="text-sm text-suave">{f.motivo}</p>}
+            {/* O texto diz a situação: a cor só reforça */}
+            <span className={`${ETIQUETA} ${f.justificada ? 'bg-texto/5 text-suave' : 'bg-erro/10 text-erro'}`}>
+              {f.justificada ? 'Justificada' : 'Sem justificativa'}
+            </span>
           </div>
-          {/* O texto diz a situação: a cor só reforça */}
-          <span className={`${ETIQUETA} ${f.justificada ? 'bg-texto/5 text-suave' : 'bg-erro/10 text-erro'}`}>
-            {f.justificada ? 'Justificada' : 'Sem justificativa'}
-          </span>
+          {/* Embaixo, na largura toda: um motivo comprido não empurra a etiqueta */}
+          {f.motivo && <p className="text-sm text-suave wrap-anywhere">{f.motivo}</p>}
         </li>
       ))}
     </ul>
@@ -113,12 +114,13 @@ function Vales({ vales }: { vales: Dados['vales'] }) {
     <ul className={LISTA}>
       {vales.map((v, i) => (
         <li key={i} className={LINHA}>
-          <div className="min-w-0 wrap-anywhere">
+          {/* Um nome comprido quebra aqui. Sem espaço nem para ele, o valor desce, ainda à direita */}
+          <div className="min-w-28 flex-1 wrap-anywhere">
             <p className="font-medium">{v.tipoNome}</p>
             {/* data() de "2026-11" dá "11/2026" */}
             <p className="text-sm text-suave tabular-nums">{data(v.mes)}</p>
           </div>
-          <div className="text-right tabular-nums">
+          <div className="ml-auto text-right tabular-nums">
             <p className="font-medium">{dinheiro(v.total)}</p>
             <p className="text-sm text-suave">{v.pagoEm ? `Pago em ${data(v.pagoEm)}` : 'Não pago'}</p>
           </div>
