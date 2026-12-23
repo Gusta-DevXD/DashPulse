@@ -39,6 +39,7 @@ const PAGINAS: { caminho: string; nome: string; grupo: string; perfis?: Perfil[]
   { caminho: '/marcacoes', nome: 'Marcações', grupo: 'Ponto', perfis: ['ADMIN', 'RH'] },
   { caminho: '/horarios', nome: 'Horários', grupo: 'Ponto', perfis: ['ADMIN', 'RH'] },
   { caminho: '/feriados', nome: 'Feriados', grupo: 'Ponto', perfis: ['ADMIN', 'RH', 'GESTOR'] },
+  { caminho: '/vales', nome: 'Vales', grupo: 'Benefícios', perfis: VALES },
   { caminho: '/tipos-vale', nome: 'Tipos de vale', grupo: 'Benefícios', perfis: VALES },
   { caminho: '/usuarios', nome: 'Usuários', grupo: 'Administração', perfis: ['ADMIN'] },
   { caminho: '/trocar-senha', nome: 'Trocar senha', grupo: 'Minha conta' },
@@ -54,6 +55,9 @@ export const podeAlterar = (perfil: Perfil) => perfil === 'ADMIN' || perfil === 
 
 // Quem abre os vales de um colaborador e o cadastro de tipos
 export const podeVerVales = (perfil: Perfil) => VALES.includes(perfil)
+
+// Quem fecha, reabre e marca pagamento. O RH só confere
+export const podeFecharVales = (perfil: Perfil) => perfil === 'ADMIN' || perfil === 'FINANCEIRO'
 
 // Quem abre as telas de criar e editar reunião
 export const podeMarcarReunioes = (perfil: Perfil) => MARCA_REUNIOES.includes(perfil)

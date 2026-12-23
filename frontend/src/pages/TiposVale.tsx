@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router'
-import { listarTiposVale } from '../api/vales'
+import { listarTiposVale, type TipoVale } from '../api/vales'
 import Aviso from '../components/Aviso'
 import Falha from '../components/Falha'
 import Titulo from '../components/Titulo'
@@ -7,6 +7,10 @@ import { BOTAO, CABECALHO, CELULA, ETIQUETA, FOCO, TABELA } from '../estilos'
 import { dinheiro } from '../formato'
 import { useBusca } from '../useBusca'
 import { BASES } from '../valeForm'
+
+const valorDoTipo = (tipo: TipoVale) => `${dinheiro(tipo.valorPadrao)} ${BASES[tipo.base]}`
+// No valor por mês a falta nunca desconta
+const faltasDoTipo = (tipo: TipoVale) => (tipo.base === 'DIARIO' && tipo.descontaFaltas ? 'Descontam' : 'Não descontam')
 
 // Todos que abrem esta tela também alteram, igual às rotas da API
 export default function TiposVale() {
@@ -36,24 +40,25 @@ export default function TiposVale() {
             <thead className={CABECALHO}>
               <tr>
                 <th scope="col" className={`${CELULA} font-medium`}>Vale</th>
-                <th scope="col" className={`${CELULA} font-medium`}>Valor padrão</th>
-                <th scope="col" className={`${CELULA} font-medium`}>Faltas</th>
+                <th scope="col" className={`${CELULA} hidden font-medium sm:table-cell`}>Valor padrão</th>
+                <th scope="col" className={`${CELULA} hidden font-medium sm:table-cell`}>Faltas</th>
                 <th scope="col" className={`${CELULA} font-medium`}>Situação</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-linha">
               {tipos.map((tipo) => (
                 <tr key={tipo.id}>
-                  <th scope="row" className={`${CELULA} font-medium wrap-anywhere`}>
+                  <th scope="row" className={`${CELULA} min-w-32 font-medium wrap-anywhere`}>
                     <Link to={`/tipos-vale/${tipo.id}`} className={`text-principal underline underline-offset-4 ${FOCO}`}>
                       {tipo.nome}
                     </Link>
+                    {/* No celular, o valor e a regra das faltas vêm abaixo do nome */}
+                    <span className="block text-sm font-normal tabular-nums text-suave sm:hidden">
+                      {valorDoTipo(tipo)}, {faltasDoTipo(tipo).toLowerCase()} faltas
+                    </span>
                   </th>
-                  <td className={`${CELULA} whitespace-nowrap tabular-nums`}>
-                    {dinheiro(tipo.valorPadrao)} {BASES[tipo.base]}
-                  </td>
-                  {/* No valor por mês a falta nunca desconta */}
-                  <td className={CELULA}>{tipo.base === 'DIARIO' && tipo.descontaFaltas ? 'Descontam' : 'Não descontam'}</td>
+                  <td className={`${CELULA} hidden whitespace-nowrap tabular-nums sm:table-cell`}>{valorDoTipo(tipo)}</td>
+                  <td className={`${CELULA} hidden sm:table-cell`}>{faltasDoTipo(tipo)}</td>
                   <td className={CELULA}>
                     <span className={`${ETIQUETA} ${tipo.ativo ? 'bg-ok-fraco text-ok' : 'bg-linha text-suave'}`}>{tipo.ativo ? 'Ativo' : 'Inativo'}</span>
                   </td>

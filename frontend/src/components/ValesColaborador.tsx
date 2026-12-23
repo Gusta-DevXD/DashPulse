@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from 'react'
 import { ApiError } from '../api/api'
 import { criarVale, editarVale, excluirVale, listarHistoricoVales, listarTiposVale, listarVales, type Vale } from '../api/vales'
 import { BOTAO, BOTAO_SECUNDARIO, CABECALHO, CELULA, ERRO, FOCO, TABELA } from '../estilos'
+import { contaDoItem } from '../fechamento'
 import { data, dinheiro } from '../formato'
 import { useBusca } from '../useBusca'
 import { BASES, camposDoVale, VALE_VAZIO, validarVale, valorDigitado, type CamposVale } from '../valeForm'
@@ -12,6 +13,8 @@ import Falha from './Falha'
 
 const mensagemDe = (falha: unknown) => (falha instanceof ApiError ? falha.message : 'Algo deu errado. Tente novamente.')
 const COLUNA = `${CELULA} font-medium`
+
+const periodoDoVale = ({ inicio, fim }: Vale) => (fim ? `${data(inicio)} a ${data(fim)}` : `Desde ${data(inicio)}`)
 
 // Os vales de um colaborador e o histórico dos meses fechados (ADMIN, RH e FINANCEIRO)
 export default function ValesColaborador({ colaboradorId }: { colaboradorId: string }) {
@@ -96,22 +99,22 @@ export default function ValesColaborador({ colaboradorId }: { colaboradorId: str
             <thead className={CABECALHO}>
               <tr>
                 <th scope="col" className={COLUNA}>Vale</th>
-                <th scope="col" className={COLUNA}>Período</th>
+                <th scope="col" className={`${COLUNA} hidden sm:table-cell`}>Período</th>
                 <th scope="col" className={COLUNA}><span className="sr-only">Ações</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-linha">
               {vales.dados.map((vale) => (
                 <tr key={vale.id}>
-                  <th scope="row" className={`${COLUNA} wrap-anywhere`}>
+                  <th scope="row" className={`${COLUNA} min-w-32 wrap-anywhere`}>
                     {vale.tipoNome}
                     <span className="block text-sm font-normal tabular-nums text-suave">
                       {dinheiro(vale.valor)} {BASES[vale.base]}
                     </span>
+                    {/* No celular, o período vem abaixo do nome */}
+                    <span className="block text-sm font-normal tabular-nums sm:hidden">{periodoDoVale(vale)}</span>
                   </th>
-                  <td className={`${CELULA} tabular-nums`}>
-                    {vale.fim ? `${data(vale.inicio)} a ${data(vale.fim)}` : `Desde ${data(vale.inicio)}`}
-                  </td>
+                  <td className={`${CELULA} hidden tabular-nums sm:table-cell`}>{periodoDoVale(vale)}</td>
                   <td className={CELULA}>
                     <div className="flex flex-wrap justify-end gap-2">
                       <button
@@ -208,26 +211,25 @@ export default function ValesColaborador({ colaboradorId }: { colaboradorId: str
               <tr>
                 <th scope="col" className={COLUNA}>Mês</th>
                 <th scope="col" className={COLUNA}>Vale</th>
-                <th scope="col" className={`${COLUNA} text-right`}>Total</th>
-                <th scope="col" className={COLUNA}>Pagamento</th>
+                <th scope="col" className={`${COLUNA} hidden text-right sm:table-cell`}>Total</th>
+                <th scope="col" className={`${COLUNA} hidden sm:table-cell`}>Pagamento</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-linha">
               {historico.dados.map((item) => (
                 <tr key={item.id}>
                   <th scope="row" className={`${COLUNA} tabular-nums`}>{data(item.mes)}</th>
-                  <td className={`${CELULA} wrap-anywhere`}>
+                  <td className={`${CELULA} min-w-32 wrap-anywhere`}>
                     {item.tipoNome}
                     {/* A conta do total: dias, faltas e ajuste */}
-                    <span className="block text-sm tabular-nums text-suave">
-                      {dinheiro(item.valor)} {BASES[item.base]}
-                      {item.dias !== null && `, ${item.dias} ${item.dias === 1 ? 'dia' : 'dias'}`}
-                      {item.faltas > 0 && `, ${item.faltas} ${item.faltas === 1 ? 'falta' : 'faltas'}`}
-                      {item.ajusteMotivo !== null && `, ajuste de ${dinheiro(item.ajuste)}: ${item.ajusteMotivo}`}
+                    <span className="block text-sm tabular-nums text-suave">{contaDoItem(item)}</span>
+                    {/* No celular, o total e o pagamento vêm aqui */}
+                    <span className="mt-1 block tabular-nums sm:hidden">
+                      {dinheiro(item.total)} <span className="text-sm text-suave">· {item.pagoEm ? `pago em ${data(item.pagoEm)}` : 'não pago'}</span>
                     </span>
                   </td>
-                  <td className={`${CELULA} text-right whitespace-nowrap tabular-nums`}>{dinheiro(item.total)}</td>
-                  <td className={`${CELULA} whitespace-nowrap tabular-nums`}>{item.pagoEm ? data(item.pagoEm) : 'Não pago'}</td>
+                  <td className={`${CELULA} hidden text-right whitespace-nowrap tabular-nums sm:table-cell`}>{dinheiro(item.total)}</td>
+                  <td className={`${CELULA} hidden whitespace-nowrap tabular-nums sm:table-cell`}>{item.pagoEm ? data(item.pagoEm) : 'Não pago'}</td>
                 </tr>
               ))}
             </tbody>

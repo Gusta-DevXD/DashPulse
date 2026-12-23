@@ -31,8 +31,9 @@ import TipoValeForm from './pages/TipoValeForm'
 import TrocarSenha from './pages/TrocarSenha'
 import UsuarioForm from './pages/UsuarioForm'
 import Usuarios from './pages/Usuarios'
+import Vales from './pages/Vales'
 import ValesDoColaborador from './pages/ValesDoColaborador'
-import { paginasDe, podeAlterar, podeMarcarReunioes, podeVerVales } from './paginas'
+import { paginasDe, podeAlterar, podeFecharVales, podeMarcarReunioes, podeVerVales } from './paginas'
 
 // Todas as telas do sistema são declaradas aqui
 export default function App() {
@@ -109,6 +110,7 @@ export default function App() {
     '/marcacoes': <Marcacoes />,
     '/horarios': <Horarios />,
     '/feriados': <Feriados podeAlterar={podeAlterar(usuario.perfil)} />,
+    '/vales': <Vales podeFechar={podeFecharVales(usuario.perfil)} />,
     '/tipos-vale': <TiposVale />,
     '/usuarios': <Usuarios />,
     '/trocar-senha': <TrocarSenha />,
