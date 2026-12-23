@@ -78,7 +78,7 @@ Sem token a resposta é `401`. FINANCEIRO e FUNCIONARIO recebem `403`: veem só 
 
 ## Telas
 
-- **Início:** o dashboard e, abaixo dele, o calendário do mês, com o mês no endereço (`?mes=`). Em área larga aparece a grade, e o dia escolhido é detalhado embaixo; em área estreita, a lista dos dias com algo marcado. Cada tipo vem escrito, sem depender só da cor.
+- **Início:** no topo, só quando há novidade, o bloco "Solicitações" (`READMEsolicitacao.md`); depois, o dashboard e, abaixo dele, o calendário do mês, com o mês no endereço (`?mes=`). Em área larga aparece a grade, e o dia escolhido é detalhado embaixo; em área estreita, a lista dos dias com algo marcado. Cada tipo vem escrito, sem depender só da cor.
 - **Geral > Reuniões** (ADMIN, RH e GESTOR): lista do mês, criação, edição e exclusão com confirmação. O formulário busca convidados pelo nome.
 
 ## Limitações conhecidas

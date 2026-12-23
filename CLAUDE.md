@@ -2,7 +2,7 @@
 
 Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar neste repositório.
 
-O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores, exames e férias/afastamentos, além das faltas, a lista de pendências e o ponto (marcações, horários, feriados, espelho e banco de horas), as reuniões, o calendário, os anexos, os vales e o acesso do funcionário aos próprios dados; o frontend tem login, sessão, logout, página inicial com o dashboard de cada perfil, menu por perfil e as telas de usuários, senha, cargos, colaboradores, exames, férias, faltas, pendências, ponto, reuniões, o calendário, os anexos, os vales e "Meus dados". Os demais módulos de negócio ainda não foram implementados.
+O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores, exames e férias/afastamentos, além das faltas, a lista de pendências e o ponto (marcações, horários, feriados, espelho e banco de horas), as reuniões, o calendário, os anexos, os vales, o acesso do funcionário aos próprios dados e as solicitações de férias; o frontend tem login, sessão, logout, página inicial com o dashboard de cada perfil, menu por perfil e as telas de usuários, senha, cargos, colaboradores, exames, férias, faltas, pendências, ponto, reuniões, o calendário, os anexos, os vales, "Meus dados" e as solicitações. Os demais módulos de negócio ainda não foram implementados.
 
 ## Documentação
 
@@ -18,6 +18,7 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 - `docs/READMEanexo.md`: arquivos do colaborador, da falta e do exame: rotas, limites e auditoria do download.
 - `docs/READMEvales.md`: vales (RF33 a RF35): tipos, fechamento mensal, pagamento e a regra do cálculo.
 - `docs/READMEfuncionario.md`: acesso do funcionário (RF42): "Meus dados", as próprias pendências e como ligar o usuário ao colaborador.
+- `docs/READMEsolicitacao.md`: pedido de férias do funcionário (RF43): rotas, quem responde, saldo e avisos.
 - `docs/READMEpendencia.md`: vencimentos de exames, experiência, férias e estágio, calculados a cada consulta; exames só para ADMIN e RH.
 - `docs/READMEcolaborador.md`: rotas, campos, regra do estágio, importação por planilha e limitações do CRUD de colaboradores.
 - `docs/READMEponto.md`: marcações, horários, feriados, espelho e banco de horas (RF21–RF27): regra de cálculo, rotas e limitações.
@@ -100,7 +101,7 @@ O `package.json` tem `"type": "module"` e o `tsconfig.json` usa `module: nodenex
 src/
 ├── config/env.ts
 ├── shared/
-│   ├── database/           # pool.ts, transacao.ts, auditoria.ts
+│   ├── database/           # pool.ts, transacao.ts, auditoria.ts, ausencias.ts (férias gravadas por mais de um módulo)
 │   ├── email/              # enviador (SMTP ou terminal), injetável em criarApp()
 │   ├── errors/app-error.ts
 │   ├── tarefas/            # trabalhos após a resposta, que o desligamento espera
@@ -121,7 +122,7 @@ src/
 └── server.ts            # chama criarApp() e abre a porta
 ```
 
-Há vinte módulos: `auth`, `usuario`, `cargo`, `colaborador`, `exame`, `ausencia`, `falta`, `anexo` (arquivos, só ADMIN e RH), `pendencia` (só leitura, com a regra em `shared/regras/pendencias.ts`), `feriado`, `horario`, `marcacao`, `horas` (espelho, só leitura, regra em `shared/regras/horas.ts` e `espelho.ts`) `banco` (banco de horas, regra em `shared/regras/banco.ts`), `evento` (reuniões), `calendario` (só leitura, regra em `shared/regras/calendario.ts`), `tipo-vale`, `vale` (quem recebe qual vale), `fechamento-vale` (o mês dos vales, regra em `shared/regras/vales.ts`; só ADMIN e FINANCEIRO fecham e pagam) e `meu` (só leitura, os dados do próprio usuário: o colaborador sai do login, nunca da URL). Use `cargo` como modelo para um CRUD:
+Há vinte e um módulos: `auth`, `usuario`, `cargo`, `colaborador`, `exame`, `ausencia`, `falta`, `anexo` (arquivos, só ADMIN e RH), `pendencia` (só leitura, com a regra em `shared/regras/pendencias.ts`), `feriado`, `horario`, `marcacao`, `horas` (espelho, só leitura, regra em `shared/regras/horas.ts` e `espelho.ts`) `banco` (banco de horas, regra em `shared/regras/banco.ts`), `evento` (reuniões), `calendario` (só leitura, regra em `shared/regras/calendario.ts`), `tipo-vale`, `vale` (quem recebe qual vale), `fechamento-vale` (o mês dos vales, regra em `shared/regras/vales.ts`; só ADMIN e FINANCEIRO fecham e pagam), `solicitacao` (pedidos de férias; a aprovação lança as férias, regra em `shared/regras/solicitacoes.ts`) e `meu` (só leitura, os dados do próprio usuário: o colaborador sai do login, nunca da URL). Use `cargo` como modelo para um CRUD:
 
 - `cargoRoutes(cargoService?)` cria o repository e o service, injeta pelos construtores e aceita um service substituto.
 - Services dependem apenas de `interfaces/`, não de classes concretas. Peça só os métodos usados (`Pick<...>`, como em `criarAutenticar`).

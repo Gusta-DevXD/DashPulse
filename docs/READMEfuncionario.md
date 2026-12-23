@@ -40,7 +40,7 @@ Sem token a resposta é `401`; `404` é usuário sem colaborador. Nenhuma rota r
 - Desativar o colaborador bloqueia o login dele. Reativar não devolve o acesso: o ADMIN ativa o usuário em **Usuários**.
 - O motivo da falta é o texto que o RH escreveu: uma anotação interna também aparece.
 - O saldo de férias vem do que o RH registrou. Período com o prazo vencido não aparece.
-- Só consulta: solicitações e notificações (RF43) não existem.
+- "Meus dados" é só para consulta. O pedido de férias fica em "Minhas solicitações" (`READMEsolicitacao.md`).
 - Afastamentos, anexos e resultados de exames não aparecem.
 
 ## Testes

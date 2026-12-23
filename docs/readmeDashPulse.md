@@ -325,6 +325,7 @@ Nas próximas vezes, basta `git push`.
 - ✅ **Dashboard** (RF07, RF08; RF10 e RF11 em parte): na tela inicial, os indicadores de cada perfil, o que precisa de atenção e os próximos 7 dias, veja [READMEcalendario.md](READMEcalendario.md)
 - ✅ **Vales** (RF33 a RF35): tipos, fechamento mensal, pagamento e planilha, veja [READMEvales.md](READMEvales.md)
 - ✅ **Acesso do funcionário** (RF42): "Meus dados" e as próprias pendências, só para consulta, veja [READMEfuncionario.md](READMEfuncionario.md)
+- ✅ **Pedido de férias** (RF43, em parte): a pessoa pede, o ADMIN ou o RH responde, e a tela inicial avisa, veja [READMEsolicitacao.md](READMEsolicitacao.md)
 
 ### O que falta para o MVP (v0.1.0, primeira versão em uso)
 
@@ -337,7 +338,7 @@ A acessibilidade (RF44) vale desde a primeira tela.
 5. ✅ **Férias, exames e alertas** (RF17 a RF20): concluído, veja a lista acima
 6. **Horas** (RF22 a RF25, RF28, RF29): faltas, ajustes e espelho de conferência já estão prontos (lista acima). Falta importar o arquivo do relógio (AFD) e gerar a planilha mensal em .xlsx, a partir de um AFD de amostra. *Também fica para o final do projeto.* O espelho oficial continua fora do sistema
 7. ✅ **Anexos** (RF14, comprovantes do RF28 e ASO): concluído, veja a lista acima
-8. **Solicitações e notificações do funcionário** (RF43): *em andamento.* Primeiro o pedido de férias, depois o envio de atestado. Conforme o uso mostrar, o que ficou de fora do dashboard: gráficos (RF09), aviso por e-mail (RF10) e últimas alterações (RF11). Os vales (RF33 a RF35), o histórico de cargos (RF16), o dashboard (RF07, RF08) e o acesso do funcionário (RF42) estão prontos, veja a lista acima
+8. **Solicitações e notificações do funcionário** (RF43): *em andamento.* O pedido de férias está pronto (lista acima); falta o envio de atestado. Conforme o uso mostrar, o que ficou de fora do dashboard: gráficos (RF09), aviso por e-mail (RF10) e últimas alterações (RF11). Os vales (RF33 a RF35), o histórico de cargos (RF16), o dashboard (RF07, RF08) e o acesso do funcionário (RF42) estão prontos, veja a lista acima
 
 ### A confirmar com a empresa
 

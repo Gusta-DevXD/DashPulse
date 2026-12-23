@@ -73,14 +73,16 @@ Exemplo: admissão em 10/01/2025, sem férias. O primeiro aquisitivo vai até 09
 
 **Recursos humanos > Férias e afastamentos**: lista com filtro de tipo (que fica no endereço). ADMIN e RH cadastram, editam e excluem com confirmação. O GESTOR vê a lista sem a coluna de motivo e sem links. O formulário oferece os colaboradores ativos; na edição, o colaborador desativado de uma ausência antiga continua na lista.
 
+As férias também podem vir de um pedido aprovado (`READMEsolicitacao.md`), com as mesmas recusas.
+
 ## Limitações conhecidas
 
 - **Só as faltas lançadas** reduzem as férias (art. 130, `READMEfalta.md`). Se o RH registrou mais dias de férias que o novo direito, o excesso desconta do período seguinte, sem aviso.
 - **Afastamentos não suspendem nem zeram o período aquisitivo** (art. 133, como mais de 6 meses de auxílio-doença): quem cuida desses casos é o RH.
-- **Fracionamento:** a API não confere os mínimos de 14 dias para uma das partes e 5 para as outras (art. 134).
+- **Fracionamento:** no lançamento pelo RH, a API não confere os mínimos de 14 dias para uma das partes e 5 para as outras (art. 134). O pedido do funcionário confere só o de 5.
 - **Estagiário:** o recesso pode ser registrado como `FERIAS`, mas a regra do período concessivo é da CLT e a tela de pendências considera só CLT.
 - O formulário carrega no máximo 100 colaboradores ativos, e a lista não é paginada.
-- O saldo de férias de cada colaborador ainda não aparece na tela: por enquanto, só a regra calcula.
+- O saldo não aparece nesta tela: cada pessoa vê o seu em "Meus dados", e o RH vê o de quem pediu férias em "Solicitações".
 
 ## Decisões
 

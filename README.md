@@ -22,8 +22,9 @@ Sistema web de gestão de **RH e financeiro** para empresas, com acesso por perf
 - **Dashboard:** na tela inicial, os indicadores de cada perfil, o que precisa de atenção e os próximos 7 dias.
 - **Calendário e reuniões:** o mês na tela inicial, conforme o perfil, e reuniões com convidados.
 - **Acesso do funcionário:** cada pessoa consulta o próprio cadastro, férias, faltas, vales e pendências.
+- **Solicitações:** a pessoa pede férias, e a aprovação do RH já lança o período.
 
-O que falta, como a importação do relógio de ponto e as solicitações do funcionário, está no [roteiro](docs/readmeDashPulse.md).
+O que falta, como a importação do relógio de ponto e o envio de atestado pelo funcionário, está no [roteiro](docs/readmeDashPulse.md).
 
 ## Tecnologias
 
