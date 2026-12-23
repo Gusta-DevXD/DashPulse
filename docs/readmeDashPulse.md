@@ -331,7 +331,7 @@ A acessibilidade (RF44) vale desde a primeira tela.
 
 5. ✅ **Férias, exames e alertas** (RF17 a RF20): concluído, veja a lista acima
 6. **Horas** (RF22 a RF25, RF28, RF29): faltas, ajustes e espelho de conferência já estão prontos (lista acima). Falta importar o arquivo do relógio (AFD) e gerar a planilha mensal em .xlsx, a partir de um AFD de amostra. O espelho oficial continua fora do sistema
-7. **Anexos** (RF14 e comprovantes do RF28), com as regras da LGPD para dados de saúde
+7. **Anexos** (RF14, comprovantes do RF28 e ASO), com as regras da LGPD para dados de saúde. *Em andamento: veja [a especificação](superpowers/specs/2026-12-23-anexos-design.md)*
 8. **Conforme o uso mostrar**: vales (RF33 a RF35), dashboard (RF07 a RF11), histórico de cargos (RF16) e acesso do funcionário (RF42, RF43)
 
 ### A confirmar com a empresa
