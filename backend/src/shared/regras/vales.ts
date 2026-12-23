@@ -84,3 +84,14 @@ export function totalDoVale(
   const quantidade = item.base === "MENSAL" ? 1 : Math.max(0, (item.dias ?? 0) - item.faltas);
   return Math.max(0, quantidade * item.valor + item.ajuste);
 }
+
+// As faltas que um fechamento desconta: do dia seguinte ao corte anterior até ontem.
+// No primeiro fechamento, desde o dia 1º do mês anterior ao do vale.
+// Dois fechamentos no mesmo dia deixam o segundo sem dias: faltasDe fica depois de faltasAte
+export function periodoDasFaltas(mes: string, corteAnterior: string | null, hoje: string): { faltasDe: string; faltasAte: string } {
+  const mesAnterior = somarDias(`${mes}-01`, -1).slice(0, 7);
+  return {
+    faltasDe: corteAnterior === null ? `${mesAnterior}-01` : somarDias(corteAnterior, 1),
+    faltasAte: somarDias(hoje, -1),
+  };
+}

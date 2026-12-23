@@ -16,6 +16,7 @@ import { horasRoutes } from "./modules/horas/routes/horas.routes.js";
 import { marcacaoRoutes } from "./modules/marcacao/routes/marcacao.routes.js";
 import { horarioRoutes } from "./modules/horario/routes/horario.routes.js";
 import { feriadoRoutes } from "./modules/feriado/routes/feriado.routes.js";
+import { fechamentoValeRoutes } from "./modules/fechamento-vale/routes/fechamento-vale.routes.js";
 import { faltaRoutes } from "./modules/falta/routes/falta.routes.js";
 import { exameRoutes } from "./modules/exame/routes/exame.routes.js";
 import { pendenciaRoutes } from "./modules/pendencia/routes/pendencia.routes.js";
@@ -67,6 +68,7 @@ export function criarApp({
   app.use("/api/calendario", calendarioRoutes());
   app.use("/api/tipos-vale", tipoValeRoutes());
   app.use("/api/vales", valeRoutes());
+  app.use("/api/fechamentos-vale", fechamentoValeRoutes());
   app.use("/api/usuarios", usuarioRoutes(email));
 
   // Em produção a API também entrega as telas; no desenvolvimento, quem entrega é o Vite

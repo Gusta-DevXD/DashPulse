@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { calcularVale, deCentavos, paraCentavos, totalDoVale, type DadosVale } from "../../src/shared/regras/vales.js";
+import { calcularVale, deCentavos, paraCentavos, periodoDasFaltas, totalDoVale, type DadosVale } from "../../src/shared/regras/vales.js";
 
 // Janeiro/2027 tem 21 dias de segunda a sexta; o feriado do dia 1º deixa 20
 const dados = (troca: Partial<DadosVale> = {}): DadosVale => ({
@@ -81,5 +81,18 @@ describe("totalDoVale", () => {
 
   it("converte reais e centavos sem perder nada", () => {
     for (const valor of ["0.29", "1.15", "5.50", "99999.99"]) assert.equal(deCentavos(paraCentavos(valor)), valor);
+  });
+});
+
+describe("periodoDasFaltas", () => {
+  it("no primeiro fechamento, desde o dia 1º do mês anterior ao do vale", () => {
+    assert.deepEqual(periodoDasFaltas("2027-01", null, "2026-12-28"), { faltasDe: "2026-12-01", faltasAte: "2026-12-27" });
+  });
+  it("depois, do dia seguinte ao corte até ontem", () => {
+    assert.deepEqual(periodoDasFaltas("2027-02", "2026-12-27", "2027-01-28"), { faltasDe: "2026-12-28", faltasAte: "2027-01-27" });
+  });
+  it("dois fechamentos no mesmo dia: o segundo não desconta nada", () => {
+    const { faltasDe, faltasAte } = periodoDasFaltas("2027-02", "2027-01-27", "2027-01-28");
+    assert.ok(faltasDe > faltasAte);
   });
 });
