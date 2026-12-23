@@ -14,7 +14,7 @@ export const SENHA = "segredo1";
 
 export async function limparBanco() {
   urlDeTeste(env.DATABASE_URL); // a trava fica junto do comando que apaga
-  await pool.query(`TRUNCATE "TokenSenha", "SessaoRefresh", "LogAuditoria", "Exame", "Ausencia", "Falta", "Marcacao", "AjusteHoras", "Colaborador", "Horario", "Feriado", "Cargo", "EventoParticipante", "Evento", "Usuario" RESTART IDENTITY CASCADE`);
+  await pool.query(`TRUNCATE "Anexo", "TokenSenha", "SessaoRefresh", "LogAuditoria", "Exame", "Ausencia", "Falta", "Marcacao", "AjusteHoras", "Colaborador", "Horario", "Feriado", "Cargo", "EventoParticipante", "Evento", "Usuario" RESTART IDENTITY CASCADE`);
 }
 
 export async function criarUsuario(perfil: Perfil = "ADMIN", { ativo = true } = {}) {
@@ -29,7 +29,7 @@ export async function criarUsuario(perfil: Perfil = "ADMIN", { ativo = true } = 
 
 interface Pedido {
   metodo?: string;
-  corpo?: unknown; // texto vai como está; o resto vira JSON
+  corpo?: unknown; // texto e bytes vão como estão; o resto vira JSON
   token?: string;
   cookie?: string | undefined;
   headers?: Record<string, string>;
@@ -45,21 +45,27 @@ export async function subirApi() {
 
   async function pedir(caminho: string, { metodo = "GET", corpo, token, cookie, headers = {} }: Pedido = {}) {
     const enviados: Record<string, string> = { ...headers };
-    if (corpo !== undefined) enviados["Content-Type"] = "application/json";
+    if (corpo !== undefined) enviados["Content-Type"] ??= "application/json"; // o teste pode mandar outro
     if (token) enviados["Authorization"] = `Bearer ${token}`;
     if (cookie) enviados["Cookie"] = cookie;
 
     const resposta = await fetch(base + caminho, {
       method: metodo,
       headers: enviados,
-      body: corpo === undefined ? null : typeof corpo === "string" ? corpo : JSON.stringify(corpo),
+      body:
+        corpo === undefined ? null
+        : typeof corpo === "string" ? corpo
+        : Buffer.isBuffer(corpo) ? new Uint8Array(corpo)
+        : JSON.stringify(corpo),
     });
-    const texto = await resposta.text();
+    const bytes = Buffer.from(await resposta.arrayBuffer());
+    const json = resposta.headers.get("content-type")?.includes("application/json");
     const setCookie = resposta.headers.get("set-cookie") ?? "";
 
     return {
       status: resposta.status,
-      corpo: texto ? JSON.parse(texto) : null,
+      corpo: json && bytes.length ? JSON.parse(bytes.toString("utf8")) : null,
+      bytes, // o corpo cru, para o download
       headers: resposta.headers,
       setCookie,
       cookie: setCookie.split(";")[0]!, // só o "nome=valor", para mandar no próximo pedido
@@ -117,7 +123,7 @@ export const mudarStatus = (api: Api, token: string, id: number, ativo: unknown)
   api.pedir(`/api/colaboradores/${id}/status`, { metodo: "PATCH", token, corpo: { ativo } });
 
 // Só os registros de uma entidade: o login também é auditado
-export async function auditoriaDe(entidade: "Ausencia" | "Cargo" | "Colaborador" | "Exame" | "Falta" | "Feriado" | "Horario" | "Marcacao" | "AjusteHoras" | "Evento" | "Usuario") {
+export async function auditoriaDe(entidade: "Ausencia" | "Cargo" | "Colaborador" | "Exame" | "Falta" | "Feriado" | "Horario" | "Marcacao" | "AjusteHoras" | "Evento" | "Usuario" | "Anexo") {
   const { rows } = await pool.query(
     `SELECT "usuarioId", acao, "entidadeId", detalhes FROM "LogAuditoria" WHERE entidade = $1 ORDER BY id`,
     [entidade],

@@ -1,11 +1,9 @@
+import { COLUNAS_ANEXO } from "../../../shared/database/anexos.js";
 import { registrarAuditoria } from "../../../shared/database/auditoria.js";
 import { pool } from "../../../shared/database/pool.js";
 import { emTransacao } from "../../../shared/database/transacao.js";
 import type { Destino } from "../dto/anexo.dto.js";
 import type { Anexo, ArquivoAnexo, IAnexoRepository, NovoAnexo, ValidarAnexo } from "../interfaces/anexo.interfaces.js";
-
-// Tudo, menos o conteúdo: as listas não carregam os arquivos
-const COLUNAS = `id, "colaboradorId", "faltaId", "exameId", tipo, "nomeArquivo", formato, tamanho, hash, "enviadoPorId", "enviadoEm"`;
 
 type Entidade = Destino["entidade"]; // lista fechada: o texto do SQL nunca vem do cliente
 
@@ -28,7 +26,7 @@ const DO_DESTINO: Record<Entidade, string> = {
 export class AnexoRepository implements IAnexoRepository {
   async listar({ entidade, id }: Destino): Promise<Anexo[]> {
     const { rows } = await pool.query<Anexo>(
-      `SELECT ${COLUNAS} FROM "Anexo" WHERE ${DO_DESTINO[entidade]} ORDER BY "enviadoEm" DESC, id DESC`,
+      `SELECT ${COLUNAS_ANEXO} FROM "Anexo" WHERE ${DO_DESTINO[entidade]} ORDER BY "enviadoEm" DESC, id DESC`,
       [id],
     );
     return rows;
@@ -46,7 +44,7 @@ export class AnexoRepository implements IAnexoRepository {
 
       const { rows } = await client.query<Anexo>(
         `INSERT INTO "Anexo" ("colaboradorId", "faltaId", "exameId", tipo, "nomeArquivo", formato, tamanho, hash, conteudo, "enviadoPorId")
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING ${COLUNAS}`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING ${COLUNAS_ANEXO}`,
         [
           colaboradorId,
           destino.entidade === "Falta" ? destino.id : null,
@@ -74,7 +72,7 @@ export class AnexoRepository implements IAnexoRepository {
 
   async excluir(id: number, usuarioId: number): Promise<boolean> {
     return emTransacao(async (client) => {
-      const { rows } = await client.query<Anexo>(`DELETE FROM "Anexo" WHERE id = $1 RETURNING ${COLUNAS}`, [id]);
+      const { rows } = await client.query<Anexo>(`DELETE FROM "Anexo" WHERE id = $1 RETURNING ${COLUNAS_ANEXO}`, [id]);
       const anterior = rows[0];
       if (!anterior) return false;
       await registrarAuditoria(client, { usuarioId, acao: "EXCLUIR", entidade: "Anexo", entidadeId: id, detalhes: { anterior } });

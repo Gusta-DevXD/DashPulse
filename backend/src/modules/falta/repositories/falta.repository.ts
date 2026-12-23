@@ -1,4 +1,5 @@
 import type { PoolClient } from "pg";
+import { excluirAnexos, moverAnexos } from "../../../shared/database/anexos.js";
 import { registrarAuditoria } from "../../../shared/database/auditoria.js";
 import { pool } from "../../../shared/database/pool.js";
 import { emTransacao } from "../../../shared/database/transacao.js";
@@ -97,6 +98,7 @@ export class FaltaRepository implements IFaltaRepository {
          WHERE id = $5`,
         [...valores(dados), id],
       );
+      await moverAnexos(client, "faltaId", id, anterior.colaboradorId, dados.colaboradorId, usuarioId);
       await registrarAuditoria(client, { usuarioId, acao: "EDITAR", entidade: "Falta", entidadeId: id, detalhes: { anterior } });
       return (await buscar(client, id))!; // a linha está travada, então ainda existe
     });
@@ -109,6 +111,7 @@ export class FaltaRepository implements IFaltaRepository {
       const anterior = atual.rows[0];
       if (!anterior) return false;
 
+      await excluirAnexos(client, "faltaId", id, usuarioId); // antes da falta: a chave estrangeira não tem cascata
       await client.query(`DELETE FROM "Falta" WHERE id = $1`, [id]);
       await registrarAuditoria(client, { usuarioId, acao: "EXCLUIR", entidade: "Falta", entidadeId: id, detalhes: { anterior } });
       return true;
