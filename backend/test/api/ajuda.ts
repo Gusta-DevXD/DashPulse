@@ -16,7 +16,7 @@ export const SENHA = "segredo1";
 export async function limparBanco() {
   urlDeTeste(env.DATABASE_URL); // a trava fica junto do comando que apaga
   await aguardarTarefas(); // o que o teste anterior deixou em segundo plano não cai neste
-  await pool.query(`TRUNCATE "LimiteTentativa", "Solicitacao", "ItemVale", "FechamentoVale", "ValeColaborador", "TipoVale", "Anexo", "AnexoExcluido", "TokenSenha", "SessaoRefresh", "LogAuditoria", "Exame", "Ausencia", "Falta", "Marcacao", "AjusteHoras", "Colaborador", "Horario", "Feriado", "Cargo", "EventoParticipante", "Evento", "Usuario" RESTART IDENTITY CASCADE`);
+  await pool.query(`TRUNCATE "LimiteTentativa", "CodigoLogin", "AparelhoLembrado","Solicitacao", "ItemVale", "FechamentoVale", "ValeColaborador", "TipoVale", "Anexo", "AnexoExcluido", "TokenSenha", "SessaoRefresh", "LogAuditoria", "Exame", "Ausencia", "Falta", "Marcacao", "AjusteHoras", "Colaborador", "Horario", "Feriado", "Cargo", "EventoParticipante", "Evento", "Usuario" RESTART IDENTITY CASCADE`);
 }
 
 export async function criarUsuario(perfil: Perfil = "ADMIN", { ativo = true } = {}) {

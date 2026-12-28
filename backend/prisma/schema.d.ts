@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'35fd8cfcd6d9c253ef9bbf52728c627734c1fe7a2977f9646217c2973ec8db78'>;
+  StorageHashBase<'6b8afe7787cedc0fc5cf341aacefbb42b6e135d98edee6f596a5515b6b733914'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -488,6 +488,15 @@ export namespace Models {
     tipo: FieldOutputTypes['public']['AnexoExcluido']['tipo'];
     readonly [RelationKeys]?: never;
   };
+  export type public_AparelhoLembrado = {
+    criadoEm: FieldOutputTypes['public']['AparelhoLembrado']['criadoEm'];
+    expiraEm: FieldOutputTypes['public']['AparelhoLembrado']['expiraEm'];
+    id: FieldOutputTypes['public']['AparelhoLembrado']['id'];
+    tokenHash: FieldOutputTypes['public']['AparelhoLembrado']['tokenHash'];
+    usuarioId: FieldOutputTypes['public']['AparelhoLembrado']['usuarioId'];
+    usuario: public_Usuario;
+    readonly [RelationKeys]?: 'usuario';
+  };
   export type public_Ausencia = {
     colaboradorId: FieldOutputTypes['public']['Ausencia']['colaboradorId'];
     fim: FieldOutputTypes['public']['Ausencia']['fim'];
@@ -506,6 +515,18 @@ export namespace Models {
     salarioReferencia: FieldOutputTypes['public']['Cargo']['salarioReferencia'];
     colaboradores: public_Colaborador[];
     readonly [RelationKeys]?: 'colaboradores';
+  };
+  export type public_CodigoLogin = {
+    codigoHash: FieldOutputTypes['public']['CodigoLogin']['codigoHash'];
+    criadoEm: FieldOutputTypes['public']['CodigoLogin']['criadoEm'];
+    desafioHash: FieldOutputTypes['public']['CodigoLogin']['desafioHash'];
+    expiraEm: FieldOutputTypes['public']['CodigoLogin']['expiraEm'];
+    id: FieldOutputTypes['public']['CodigoLogin']['id'];
+    tentativas: FieldOutputTypes['public']['CodigoLogin']['tentativas'];
+    usuarioId: FieldOutputTypes['public']['CodigoLogin']['usuarioId'];
+    versaoSessao: FieldOutputTypes['public']['CodigoLogin']['versaoSessao'];
+    usuario: public_Usuario;
+    readonly [RelationKeys]?: 'usuario';
   };
   export type public_Colaborador = {
     ativo: FieldOutputTypes['public']['Colaborador']['ativo'];
@@ -717,10 +738,13 @@ export namespace Models {
     criadoEm: FieldOutputTypes['public']['Usuario']['criadoEm'];
     email: FieldOutputTypes['public']['Usuario']['email'];
     id: FieldOutputTypes['public']['Usuario']['id'];
+    pedirCodigo: FieldOutputTypes['public']['Usuario']['pedirCodigo'];
     perfil: FieldOutputTypes['public']['Usuario']['perfil'];
     senhaHash: FieldOutputTypes['public']['Usuario']['senhaHash'];
     versaoSessao: FieldOutputTypes['public']['Usuario']['versaoSessao'];
     anexosEnviados: public_Anexo[];
+    aparelhos: public_AparelhoLembrado[];
+    codigosLogin: public_CodigoLogin[];
     colaborador: public_Colaborador | null;
     eventosCriados: public_Evento[];
     fechamentosVale: public_FechamentoVale[];
@@ -730,6 +754,8 @@ export namespace Models {
     tokensSenha: public_TokenSenha[];
     readonly [RelationKeys]?:
       | 'anexosEnviados'
+      | 'aparelhos'
+      | 'codigosLogin'
       | 'colaborador'
       | 'eventosCriados'
       | 'fechamentosVale'
@@ -757,8 +783,10 @@ export declare const models: {
     AjusteHoras: Models.public_AjusteHoras;
     Anexo: Models.public_Anexo;
     AnexoExcluido: Models.public_AnexoExcluido;
+    AparelhoLembrado: Models.public_AparelhoLembrado;
     Ausencia: Models.public_Ausencia;
     Cargo: Models.public_Cargo;
+    CodigoLogin: Models.public_CodigoLogin;
     Colaborador: Models.public_Colaborador;
     Evento: Models.public_Evento;
     EventoParticipante: Models.public_EventoParticipante;
@@ -1136,6 +1164,71 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly AparelhoLembrado: {
+              columns: {
+                readonly criadoEm: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly expiraEm: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly tokenHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly usuarioId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['tokenHash'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'AparelhoLembrado_usuarioId_idx_5f01c7d6';
+                  readonly prefix: 'AparelhoLembrado_usuarioId_idx';
+                  readonly columns: readonly ['usuarioId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'AparelhoLembrado';
+                    readonly columns: readonly ['usuarioId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Usuario';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Ausencia: {
               columns: {
                 readonly colaboradorId: {
@@ -1248,6 +1341,93 @@ type ContractBase = Omit<
               uniques: readonly [{ readonly columns: readonly ['nome'] }];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly CodigoLogin: {
+              columns: {
+                readonly codigoHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly criadoEm: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly desafioHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly expiraEm: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly tentativas: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly usuarioId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly versaoSessao: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['desafioHash'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'CodigoLogin_usuarioId_idx_5f01c7d6';
+                  readonly prefix: 'CodigoLogin_usuarioId_idx';
+                  readonly columns: readonly ['usuarioId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'CodigoLogin';
+                    readonly columns: readonly ['usuarioId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Usuario';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly Colaborador: {
               columns: {
@@ -2556,6 +2736,16 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly pedirCodigo: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
                 readonly perfil: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -2737,8 +2927,16 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'AnexoExcluido';
     };
+    readonly AparelhoLembrado: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'AparelhoLembrado';
+    };
     readonly Ausencia: { readonly namespace: 'public' & NamespaceId; readonly model: 'Ausencia' };
     readonly Cargo: { readonly namespace: 'public' & NamespaceId; readonly model: 'Cargo' };
+    readonly CodigoLogin: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'CodigoLogin';
+    };
     readonly Colaborador: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Colaborador';
@@ -3069,6 +3267,63 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly AparelhoLembrado: {
+            readonly fields: {
+              readonly criadoEm: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly expiraEm: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly tokenHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly usuarioId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly usuario: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Usuario';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['usuarioId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'AparelhoLembrado';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly criadoEm: { readonly column: 'criadoEm' };
+                readonly expiraEm: { readonly column: 'expiraEm' };
+                readonly id: { readonly column: 'id' };
+                readonly tokenHash: { readonly column: 'tokenHash' };
+                readonly usuarioId: { readonly column: 'usuarioId' };
+              };
+            };
+          };
           readonly Ausencia: {
             readonly fields: {
               readonly colaboradorId: {
@@ -3180,6 +3435,78 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly nome: { readonly column: 'nome' };
                 readonly salarioReferencia: { readonly column: 'salarioReferencia' };
+              };
+            };
+          };
+          readonly CodigoLogin: {
+            readonly fields: {
+              readonly codigoHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly criadoEm: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly desafioHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly expiraEm: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly tentativas: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly usuarioId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly versaoSessao: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly usuario: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Usuario';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['usuarioId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'CodigoLogin';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly codigoHash: { readonly column: 'codigoHash' };
+                readonly criadoEm: { readonly column: 'criadoEm' };
+                readonly desafioHash: { readonly column: 'desafioHash' };
+                readonly expiraEm: { readonly column: 'expiraEm' };
+                readonly id: { readonly column: 'id' };
+                readonly tentativas: { readonly column: 'tentativas' };
+                readonly usuarioId: { readonly column: 'usuarioId' };
+                readonly versaoSessao: { readonly column: 'versaoSessao' };
               };
             };
           };
@@ -4456,6 +4783,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly pedirCodigo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly perfil: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -4479,6 +4810,28 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['enviadoPorId'];
+                };
+              };
+              readonly aparelhos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AparelhoLembrado';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['usuarioId'];
+                };
+              };
+              readonly codigosLogin: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CodigoLogin';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['usuarioId'];
                 };
               };
               readonly colaborador: {
@@ -4568,6 +4921,7 @@ type ContractBase = Omit<
                 readonly criadoEm: { readonly column: 'criadoEm' };
                 readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };
+                readonly pedirCodigo: { readonly column: 'pedirCodigo' };
                 readonly perfil: { readonly column: 'perfil' };
                 readonly senhaHash: { readonly column: 'senhaHash' };
                 readonly versaoSessao: { readonly column: 'versaoSessao' };
