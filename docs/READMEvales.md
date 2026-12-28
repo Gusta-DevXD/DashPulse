@@ -54,6 +54,7 @@ Em `backend/src/shared/regras/vales.ts`, em centavos inteiros.
 
 ## Regras de cadastro e fechamento
 
+- Ninguém cria, edita ou exclui os próprios vales, nem lança dias ou ajuste neles ao fechar o mês (`409`). Fechar o mês com o valor calculado e marcar o pagamento continuam liberados. A regra usa o usuário ligado ao colaborador.
 - O mesmo tipo não se sobrepõe para a mesma pessoa. Para mudar o valor, encerre o vale (data de fim) e crie outro.
 - Vale que já entrou num mês fechado só muda a data de fim, e não é excluído.
 - Tipo em uso não é excluído nem troca entre "por dia" e "por mês": desative. Desativado, não entra em vales novos, mas quem já recebe continua até o vale ser encerrado.

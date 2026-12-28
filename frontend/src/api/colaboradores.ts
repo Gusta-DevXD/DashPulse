@@ -45,5 +45,8 @@ export const importarColaboradores = (colaboradores: DadosColaborador[], confirm
   chamarApi<Importacao>('/colaboradores/importar', { method: 'POST', body: JSON.stringify({ confirmar, colaboradores }) })
 export const editarColaborador = (id: string, dados: DadosColaborador) =>
   chamarApi<Colaborador>(rota(id), { method: 'PUT', body: JSON.stringify(dados) })
+// O próprio salário é recusado
+export const alterarSalario = (id: string, salario: number) =>
+  chamarApi<Colaborador>(`${rota(id)}/salario`, { method: 'PATCH', body: JSON.stringify({ salario }) })
 export const alterarStatus = (id: string, ativo: boolean) =>
   chamarApi<Colaborador>(`${rota(id)}/status`, { method: 'PATCH', body: JSON.stringify({ ativo }) })

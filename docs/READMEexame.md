@@ -64,4 +64,4 @@ Calculado a cada consulta, em `src/shared/regras/exame.ts`, e nunca gravado:
 
 1. **Nos campos, só datas, sem resultado clínico.** Para alertar vencimentos, as datas bastam. O ASO em arquivo, se anexado, é restrito a ADMIN e RH, com download auditado.
 2. **Status calculado, não gravado:** não fica desatualizado com a passagem dos dias e não precisa de rotina agendada.
-3. **Excluir apaga a linha.** A auditoria guarda o exame como estava (`{ anterior }`), como em cargos. Os anexos do exame são apagados junto.
+3. **Excluir apaga a linha.** A auditoria guarda o exame como estava (`{ anterior }`), como em cargos. Os arquivos dos anexos ficam guardados à parte (veja [READMEanexo.md](READMEanexo.md)).

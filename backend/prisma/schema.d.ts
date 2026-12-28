@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'690ff17e3cd4963365761fc615c3dfab0ff067db070f422258f5a85920ba6216'>;
+  StorageHashBase<'35fd8cfcd6d9c253ef9bbf52728c627734c1fe7a2977f9646217c2973ec8db78'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -284,6 +284,12 @@ type FieldTypeOverrides = {
           readonly input: 'CONTRATO' | 'DOCUMENTO' | 'ATESTADO' | 'ASO' | 'OUTRO';
         };
       };
+      readonly AnexoExcluido: {
+        readonly tipo: {
+          readonly output: 'CONTRATO' | 'DOCUMENTO' | 'ATESTADO' | 'ASO' | 'OUTRO';
+          readonly input: 'CONTRATO' | 'DOCUMENTO' | 'ATESTADO' | 'ASO' | 'OUTRO';
+        };
+      };
       readonly Ausencia: {
         readonly tipo: {
           readonly output: 'FERIAS' | 'AFASTAMENTO';
@@ -362,6 +368,12 @@ type ColumnTypeOverrides = {
       };
     };
     readonly Anexo: {
+      readonly tipo: {
+        readonly output: 'CONTRATO' | 'DOCUMENTO' | 'ATESTADO' | 'ASO' | 'OUTRO';
+        readonly input: 'CONTRATO' | 'DOCUMENTO' | 'ATESTADO' | 'ASO' | 'OUTRO';
+      };
+    };
+    readonly AnexoExcluido: {
       readonly tipo: {
         readonly output: 'CONTRATO' | 'DOCUMENTO' | 'ATESTADO' | 'ASO' | 'OUTRO';
         readonly input: 'CONTRATO' | 'DOCUMENTO' | 'ATESTADO' | 'ASO' | 'OUTRO';
@@ -458,6 +470,23 @@ export namespace Models {
     exame: public_Exame | null;
     falta: public_Falta | null;
     readonly [RelationKeys]?: 'colaborador' | 'enviadoPor' | 'exame' | 'falta';
+  };
+  export type public_AnexoExcluido = {
+    colaboradorId: FieldOutputTypes['public']['AnexoExcluido']['colaboradorId'];
+    conteudo: FieldOutputTypes['public']['AnexoExcluido']['conteudo'];
+    enviadoEm: FieldOutputTypes['public']['AnexoExcluido']['enviadoEm'];
+    enviadoPorId: FieldOutputTypes['public']['AnexoExcluido']['enviadoPorId'];
+    exameId: FieldOutputTypes['public']['AnexoExcluido']['exameId'];
+    excluidoEm: FieldOutputTypes['public']['AnexoExcluido']['excluidoEm'];
+    excluidoPorId: FieldOutputTypes['public']['AnexoExcluido']['excluidoPorId'];
+    faltaId: FieldOutputTypes['public']['AnexoExcluido']['faltaId'];
+    formato: FieldOutputTypes['public']['AnexoExcluido']['formato'];
+    hash: FieldOutputTypes['public']['AnexoExcluido']['hash'];
+    id: FieldOutputTypes['public']['AnexoExcluido']['id'];
+    nomeArquivo: FieldOutputTypes['public']['AnexoExcluido']['nomeArquivo'];
+    tamanho: FieldOutputTypes['public']['AnexoExcluido']['tamanho'];
+    tipo: FieldOutputTypes['public']['AnexoExcluido']['tipo'];
+    readonly [RelationKeys]?: never;
   };
   export type public_Ausencia = {
     colaboradorId: FieldOutputTypes['public']['Ausencia']['colaboradorId'];
@@ -727,6 +756,7 @@ export declare const models: {
   public: {
     AjusteHoras: Models.public_AjusteHoras;
     Anexo: Models.public_Anexo;
+    AnexoExcluido: Models.public_AnexoExcluido;
     Ausencia: Models.public_Ausencia;
     Cargo: Models.public_Cargo;
     Colaborador: Models.public_Colaborador;
@@ -1010,6 +1040,101 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly AnexoExcluido: {
+              columns: {
+                readonly colaboradorId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly conteudo: {
+                  readonly dataType: 'pg/bytea';
+                  readonly codecId: 'pg/bytea@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly enviadoEm: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly enviadoPorId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly exameId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly excluidoEm: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly excluidoPorId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly faltaId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly formato: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly hash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly nomeArquivo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tamanho: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tipo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
             };
             readonly Ausencia: {
               columns: {
@@ -2608,6 +2733,10 @@ type ContractBase = Omit<
       readonly model: 'AjusteHoras';
     };
     readonly Anexo: { readonly namespace: 'public' & NamespaceId; readonly model: 'Anexo' };
+    readonly AnexoExcluido: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'AnexoExcluido';
+    };
     readonly Ausencia: { readonly namespace: 'public' & NamespaceId; readonly model: 'Ausencia' };
     readonly Cargo: { readonly namespace: 'public' & NamespaceId; readonly model: 'Cargo' };
     readonly Colaborador: {
@@ -2841,6 +2970,95 @@ type ContractBase = Omit<
                 readonly enviadoEm: { readonly column: 'enviadoEm' };
                 readonly enviadoPorId: { readonly column: 'enviadoPorId' };
                 readonly exameId: { readonly column: 'exameId' };
+                readonly faltaId: { readonly column: 'faltaId' };
+                readonly formato: { readonly column: 'formato' };
+                readonly hash: { readonly column: 'hash' };
+                readonly id: { readonly column: 'id' };
+                readonly nomeArquivo: { readonly column: 'nomeArquivo' };
+                readonly tamanho: { readonly column: 'tamanho' };
+                readonly tipo: { readonly column: 'tipo' };
+              };
+            };
+          };
+          readonly AnexoExcluido: {
+            readonly fields: {
+              readonly colaboradorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly conteudo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bytea@1' };
+              };
+              readonly enviadoEm: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly enviadoPorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly exameId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly excluidoEm: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly excluidoPorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly faltaId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly formato: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly hash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly nomeArquivo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tamanho: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly tipo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'AnexoExcluido';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly colaboradorId: { readonly column: 'colaboradorId' };
+                readonly conteudo: { readonly column: 'conteudo' };
+                readonly enviadoEm: { readonly column: 'enviadoEm' };
+                readonly enviadoPorId: { readonly column: 'enviadoPorId' };
+                readonly exameId: { readonly column: 'exameId' };
+                readonly excluidoEm: { readonly column: 'excluidoEm' };
+                readonly excluidoPorId: { readonly column: 'excluidoPorId' };
                 readonly faltaId: { readonly column: 'faltaId' };
                 readonly formato: { readonly column: 'formato' };
                 readonly hash: { readonly column: 'hash' };

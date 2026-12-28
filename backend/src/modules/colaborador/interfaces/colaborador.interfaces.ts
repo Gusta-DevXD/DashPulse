@@ -42,6 +42,10 @@ export type ValidarCargo = (
 // decide se o autor pode. Se lançar erro, nada é gravado
 export type ConferirAcesso = (acesso: { proprio: boolean; perfil: Perfil; autorEhAdmin: boolean }) => void;
 
+// O salário antes e depois da edição. "proprio": quem edita é a própria pessoa.
+// Se lançar erro, nada é gravado
+export type ConferirSalario = (mudanca: { proprio: boolean; anterior: string; novo: number }) => void;
+
 // Resultado da importação. O indice é a posição na lista enviada, a partir de 0
 export interface Importacao {
   importados: number; // 0 se houve erro ou se foi só conferência
@@ -58,7 +62,14 @@ export interface IColaboradorRepository {
   buscarPorId(id: number): Promise<Colaborador | null>;
   criar(dados: ColaboradorInput, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador>;
   importar(lista: ColaboradorInput[], usuarioId: number, avaliar: AvaliarImportacao): Promise<number>; // quantos gravou
-  editar(id: number, dados: ColaboradorInput, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador | null>; // null = não existe
+  editar(
+    id: number,
+    dados: ColaboradorInput,
+    usuarioId: number,
+    validarCargo: ValidarCargo,
+    conferirSalario: ConferirSalario,
+  ): Promise<Colaborador | null>; // null = não existe
+  alterarSalario(id: number, salario: number, usuarioId: number, conferirSalario: ConferirSalario): Promise<Colaborador | null>;
   // validarCargo só é chamado ao reativar; conferirAcesso, ao desativar quem tem login ativo
   alterarStatus(
     id: number,
@@ -76,5 +87,6 @@ export interface IColaboradorService {
   criar(dados: unknown, usuarioId: number): Promise<Colaborador>;
   importar(dados: unknown, usuarioId: number): Promise<Importacao>;
   editar(id: unknown, dados: unknown, usuarioId: number): Promise<Colaborador>;
+  alterarSalario(id: unknown, dados: unknown, usuarioId: number): Promise<Colaborador>;
   alterarStatus(id: unknown, dados: unknown, usuarioId: number): Promise<Colaborador>;
 }

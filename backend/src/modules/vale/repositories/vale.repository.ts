@@ -3,7 +3,7 @@ import { registrarAuditoria } from "../../../shared/database/auditoria.js";
 import { pool } from "../../../shared/database/pool.js";
 import { emTransacao } from "../../../shared/database/transacao.js";
 import type { EdicaoVale, NovoVale } from "../dto/vale.dto.js";
-import type { ConferenciaVale, IValeRepository, Vale, ValidarVale } from "../interfaces/vale.interfaces.js";
+import type { ConferenciaVale, IValeRepository, Vale, ValidarExclusao, ValidarVale } from "../interfaces/vale.interfaces.js";
 
 // As datas saem como texto, lidas em UTC, como nos outros módulos
 const SELECT = `
@@ -18,14 +18,20 @@ async function buscar(client: PoolClient, id: number): Promise<Vale | null> {
   return rows[0] ?? null;
 }
 
+// Trava o colaborador. "proprio": é o cadastro de quem está gravando
+async function lerColaborador(client: PoolClient, id: number, autorId: number) {
+  const { rows } = await client.query<{ admissao: string; proprio: boolean }>(
+    `SELECT to_char("dataAdmissao" AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS admissao, COALESCE("usuarioId" = $2, false) AS proprio
+     FROM "Colaborador" WHERE id = $1 FOR NO KEY UPDATE`,
+    [id, autorId],
+  );
+  return rows[0] ?? { admissao: null, proprio: false };
+}
+
 // Trava o colaborador e o tipo e confere tudo antes de gravar. Duas gravações para a mesma
 // pessoa esperam uma pela outra. "anterior" é o próprio vale, na edição
-async function conferir(client: PoolClient, dados: NovoVale, anterior: Vale | null): Promise<ConferenciaVale> {
-  const colaborador = await client.query<{ admissao: string }>(
-    `SELECT to_char("dataAdmissao" AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS admissao
-     FROM "Colaborador" WHERE id = $1 FOR NO KEY UPDATE`,
-    [dados.colaboradorId],
-  );
+async function conferir(client: PoolClient, dados: NovoVale, autorId: number, anterior: Vale | null): Promise<ConferenciaVale> {
+  const colaborador = await lerColaborador(client, dados.colaboradorId, autorId);
   // FOR SHARE: vários vales podem usar o tipo ao mesmo tempo, mas a edição do tipo espera
   const tipo = await client.query<{ ativo: boolean }>(`SELECT ativo FROM "TipoVale" WHERE id = $1 FOR SHARE`, [dados.tipoId]);
 
@@ -40,7 +46,7 @@ async function conferir(client: PoolClient, dados: NovoVale, anterior: Vale | nu
     [dados.colaboradorId, dados.tipoId, anterior?.id ?? null, dados.inicio, dados.fim],
   );
   return {
-    admissao: colaborador.rows[0]?.admissao ?? null,
+    ...colaborador,
     tipoAtivo: tipo.rows[0]?.ativo ?? null,
     sobrepoe: outro.rows.length > 0,
     anterior,
@@ -59,7 +65,7 @@ export class ValeRepository implements IValeRepository {
 
   async criar(dados: NovoVale, usuarioId: number, validar: ValidarVale): Promise<Vale> {
     return emTransacao(async (client) => {
-      validar(await conferir(client, dados, null));
+      validar(await conferir(client, dados, usuarioId, null));
 
       const { rows } = await client.query<{ id: number }>(
         `INSERT INTO "ValeColaborador" ("colaboradorId", "tipoId", valor, inicio, fim)
@@ -80,7 +86,7 @@ export class ValeRepository implements IValeRepository {
       if (!anterior) return null; // não existe: nada mudou, então nada a registrar
 
       const { colaboradorId, tipoId } = anterior; // não mudam na edição
-      validar(await conferir(client, { ...dados, colaboradorId, tipoId }, anterior));
+      validar(await conferir(client, { ...dados, colaboradorId, tipoId }, usuarioId, anterior));
 
       await client.query(
         `UPDATE "ValeColaborador"
@@ -94,11 +100,12 @@ export class ValeRepository implements IValeRepository {
   }
 
   // Um vale que já entrou num mês fechado é recusado pelo banco (chave estrangeira do ItemVale)
-  async excluir(id: number, usuarioId: number): Promise<boolean> {
+  async excluir(id: number, usuarioId: number, validar: ValidarExclusao): Promise<boolean> {
     return emTransacao(async (client) => {
       await client.query(`SELECT 1 FROM "ValeColaborador" WHERE id = $1 FOR UPDATE`, [id]);
       const anterior = await buscar(client, id);
       if (!anterior) return false;
+      validar(await lerColaborador(client, anterior.colaboradorId, usuarioId));
 
       await client.query(`DELETE FROM "ValeColaborador" WHERE id = $1`, [id]);
       await registrarAuditoria(client, { usuarioId, acao: "EXCLUIR", entidade: "ValeColaborador", entidadeId: id, detalhes: { anterior } });

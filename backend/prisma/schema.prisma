@@ -302,7 +302,7 @@ enum TipoAnexo {
 // Um arquivo anexado (passo 7). O conteúdo fica no banco: entra no backup e é
 // gravado na mesma transação da auditoria. Só ADMIN e RH acessam (dado de saúde e pessoal).
 // Sem falta nem exame, é documento do próprio colaborador; nunca os dois (a API garante).
-// Sem cascata: a API apaga os anexos junto com a falta ou o exame, registrando na auditoria.
+// Sem cascata: a API passa os anexos para AnexoExcluido junto com a falta ou o exame.
 // O Prisma cria sozinho os índices das chaves estrangeiras (colaborador, falta, exame)
 model Anexo {
   id            Int         @id @default(autoincrement())
@@ -321,6 +321,25 @@ model Anexo {
   enviadoPorId  Int
   enviadoPor    Usuario     @relation(fields: [enviadoPorId], references: [id])
   enviadoEm     DateTime    @default(now())
+}
+
+// O arquivo de um anexo excluído. Sai da tela, mas fica guardado no histórico.
+// Sem chaves estrangeiras: a falta ou o exame de onde ele veio pode não existir mais
+model AnexoExcluido {
+  id            Int       @id // o mesmo que tinha em Anexo
+  colaboradorId Int
+  faltaId       Int?
+  exameId       Int?
+  tipo          TipoAnexo
+  nomeArquivo   String
+  formato       String
+  tamanho       Int
+  hash          String
+  conteudo      Bytes
+  enviadoPorId  Int
+  enviadoEm     DateTime
+  excluidoPorId Int
+  excluidoEm    DateTime  @default(now())
 }
 
 enum BaseVale {

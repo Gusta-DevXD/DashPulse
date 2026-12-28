@@ -14,6 +14,7 @@ Segundo módulo de negócio do DashPulse (RF12 e RF13), protegido por login e pe
 | `POST /api/colaboradores/importar` | ADMIN, RH | 200, 400, 409, 413 |
 | `PUT /api/colaboradores/:id` | ADMIN, RH | 200, 400, 404, 409 |
 | `PATCH /api/colaboradores/:id/status` | ADMIN, RH | 200, 400, 404, 409 |
+| `PATCH /api/colaboradores/:id/salario` | ADMIN, RH, FINANCEIRO | 200, 400, 404, 409 |
 
 Sem token a resposta é `401`. `FUNCIONARIO` não acessa nenhuma rota (`403`).
 
@@ -21,6 +22,8 @@ Sem token a resposta é `401`. `FUNCIONARIO` não acessa nenhuma rota (`403`).
 - `nome` busca um trecho, sem diferenciar maiúsculas. `ativo` aceita `true` ou `false`.
 - A listagem é paginada: `pagina` começa em 1 e `porPagina` vai de 1 a 100 (padrão 50). A resposta é `{ itens, pagina, porPagina, total }`, com `total` contando todos os que passam no filtro.
 - O `PATCH` recebe `{ "ativo": false }` para desativar e `{ "ativo": true }` para reativar.
+- O `PATCH` de salário recebe `{ "salario": 4000 }` e não muda mais nada: é a única alteração do FINANCEIRO no cadastro.
+- Ninguém muda o próprio salário, em nenhuma rota (`409`): outra pessoa autorizada precisa fazer isso. A regra usa o usuário ligado ao colaborador.
 - Não há `DELETE`: colaborador é só desativado (RF13).
 - Desativar **bloqueia o login** do usuário ligado, na mesma transação: derruba as sessões, apaga o link de senha e registra na auditoria do usuário. Reativar não devolve o acesso, que o ADMIN ativa em Usuários.
 - Ninguém desativa o próprio cadastro (`409`), e o de um ADMIN só outro ADMIN desativa (`403`).

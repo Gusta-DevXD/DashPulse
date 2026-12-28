@@ -3,7 +3,7 @@ import { AppError } from "../../../shared/errors/app-error.js";
 import { paraCentavos } from "../../../shared/regras/vales.js";
 import { IdSchema } from "../../../shared/validation/id.js";
 import { EdicaoValeSchema, FiltroValeSchema, NovoValeSchema, type EdicaoVale } from "../dto/vale.dto.js";
-import type { IValeRepository, IValeService, Vale, ValidarVale } from "../interfaces/vale.interfaces.js";
+import type { IValeRepository, IValeService, Vale, ValidarExclusao, ValidarVale } from "../interfaces/vale.interfaces.js";
 
 const VALE_FECHADO = "23503"; // violação de chave estrangeira: há item de um mês fechado
 
@@ -34,7 +34,7 @@ export class ValeService implements IValeService {
     const valeId = this.validar(IdSchema, id);
     let excluiu: boolean;
     try {
-      excluiu = await this.valeRepository.excluir(valeId, usuarioId);
+      excluiu = await this.valeRepository.excluir(valeId, usuarioId, this.regraDoProprio);
     } catch (erro) {
       if ((erro as { code?: unknown } | null)?.code === VALE_FECHADO) {
         throw new AppError(409, "VALE_FECHADO", "Este vale já entrou num mês fechado. Em vez de excluir, informe a data de fim.");
@@ -44,10 +44,16 @@ export class ValeService implements IValeService {
     if (!excluiu) throw this.naoEncontrado();
   }
 
+  // Vale para todos os perfis, também na criação e na edição
+  private readonly regraDoProprio: ValidarExclusao = ({ proprio }) => {
+    if (proprio) throw new AppError(409, "PROPRIO_VALE", "Você não pode alterar os seus próprios vales: peça a outra pessoa autorizada.");
+  };
+
   // O repository chama esta função dentro da transação, com o colaborador travado
   private regras(dados: EdicaoVale): ValidarVale {
-    return ({ admissao, tipoAtivo, sobrepoe, anterior }) => {
+    return ({ admissao, proprio, tipoAtivo, sobrepoe, anterior }) => {
       if (!admissao) throw new AppError(400, "COLABORADOR_INVALIDO", "Colaborador não encontrado.");
+      this.regraDoProprio({ proprio });
       if (tipoAtivo === null) throw new AppError(400, "TIPO_INVALIDO", "Tipo de vale não encontrado.");
       // Quem já recebe um tipo desativado ainda pode ter o vale corrigido ou encerrado
       if (!tipoAtivo && !anterior) throw new AppError(409, "TIPO_INATIVO", "Este tipo de vale está desativado.");
