@@ -12,6 +12,8 @@ import type { LoginInput } from "../dto/login.dto.js";
 
 import { LoginSchema } from "../dto/login.dto.js";
 import { AppError } from "../../../shared/errors/app-error.js";
+import { descreverErro } from "../../../shared/errors/descrever-erro.js";
+import { emSegundoPlano } from "../../../shared/tarefas/segundo-plano.js";
 
 /**
  * Erro específico do processo de autenticação.
@@ -71,16 +73,14 @@ export class AuthService implements IAuthService {
 
     // 4. Validar a senha. Compara mesmo sem usuário, para o tempo de
     // resposta não revelar se o e-mail existe.
-    this.hashFicticio ??= this.hashProvider.gerarHash("senha-ficticia");
-    const hash = usuario?.senhaHash ?? (await this.hashFicticio);
-    const senhaValida = await this.hashProvider.comparar(senha, hash);
+    // O hash fictício é criado no primeiro login, qualquer que seja o e-mail.
+    const hashFicticio = await (this.hashFicticio ??= this.hashProvider.gerarHash("senha-ficticia"));
+    const senhaValida = await this.hashProvider.comparar(senha, usuario?.senhaHash ?? hashFicticio);
 
     // Sem senha criada (convite pendente) nunca entra, nem acertando a senha fictícia
     const confere = senhaValida && usuario?.senhaHash != null;
 
-    if (usuario && !confere) {
-      await this.usuarioRepository.registrarAcesso(usuario.id, "LOGIN_FALHOU", { ip, motivo: "SENHA" });
-    }
+    if (usuario && !confere) this.registrarFalha(usuario.id, ip, "SENHA");
     if (!usuario || !confere) {
       throw new AuthError(
         "CREDENCIAIS_INVALIDAS",
@@ -90,7 +90,7 @@ export class AuthService implements IAuthService {
 
     // 5. Verificar se o usuário está ativo (só depois da senha correta).
     if (!usuario.ativo) {
-      await this.usuarioRepository.registrarAcesso(usuario.id, "LOGIN_FALHOU", { ip, motivo: "INATIVO" });
+      this.registrarFalha(usuario.id, ip, "INATIVO");
       throw new AuthError(
         "USUARIO_INATIVO",
         "Usuário inativo. Entre em contato com o administrador."
@@ -103,6 +103,15 @@ export class AuthService implements IAuthService {
 
     // 7. Retornar os dados da autenticação.
     return aberta;
+  }
+
+  // Não espera a gravação: ela só existe para e-mail cadastrado e mudaria o tempo de resposta
+  private registrarFalha(usuarioId: number, ip: string | undefined, motivo: "SENHA" | "INATIVO"): void {
+    emSegundoPlano(
+      this.usuarioRepository
+        .registrarAcesso(usuarioId, "LOGIN_FALHOU", { ip, motivo })
+        .catch((erro) => console.error("Falha ao registrar a tentativa de login:", descreverErro(erro))),
+    );
   }
 
   // Usada pelo login e pela troca de senha, que mantém a pessoa conectada

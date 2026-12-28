@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, afterEach, beforeEach, describe, it } from "node:test";
 import { SessaoRepository } from "../../src/modules/auth/repositories/sessao.repository.js";
 import { pool } from "../../src/shared/database/pool.js";
+import { aguardarTarefas } from "../../src/shared/tarefas/segundo-plano.js";
 import { criarUsuario, limparBanco, logar, PERFIS, SENHA, subirApi, type Api } from "./ajuda.js";
 
 let api: Api;
@@ -69,8 +70,10 @@ describe("login", () => {
     const inativo = await criarUsuario("GESTOR", { ativo: false });
 
     const errada = await entrar(ativo.email, "errada1");
+    await aguardarTarefas(); // a falha é gravada depois da resposta
     const desconhecido = await entrar("ninguem@empresa.com");
     const desativado = await entrar(inativo.email);
+    await aguardarTarefas();
 
     for (const r of [errada, desconhecido, desativado]) {
       assert.equal(r.status, 401);

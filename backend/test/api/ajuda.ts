@@ -8,12 +8,14 @@ import { env } from "../../src/config/env.js";
 import type { Perfil } from "../../src/modules/auth/interfaces/auth.interfaces.js";
 import type { Email } from "../../src/shared/email/enviador.js";
 import { pool } from "../../src/shared/database/pool.js";
+import { aguardarTarefas } from "../../src/shared/tarefas/segundo-plano.js";
 import { urlDeTeste } from "../trava.js";
 
 export const SENHA = "segredo1";
 
 export async function limparBanco() {
   urlDeTeste(env.DATABASE_URL); // a trava fica junto do comando que apaga
+  await aguardarTarefas(); // o que o teste anterior deixou em segundo plano não cai neste
   await pool.query(`TRUNCATE "Solicitacao", "ItemVale", "FechamentoVale", "ValeColaborador", "TipoVale", "Anexo", "TokenSenha", "SessaoRefresh", "LogAuditoria", "Exame", "Ausencia", "Falta", "Marcacao", "AjusteHoras", "Colaborador", "Horario", "Feriado", "Cargo", "EventoParticipante", "Evento", "Usuario" RESTART IDENTITY CASCADE`);
 }
 
@@ -124,6 +126,7 @@ export const mudarStatus = (api: Api, token: string, id: number, ativo: unknown)
 
 // Só os registros de uma entidade: o login também é auditado
 export async function auditoriaDe(entidade: "Ausencia" | "Cargo" | "Colaborador" | "Exame" | "Falta" | "Feriado" | "Horario" | "Marcacao" | "AjusteHoras" | "Evento" | "Usuario" | "Anexo" | "TipoVale" | "ValeColaborador" | "FechamentoVale" | "Solicitacao") {
+  await aguardarTarefas(); // a falha de login é gravada depois da resposta
   const { rows } = await pool.query(
     `SELECT "usuarioId", acao, "entidadeId", detalhes FROM "LogAuditoria" WHERE entidade = $1 ORDER BY id`,
     [entidade],

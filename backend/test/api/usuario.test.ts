@@ -6,6 +6,7 @@ import { RefreshTokenProvider } from "../../src/modules/auth/providers/refresh-t
 import { SenhaRepository } from "../../src/modules/auth/repositories/senha.repository.js";
 import { prepararAdmin } from "../../src/modules/usuario/services/primeiro-admin.js";
 import { pool } from "../../src/shared/database/pool.js";
+import { aguardarTarefas } from "../../src/shared/tarefas/segundo-plano.js";
 import {
   auditoriaDe, criar, criarUsuario, dadosCargo, dadosColaborador, limparBanco,
   logar, PERFIS, SENHA, subirApi, tokenDoEmail, type Api,
@@ -160,6 +161,7 @@ describe("usuários: histórico de acessos", () => {
   it("lista do mais novo para o mais antigo, com o motivo da falha", async () => {
     const rh = await logar(api, "RH");
     await entrar(rh.email, "errada-123");
+    await aguardarTarefas(); // a falha é gravada depois da resposta
 
     const { data } = (await pedir(`/${rh.id}/acessos?porPagina=1`)).corpo;
 
