@@ -5,6 +5,7 @@ export type AcaoAuditoria =
   | "LOGIN" | "LOGIN_FALHOU" | "LOGOUT" | "TOKEN_REUTILIZADO"
   | "APROVAR" | "RECUSAR" | "CANCELAR" // solicitações do funcionário
   | "ENVIAR_CONVITE" | "PEDIR_SENHA" | "DEFINIR_SENHA" | "TROCAR_SENHA"
+  | "ENVIAR_CODIGO" | "ATIVAR_SEGUNDO_FATOR" | "DESATIVAR_SEGUNDO_FATOR"
   | "BAIXAR"; // único caso de leitura auditada: o download de anexo (dado de saúde)
 
 interface RegistroAuditoria {

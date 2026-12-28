@@ -12,7 +12,12 @@ export async function autorContinuaAdmin(client: PoolClient, autorId: number): P
   return rows.some((admin) => admin.id === autorId);
 }
 
-// Ativa ou desativa, com o registro. Desativar derruba as sessões e os links.
+// Todos os aparelhos voltam a pedir o código. Chamada quando a senha, o e-mail ou o acesso mudam
+export async function esquecerAparelhos(client: PoolClient, usuarioId: number): Promise<void> {
+  await client.query(`DELETE FROM "AparelhoLembrado" WHERE "usuarioId" = $1`, [usuarioId]);
+}
+
+// Ativa ou desativa, com o registro. Desativar derruba as sessões, os links e os aparelhos lembrados.
 // Não confere quem pode: isso é de quem chama. false: o usuário não existe
 export async function mudarStatusDoUsuario(
   client: PoolClient,
@@ -26,7 +31,10 @@ export async function mudarStatusDoUsuario(
     [id, ativo, ativo ? 0 : 1],
   );
   if (!rowCount) return false;
-  if (!ativo) await client.query(`DELETE FROM "TokenSenha" WHERE "usuarioId" = $1`, [id]);
+  if (!ativo) {
+    await client.query(`DELETE FROM "TokenSenha" WHERE "usuarioId" = $1`, [id]);
+    await esquecerAparelhos(client, id);
+  }
 
   await registrarAuditoria(client, {
     usuarioId: autorId, acao: ativo ? "ATIVAR" : "DESATIVAR", entidade: "Usuario", entidadeId: id,

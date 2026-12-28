@@ -8,7 +8,7 @@ import { prepararAdmin } from "../../src/modules/usuario/services/primeiro-admin
 import { pool } from "../../src/shared/database/pool.js";
 import { aguardarTarefas } from "../../src/shared/tarefas/segundo-plano.js";
 import {
-  auditoriaDe, criar, criarUsuario, dadosCargo, dadosColaborador, limparBanco,
+  auditoriaDe, criar, criarUsuario, dadosCargo, dadosColaborador, entrar as entrarNa, limparBanco,
   logar, PERFIS, SENHA, subirApi, tokenDoEmail, type Api,
 } from "./ajuda.js";
 
@@ -27,7 +27,7 @@ const pedir = (caminho: string, metodo = "GET", corpo?: unknown, token = admin.t
 const novo = (troca: object = {}) => ({ email: "maria@empresa.com", perfil: "RH", ...troca });
 const definir = (token: string, novaSenha = "senha-nova-1") =>
   api.pedir("/api/auth/definir-senha", { metodo: "POST", corpo: { token, novaSenha } });
-const entrar = (email: string, senha: string) => api.pedir("/api/auth/login", { metodo: "POST", corpo: { email, senha } });
+const entrar = (email: string, senha: string) => entrarNa(api, email, senha);
 const eu = (token: string) => api.pedir("/api/auth/me", { token });
 
 async function colaborador() {

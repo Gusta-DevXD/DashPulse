@@ -5,14 +5,17 @@ import type {
   ISessaoRepository,
   ITokenProvider,
   IUsuarioRepository,
+  LerAparelho,
   SessaoAberta,
 } from "../interfaces/auth.interfaces.js";
+import type { EtapaCodigo, ISegundoFatorService } from "../interfaces/segundo-fator.interfaces.js";
 
 import type { LoginInput } from "../dto/login.dto.js";
 
 import { LoginSchema } from "../dto/login.dto.js";
 import { AppError } from "../../../shared/errors/app-error.js";
 import { descreverErro } from "../../../shared/errors/descrever-erro.js";
+import { precisaDeCodigo } from "../../../shared/regras/segundo-fator.js";
 import { emSegundoPlano } from "../../../shared/tarefas/segundo-plano.js";
 
 /**
@@ -47,14 +50,17 @@ export class AuthService implements IAuthService {
     private readonly hashProvider: IHashProvider,
     private readonly tokenProvider: ITokenProvider,
     private readonly sessaoRepository: ISessaoRepository,
-    private readonly refreshTokenProvider: IRefreshTokenProvider
+    private readonly refreshTokenProvider: IRefreshTokenProvider,
+    private readonly segundoFator: Pick<ISegundoFatorService, "iniciar" | "aparelhoLembrado" | "conferir">,
   ) {}
 
   /**
-   * Valida as credenciais, abre a sessão e gera os tokens.
+   * Valida as credenciais e abre a sessão, ou envia o código por e-mail e espera por ele.
    */
   // O ip vai para a auditoria
-  async autenticar(dados: LoginInput, ip: string | undefined): Promise<SessaoAberta> {
+  async autenticar(
+    dados: LoginInput, ip: string | undefined, lerAparelho: LerAparelho = () => undefined,
+  ): Promise<SessaoAberta | EtapaCodigo> {
 
     // 1. Validar os dados recebidos.
     const resultado = LoginSchema.safeParse(dados);
@@ -98,12 +104,26 @@ export class AuthService implements IAuthService {
       );
     }
 
-    // 6. Abrir a sessão e gerar os tokens.
-    const aberta = await this.abrirSessao(usuario);
-    await this.usuarioRepository.registrarAcesso(usuario.id, "LOGIN", { ip });
+    // 6. Se a conta pede o código e o aparelho não está lembrado, a sessão ainda não abre.
+    const pedeCodigo = precisaDeCodigo(usuario.perfil, usuario.pedirCodigo);
+    if (pedeCodigo && !(await this.segundoFator.aparelhoLembrado(usuario.id, lerAparelho(usuario.id)))) {
+      return this.segundoFator.iniciar(usuario, ip);
+    }
 
-    // 7. Retornar os dados da autenticação.
+    // 7. Abrir a sessão e gerar os tokens. A auditoria mostra quando o código foi dispensado.
+    const aberta = await this.abrirSessao(usuario);
+    await this.usuarioRepository.registrarAcesso(usuario.id, "LOGIN", { ip, ...(pedeCodigo ? { confirmacao: "APARELHO" } : {}) });
+
+    // 8. Retornar os dados da autenticação.
     return aberta;
+  }
+
+  // Segunda etapa do login: com o código certo, abre a sessão
+  async confirmarCodigo(dados: unknown, ip: string | undefined) {
+    const { usuario, aparelho } = await this.segundoFator.conferir(dados, ip);
+    const sessao = await this.abrirSessao(usuario);
+    await this.usuarioRepository.registrarAcesso(usuario.id, "LOGIN", { ip, confirmacao: "CODIGO" });
+    return { sessao, aparelho };
   }
 
   // Não espera a gravação: ela só existe para e-mail cadastrado e mudaria o tempo de resposta

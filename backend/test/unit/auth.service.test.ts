@@ -28,6 +28,7 @@ function montar(dados: Partial<UsuarioRepositoryData> = {}) {
     perfil: "RH",
     ativo: true,
     versaoSessao: 0,
+    pedirCodigo: false,
     ...dados,
   };
   const linhas: (NovaSessao & { id: number; usadoEm: Date | null })[] = [];
@@ -90,11 +91,22 @@ function montar(dados: Partial<UsuarioRepositoryData> = {}) {
     },
   };
 
-  const service = new AuthService(usuarios, hash, tokens, sessoes, provedor);
-  const login = () => service.autenticar(CREDENCIAIS, "ip");
+  // O aparelho começa lembrado: os testes daqui são da sessão. Os do código ficam em segundo-fator
+  const segundoFator = {
+    aparelhoLembrado: async () => true,
+    iniciar: async () => ({ etapa: "CODIGO" as const, desafio: "desafio", enviado: true }),
+    conferir: async () => ({ usuario: { ...usuario }, aparelho: null }),
+  };
+
+  const service = new AuthService(usuarios, hash, tokens, sessoes, provedor, segundoFator);
+  const login = async () => {
+    const resultado = await service.autenticar(CREDENCIAIS, "ip");
+    assert.ok(!("etapa" in resultado), "o login não devia pedir o código");
+    return resultado;
+  };
   const renovar = (token: string | undefined) => service.renovar(token, "ip");
 
-  return { service, login, renovar, usuario, linhas, auditoria, sessoes, usuarios, hash };
+  return { service, login, renovar, usuario, linhas, auditoria, sessoes, usuarios, hash, segundoFator };
 }
 
 // Confere o erro que chegaria ao cliente
@@ -111,6 +123,25 @@ describe("login", () => {
     assert.equal(linhas[0]!.tokenHash, provedor.gerarHash(sessao.refreshToken));
     assert.notEqual(linhas[0]!.tokenHash, sessao.refreshToken);
     assert.deepEqual(auditoria, ["LOGIN"]);
+  });
+
+  it("sem o aparelho lembrado, pede o código e não abre sessão", async () => {
+    const { service, segundoFator, linhas, auditoria } = montar();
+    segundoFator.aparelhoLembrado = async () => false;
+
+    assert.deepEqual(await service.autenticar(CREDENCIAIS, "ip"), { etapa: "CODIGO", desafio: "desafio", enviado: true });
+    assert.equal(linhas.length, 0);
+    assert.deepEqual(auditoria, []);
+
+    await service.confirmarCodigo({}, "ip");
+    assert.equal(linhas.length, 1);
+    assert.deepEqual(auditoria, ["LOGIN"]);
+  });
+
+  it("não pede o código a quem não é obrigado nem escolheu", async () => {
+    const { login, segundoFator } = montar({ perfil: "GESTOR" });
+    segundoFator.aparelhoLembrado = async () => false;
+    await login();
   });
 
   it("aceita e-mail com espaços e maiúsculas", async () => {
