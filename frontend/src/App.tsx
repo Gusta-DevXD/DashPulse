@@ -29,6 +29,7 @@ import Marcacoes from './pages/Marcacoes'
 import MeusDados from './pages/MeusDados'
 import MinhasSolicitacoes from './pages/MinhasSolicitacoes'
 import Pendencias from './pages/Pendencias'
+import SegundoFator from './pages/SegundoFator'
 import SolicitacaoForm from './pages/SolicitacaoForm'
 import Solicitacoes from './pages/Solicitacoes'
 import TiposVale from './pages/TiposVale'
@@ -123,6 +124,7 @@ export default function App() {
     '/meus-dados': <MeusDados />,
     '/minhas-solicitacoes': <MinhasSolicitacoes />,
     '/trocar-senha': <TrocarSenha />,
+    '/segundo-fator': <SegundoFator />,
   }
 
   // Só existem as rotas das telas do perfil: o resto, inclusive /login, volta ao início

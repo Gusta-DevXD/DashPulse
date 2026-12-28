@@ -10,7 +10,7 @@ const ACOES: Record<Acesso['acao'], string> = {
   LOGOUT: 'Saiu',
   TOKEN_REUTILIZADO: 'Sessão encerrada por segurança',
 }
-const MOTIVOS: Record<string, string> = { SENHA: 'senha errada', INATIVO: 'usuário inativo' }
+const MOTIVOS: Record<string, string> = { SENHA: 'senha errada', INATIVO: 'usuário inativo', CODIGO: 'código errado' }
 
 type Resultado = { pagina: number; erro?: string; dados?: Awaited<ReturnType<typeof listarAcessos>> }
 

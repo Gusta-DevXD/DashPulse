@@ -4,6 +4,8 @@
 export type Perfil = 'ADMIN' | 'FINANCEIRO' | 'RH' | 'GESTOR' | 'FUNCIONARIO'
 export type Usuario = { id: number; email: string; perfil: Perfil }
 type Sessao = { accessToken: string; usuario: Usuario }
+// Senha certa, mas falta o código do e-mail. O desafio identifica este login; enviado: false se o e-mail falhou
+export type EtapaCodigo = { etapa: 'CODIGO'; desafio: string; enviado: boolean }
 
 // Erro com a mensagem pronta para a tela. status 0: a API não respondeu
 export class ApiError extends Error {
@@ -66,11 +68,15 @@ async function requisitar<T>(caminho: string, init?: RequestInit): Promise<T> {
   return corpo.data as T
 }
 
+// Guarda o token e devolve quem entrou
+function abrirSessao({ accessToken: token, usuario }: Sessao): Usuario {
+  accessToken = token
+  return usuario
+}
+
 async function pedirRenovacao(): Promise<Usuario | null> {
   try {
-    const sessao = await requisitar<Sessao>('/auth/refresh', { method: 'POST' })
-    accessToken = sessao.accessToken
-    return sessao.usuario
+    return abrirSessao(await requisitar<Sessao>('/auth/refresh', { method: 'POST' }))
   } catch (erro) {
     // 401: não há sessão. Outras falhas (API fora, limite) sobem para a tela
     if (erro instanceof ApiError && erro.status === 401) return null
@@ -90,14 +96,20 @@ export function renovarSessao(): Promise<Usuario | null> {
   return renovacao
 }
 
-export async function entrar(email: string, senha: string): Promise<Usuario> {
-  const sessao = await requisitar<Sessao>('/auth/login', {
+// Devolve o usuário ou, se a conta pede o código, a etapa que falta
+export async function entrar(email: string, senha: string): Promise<Usuario | EtapaCodigo> {
+  const resposta = await requisitar<Sessao | EtapaCodigo>('/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, senha }),
   })
-  accessToken = sessao.accessToken
-  return sessao.usuario
+  return 'etapa' in resposta ? resposta : abrirSessao(resposta)
 }
+
+export const confirmarCodigo = async (desafio: string, codigo: string, lembrar: boolean): Promise<Usuario> =>
+  abrirSessao(await requisitar<Sessao>('/auth/login/codigo', { method: 'POST', body: JSON.stringify({ desafio, codigo, lembrar }) }))
+
+export const reenviarCodigo = (desafio: string) =>
+  requisitar<{ enviado: boolean }>('/auth/login/reenviar', { method: 'POST', body: JSON.stringify({ desafio }) })
 
 // Para as rotas protegidas. No 401, renova a sessão e tenta mais uma vez
 async function comSessao<T>(fazer: () => Promise<T>): Promise<T> {
@@ -142,9 +154,5 @@ export const definirSenha = (token: string, novaSenha: string) =>
 
 // A troca derruba as sessões: a API devolve uma nova para esta continuar
 export async function trocarSenha(senhaAtual: string, novaSenha: string): Promise<void> {
-  const sessao = await chamarApi<Sessao>('/auth/senha', {
-    method: 'POST',
-    body: JSON.stringify({ senhaAtual, novaSenha }),
-  })
-  accessToken = sessao.accessToken
+  abrirSessao(await chamarApi<Sessao>('/auth/senha', { method: 'POST', body: JSON.stringify({ senhaAtual, novaSenha }) }))
 }
