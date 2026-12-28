@@ -3,6 +3,7 @@ import cookieParser from "cookie-parser";
 import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import { env } from "../../../config/env.js";
 import type { EnviadorEmail } from "../../../shared/email/enviador.js";
+import { ContadorNoBanco, esperarDevolucao } from "../../../shared/limites/contador.js";
 import { AuthController } from "../controllers/auth.controller.js";
 import { AuthService } from "../services/auth.service.js";
 import { LinkSenha } from "../providers/link-senha.provider.js";
@@ -45,31 +46,40 @@ export function authRoutes(email: EnviadorEmail): Router {
   const limitePorContaEIp = rateLimit({
     ...opcoes,
     limit: 5,
+    store: new ContadorNoBanco("login-conta-ip"),
     keyGenerator: (req) => `${ipKeyGenerator(req.ip ?? "")} ${conta(req)}`,
   });
   // Freia quem testa senhas em muitas contas a partir de um IP
-  const limitePorIp = rateLimit({ ...opcoes, limit: 30 });
+  const limitePorIp = rateLimit({ ...opcoes, limit: 30, store: new ContadorNoBanco("login-ip") });
   // Freia quem tenta a senha de uma mesma conta a partir de vários IPs
-  const limitePorConta = rateLimit({ ...opcoes, limit: 20, keyGenerator: conta });
+  const limitePorConta = rateLimit({
+    ...opcoes, limit: 20, store: new ContadorNoBanco("login-conta"), keyGenerator: conta,
+  });
 
-  // Sem cookie não há token a adivinhar: é só alguém sem sessão abrindo o site, e não conta
+  // Sem cookie não há token a adivinhar: é só alguém sem sessão abrindo o site, e não conta.
+  // Fica na memória: o token é longo demais para adivinhar, e a rota é chamada o tempo todo
   const limiteRefresh = rateLimit({ ...opcoes, limit: 30, skip: (req) => !req.cookies?.refreshToken });
 
   // Pedido de link: conta toda tentativa, porque todas respondem 200
   const todas = { ...opcoes, skipSuccessfulRequests: false };
-  const limiteEsqueciIp = rateLimit({ ...todas, limit: 10 });
-  const limiteEsqueciConta = rateLimit({ ...todas, limit: 3, keyGenerator: conta });
-  const limiteDefinir = rateLimit({ ...opcoes, limit: 10 });
+  const limiteEsqueciIp = rateLimit({ ...todas, limit: 10, store: new ContadorNoBanco("esqueci-ip") });
+  const limiteEsqueciConta = rateLimit({
+    ...todas, limit: 3, store: new ContadorNoBanco("esqueci-conta"), keyGenerator: conta,
+  });
+  const limiteDefinir = rateLimit({ ...opcoes, limit: 10, store: new ContadorNoBanco("definir-senha") });
   // Freia quem, com a sessão de outra pessoa, tenta adivinhar a senha atual
-  const limiteTrocar = rateLimit({ ...opcoes, limit: 5, keyGenerator: (req) => String(req.usuario!.id) });
+  const limiteTrocar = rateLimit({
+    ...opcoes, limit: 5, store: new ContadorNoBanco("trocar-senha"), keyGenerator: (req) => String(req.usuario!.id),
+  });
 
   // Públicas: quem esqueceu a senha ou foi convidado ainda não entra
   router.post("/esqueci-senha", limiteEsqueciIp, limiteEsqueciConta, controller.esqueciSenha.bind(controller));
-  router.post("/definir-senha", limiteDefinir, controller.definirSenha.bind(controller));
-  router.post("/senha", autenticar, limiteTrocar, controller.trocarSenha.bind(controller));
+  router.post("/definir-senha", esperarDevolucao, limiteDefinir, controller.definirSenha.bind(controller));
+  router.post("/senha", autenticar, esperarDevolucao, limiteTrocar, controller.trocarSenha.bind(controller));
 
   // Pública: é aqui que o usuário consegue o token
-  router.post("/login", limitePorContaEIp, limitePorIp, limitePorConta, controller.login.bind(controller));
+  // O limite por IP vem primeiro: um IP barrado não cria contagem para cada e-mail que inventa
+  router.post("/login", esperarDevolucao, limitePorIp, limitePorContaEIp, limitePorConta, controller.login.bind(controller));
   // Pública: quem prova a identidade aqui é o cookie
   router.post("/refresh", limiteRefresh, controller.refresh.bind(controller));
 

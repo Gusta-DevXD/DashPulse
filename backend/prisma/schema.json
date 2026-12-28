@@ -56,6 +56,10 @@
       "model": "ItemVale",
       "namespace": "public"
     },
+    "LimiteTentativa": {
+      "model": "LimiteTentativa",
+      "namespace": "public"
+    },
     "LogAuditoria": {
       "model": "LogAuditoria",
       "namespace": "public"
@@ -2012,6 +2016,50 @@
               },
               "namespaceId": "public",
               "table": "ItemVale"
+            }
+          },
+          "LimiteTentativa": {
+            "fields": {
+              "chave": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "expiraEm": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "total": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "chave": {
+                  "column": "chave"
+                },
+                "expiraEm": {
+                  "column": "expiraEm"
+                },
+                "total": {
+                  "column": "total"
+                }
+              },
+              "namespaceId": "public",
+              "table": "LimiteTentativa"
             }
           },
           "LogAuditoria": {
@@ -4464,6 +4512,45 @@
                 }
               ]
             },
+            "LimiteTentativa": {
+              "columns": {
+                "chave": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "expiraEm": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "total": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "expiraEm"
+                  ],
+                  "name": "LimiteTentativa_expiraEm_idx_775818ab",
+                  "prefix": "LimiteTentativa_expiraEm_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "chave"
+                ]
+              },
+              "uniques": []
+            },
             "LogAuditoria": {
               "columns": {
                 "acao": {
@@ -5338,7 +5425,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b035c7b7f2dfbf812adea5a813d8d90f2e5db2487b2879bbf8ee5bb99b191830"
+    "storageHash": "690ff17e3cd4963365761fc615c3dfab0ff067db070f422258f5a85920ba6216"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",
