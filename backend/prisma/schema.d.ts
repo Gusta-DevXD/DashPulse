@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'6bc8482ab64633e4084acc1d4eaaa9f466b6c321bd9d8418b740de4d26b81eec'>;
+  StorageHashBase<'b035c7b7f2dfbf812adea5a813d8d90f2e5db2487b2879bbf8ee5bb99b191830'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -634,6 +634,7 @@ export namespace Models {
     criadoEm: FieldOutputTypes['public']['SessaoRefresh']['criadoEm'];
     expiraEm: FieldOutputTypes['public']['SessaoRefresh']['expiraEm'];
     id: FieldOutputTypes['public']['SessaoRefresh']['id'];
+    iniciadaEm: FieldOutputTypes['public']['SessaoRefresh']['iniciadaEm'];
     tokenHash: FieldOutputTypes['public']['SessaoRefresh']['tokenHash'];
     usadoEm: FieldOutputTypes['public']['SessaoRefresh']['usadoEm'];
     usuarioId: FieldOutputTypes['public']['SessaoRefresh']['usuarioId'];
@@ -2044,6 +2045,14 @@ type ContractBase = Omit<
                     readonly kind: 'function';
                     readonly expression: 'autoincrement()';
                   };
+                  readonly many: false;
+                };
+                readonly iniciadaEm: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
                 readonly tokenHash: {
@@ -3849,6 +3858,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly iniciadaEm: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly tokenHash: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -3891,6 +3908,7 @@ type ContractBase = Omit<
                 readonly criadoEm: { readonly column: 'criadoEm' };
                 readonly expiraEm: { readonly column: 'expiraEm' };
                 readonly id: { readonly column: 'id' };
+                readonly iniciadaEm: { readonly column: 'iniciadaEm' };
                 readonly tokenHash: { readonly column: 'tokenHash' };
                 readonly usadoEm: { readonly column: 'usadoEm' };
                 readonly usuarioId: { readonly column: 'usuarioId' };

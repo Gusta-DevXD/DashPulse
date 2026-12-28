@@ -123,9 +123,9 @@ O login entrega dois tokens:
 | Token | Formato | Validade | Onde vai |
 |---|---|---|---|
 | Acesso | JWT | 15 minutos | Corpo da resposta; depois, header `Authorization` |
-| Refresh | 32 bytes aleatórios | 7 dias, renovados a cada uso | Cookie `refreshToken` (`HttpOnly; Secure; SameSite=Strict; Path=/api/auth`) |
+| Refresh | 32 bytes aleatórios | 7 dias, renovados a cada uso, até 30 dias desde o login | Cookie `refreshToken` (`HttpOnly; Secure; SameSite=Strict; Path=/api/auth`) |
 
-O banco guarda só o hash SHA-256 do refresh token, na tabela `SessaoRefresh` (`usuarioId`, `tokenHash`, `versaoSessao`, `expiraEm`, `usadoEm`, `criadoEm`). Cada login cria uma linha, então vários dispositivos ficam logados ao mesmo tempo. As linhas vencidas do usuário são apagadas no login seguinte.
+O banco guarda só o hash SHA-256 do refresh token, na tabela `SessaoRefresh` (`usuarioId`, `tokenHash`, `versaoSessao`, `expiraEm`, `iniciadaEm`, `usadoEm`, `criadoEm`). Cada login cria uma linha, então vários dispositivos ficam logados ao mesmo tempo. As linhas vencidas do usuário são apagadas no login seguinte.
 
 **Renovação (`POST /api/auth/refresh`).** O `AuthService.renovar` confere, nesta ordem, e qualquer falha responde o mesmo `401`:
 
@@ -144,7 +144,7 @@ A falha não apaga o cookie: numa renovação simultânea, o `401` de uma aba ap
 
 **Limitações:**
 
-- Não há prazo máximo: quem renova antes de 7 dias continua logado.
+- Prazo máximo: 30 dias desde o login (`iniciadaEm`). Quem renova antes de 7 dias continua logado até lá; depois, entra de novo.
 - Se a resposta da renovação se perder na rede e o cliente tentar de novo depois de 10s com o cookie antigo, isso conta como reutilização e encerra as sessões.
 - O logout encerra todos os dispositivos; não há como sair de um só.
 - O cookie é `Secure`: o navegador não o guarda em `http://` fora do `localhost` (o Safari, nem no `localhost`).

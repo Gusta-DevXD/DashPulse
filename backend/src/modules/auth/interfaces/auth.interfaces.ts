@@ -107,6 +107,7 @@ export interface NovaSessao {
   tokenHash: string;
   versaoSessao: number;
   expiraEm: Date;
+  iniciadaEm: Date; // quando a pessoa entrou; não muda na renovação
 }
 
 // Sessão encontrada, com os dados atuais do dono
@@ -115,6 +116,7 @@ export interface SessaoComUsuario {
   usuarioId: number;
   versaoSessao: number; // versão na emissão do token
   expiraEm: Date;
+  iniciadaEm: Date;
   usadoEm: Date | null;
   email: string;
   perfil: Perfil;

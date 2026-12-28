@@ -122,6 +122,18 @@ describe("login", () => {
 });
 
 describe("sessão", () => {
+  it("guarda o dia do login ao renovar e encerra a sessão em 30 dias", async () => {
+    const { cookie } = await logar(api, "RH");
+    await pool.query(`UPDATE "SessaoRefresh" SET "iniciadaEm" = $1`, [new Date(Date.now() - 29 * 86_400_000)]);
+
+    const renovada = await renovar(cookie);
+    assert.equal(renovada.status, 200);
+    const { rows } = await pool.query<{ horas: number }>(
+      `SELECT round(extract(epoch FROM "expiraEm" - "iniciadaEm") / 3600)::int AS horas FROM "SessaoRefresh" WHERE "usadoEm" IS NULL`,
+    );
+    assert.deepEqual(rows, [{ horas: 30 * 24 }]);
+  });
+
   it("/me exige um token válido", async () => {
     const { id, email, token } = await logar(api, "FINANCEIRO");
 
@@ -175,7 +187,7 @@ describe("sessão", () => {
     const { id: usuarioId } = await logar(api);
     const { rows } = await pool.query<{ id: number }>(`SELECT id FROM "SessaoRefresh"`);
     const repositorio = new SessaoRepository();
-    const nova = (tokenHash: string) => ({ usuarioId, tokenHash, versaoSessao: 0, expiraEm: new Date(Date.now() + 60_000) });
+    const nova = (tokenHash: string) => ({ usuarioId, tokenHash, versaoSessao: 0, expiraEm: new Date(Date.now() + 60_000), iniciadaEm: new Date() });
 
     assert.equal(await repositorio.rotacionar(rows[0]!.id, nova("primeira")), true);
     assert.equal(await repositorio.rotacionar(rows[0]!.id, nova("segunda")), false);
