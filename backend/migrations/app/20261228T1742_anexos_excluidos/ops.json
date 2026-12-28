@@ -1,0 +1,51 @@
+[
+  {
+    "id": "table.AnexoExcluido",
+    "label": "Create table \"AnexoExcluido\"",
+    "summary": "Creates table \"AnexoExcluido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AnexoExcluido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AnexoExcluido\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnexoExcluido\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"AnexoExcluido\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AnexoExcluido\"",
+        "sql": "CREATE TABLE \"public\".\"AnexoExcluido\" (\n  \"colaboradorId\" int4 NOT NULL,\n  \"conteudo\" bytea NOT NULL,\n  \"enviadoEm\" timestamptz(3) NOT NULL,\n  \"enviadoPorId\" int4 NOT NULL,\n  \"exameId\" int4,\n  \"excluidoEm\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"excluidoPorId\" int4 NOT NULL,\n  \"faltaId\" int4,\n  \"formato\" text NOT NULL,\n  \"hash\" text NOT NULL,\n  \"id\" int4 NOT NULL,\n  \"nomeArquivo\" text NOT NULL,\n  \"tamanho\" int4 NOT NULL,\n  \"tipo\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"AnexoExcluido_tipo_check_eddb2c40\" CHECK (\"tipo\" IN ('CONTRATO', 'DOCUMENTO', 'ATESTADO', 'ASO', 'OUTRO'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AnexoExcluido\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"AnexoExcluido\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AnexoExcluido\""
+        }
+      }
+    ]
+  }
+]

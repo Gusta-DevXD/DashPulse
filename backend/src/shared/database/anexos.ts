@@ -10,17 +10,22 @@ type Dono = "faltaId" | "exameId";
 // As duas funções recebem o client da transação que exclui ou edita o registro:
 // ou tudo é salvo, ou nada
 
-// Apaga os anexos antes da falta ou do exame, registrando cada um
-export async function excluirAnexos(client: PoolClient, dono: Dono, id: number, usuarioId: number): Promise<void> {
+// Tira os anexos da tela e guarda os arquivos em AnexoExcluido, registrando cada um.
+// Roda antes de excluir a falta ou o exame; com "id", é um anexo só. Devolve quantos saíram
+export async function excluirAnexos(client: PoolClient, coluna: Dono | "id", valor: number, usuarioId: number): Promise<number> {
   const { rows } = await client.query<{ id: number }>(
-    `DELETE FROM "Anexo" WHERE "${dono}" = $1 RETURNING ${COLUNAS_ANEXO}`,
-    [id],
+    `WITH excluido AS (DELETE FROM "Anexo" WHERE "${coluna}" = $1 RETURNING *)
+     INSERT INTO "AnexoExcluido" (${COLUNAS_ANEXO}, conteudo, "excluidoPorId")
+     SELECT ${COLUNAS_ANEXO}, conteudo, $2 FROM excluido
+     RETURNING ${COLUNAS_ANEXO}`,
+    [valor, usuarioId],
   );
   for (const anterior of rows) {
     await registrarAuditoria(client, {
       usuarioId, acao: "EXCLUIR", entidade: "Anexo", entidadeId: anterior.id, detalhes: { anterior },
     });
   }
+  return rows.length;
 }
 
 // A edição trocou o colaborador: os anexos acompanham, senão ficariam com a pessoa errada

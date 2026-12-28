@@ -1,4 +1,4 @@
-import { COLUNAS_ANEXO } from "../../../shared/database/anexos.js";
+import { COLUNAS_ANEXO, excluirAnexos } from "../../../shared/database/anexos.js";
 import { registrarAuditoria } from "../../../shared/database/auditoria.js";
 import { pool } from "../../../shared/database/pool.js";
 import { emTransacao } from "../../../shared/database/transacao.js";
@@ -71,12 +71,6 @@ export class AnexoRepository implements IAnexoRepository {
   }
 
   async excluir(id: number, usuarioId: number): Promise<boolean> {
-    return emTransacao(async (client) => {
-      const { rows } = await client.query<Anexo>(`DELETE FROM "Anexo" WHERE id = $1 RETURNING ${COLUNAS_ANEXO}`, [id]);
-      const anterior = rows[0];
-      if (!anterior) return false;
-      await registrarAuditoria(client, { usuarioId, acao: "EXCLUIR", entidade: "Anexo", entidadeId: id, detalhes: { anterior } });
-      return true;
-    });
+    return emTransacao(async (client) => (await excluirAnexos(client, "id", id, usuarioId)) > 0);
   }
 }

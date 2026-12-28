@@ -43,7 +43,8 @@ curl -X POST "http://localhost:3333/api/anexos?colaboradorId=3&tipo=CONTRATO" \
 
 ## O que acontece com o registro
 
-- Excluir uma falta ou um exame apaga os anexos dele, na mesma transação.
+- Excluir uma falta ou um exame exclui os anexos dele, na mesma transação.
+- O arquivo excluído sai da tela e da API, mas fica guardado na tabela `AnexoExcluido`, com quem excluiu e quando. Não há tela para vê-lo: a consulta é direto no banco.
 - Trocar o colaborador de uma falta ou de um exame leva os anexos junto.
 - Colaborador não é excluído: os documentos continuam, mesmo desativado.
 - Não há edição: para trocar um arquivo, exclua e envie de novo.
@@ -62,7 +63,8 @@ Na edição de colaborador (**Documentos**), falta (**Comprovante**) e exame (**
 
 - **Sem antivírus:** a API recusa PDF com conteúdo ativo (`shared/regras/pdf.ts`), mas não reconhece vírus nem arquivo feito para explorar uma falha do leitor. Imagens são conferidas só pelo começo. Mantenha o leitor de PDF atualizado.
 - Arquivos enviados antes desta conferência não foram verificados.
-- Sem prazo de guarda nem exclusão automática.
+- Sem prazo de guarda nem exclusão automática: o histórico e os arquivos excluídos ficam guardados. Antes de usar dados reais, a empresa precisa confirmar o prazo legal (LGPD).
+- Um arquivo enviado por engano também fica guardado depois de excluído.
 - Os arquivos aumentam o banco e o backup.
 - Foto de celular acima de 3 MB é recusada: não há compressão.
 - Sem pré-visualização, versões do mesmo arquivo nem anexo em férias e afastamentos.

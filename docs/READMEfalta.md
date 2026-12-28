@@ -75,4 +75,4 @@ O direito reduzido vira o saldo do período, e o prazo para começar as férias 
 1. **`justificada` em vez de um tipo "atestado".** O que importa para a lei é se a falta conta ou não para as férias.
 2. **Um dia por falta,** com uma restrição única por colaborador e data. Facilita contar e filtrar.
 3. **Falta e ausência não se misturam.** Quem está de férias ou afastado não falta: a conferência vale nos dois módulos.
-4. **O motivo fica escondido do GESTOR,** como nas férias. Excluir apaga a linha, e a auditoria guarda a falta como estava (`{ anterior }`). Excluir apaga também os anexos, e trocar o colaborador leva os anexos junto.
+4. **O motivo fica escondido do GESTOR,** como nas férias. Excluir apaga a linha, e a auditoria guarda a falta como estava (`{ anterior }`). Os arquivos dos anexos ficam guardados à parte (veja [READMEanexo.md](READMEanexo.md)), e trocar o colaborador leva os anexos junto.

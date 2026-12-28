@@ -160,6 +160,28 @@ describe("anexos: junto com a falta e o exame", () => {
     assert.equal(await total(), 1);
     const excluidos = (await auditoriaDe("Anexo")).filter((r) => r.acao === "EXCLUIR");
     assert.deepEqual(excluidos.map((r) => r.detalhes.anterior.tipo), ["ATESTADO", "ASO"]);
+    const { rows } = await pool.query(`SELECT tipo, "faltaId", "exameId" FROM "AnexoExcluido" ORDER BY id`);
+    assert.deepEqual(rows, [
+      { tipo: "ATESTADO", faltaId: falta.id, exameId: null },
+      { tipo: "ASO", faltaId: null, exameId: exame.id },
+    ]);
+  });
+
+  it("o anexo excluído sai da API, mas o arquivo fica guardado com quem excluiu", async () => {
+    const { id } = (await enviar(contrato())).corpo.data;
+    const antes = (await pool.query(`SELECT * FROM "Anexo" WHERE id = $1`, [id])).rows[0];
+    const excluir = () => api.pedir(`/api/anexos/${id}`, { metodo: "DELETE", token: admin.token });
+
+    assert.equal((await excluir()).status, 200);
+    assert.equal((await excluir()).status, 404); // já saiu
+    assert.equal(await total(), 0);
+
+    const { rows } = await pool.query(`SELECT * FROM "AnexoExcluido"`);
+    const { excluidoPorId, excluidoEm, ...guardado } = rows[0];
+    assert.equal(rows.length, 1);
+    assert.deepEqual(guardado, antes); // inclusive o conteúdo
+    assert.equal(excluidoPorId, admin.id);
+    assert.ok(excluidoEm instanceof Date);
   });
 
   it("trocar o colaborador da falta ou do exame leva os anexos junto", async () => {
