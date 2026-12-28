@@ -170,6 +170,7 @@ model SessaoRefresh {
   tokenHash    String    @unique // SHA-256 do token que está no cookie
   versaoSessao Int // versão do usuário na emissão; se ela mudar, o token não vale mais
   expiraEm     DateTime
+  iniciadaEm   DateTime  @default(now()) // dia do login: a renovação copia, para limitar a duração total
   usadoEm      DateTime? // preenchido na renovação: cada token só vale uma vez
   criadoEm     DateTime  @default(now())
 

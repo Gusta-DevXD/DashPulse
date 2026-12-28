@@ -2,8 +2,8 @@ import { pool } from "../../../shared/database/pool.js";
 import { emTransacao } from "../../../shared/database/transacao.js";
 import type { ISessaoRepository, NovaSessao, SessaoComUsuario } from "../interfaces/auth.interfaces.js";
 
-const INSERIR = `INSERT INTO "SessaoRefresh" ("usuarioId", "tokenHash", "versaoSessao", "expiraEm") VALUES ($1, $2, $3, $4)`;
-const valores = (s: NovaSessao) => [s.usuarioId, s.tokenHash, s.versaoSessao, s.expiraEm];
+const INSERIR = `INSERT INTO "SessaoRefresh" ("usuarioId", "tokenHash", "versaoSessao", "expiraEm", "iniciadaEm") VALUES ($1, $2, $3, $4, $5)`;
+const valores = (s: NovaSessao) => [s.usuarioId, s.tokenHash, s.versaoSessao, s.expiraEm, s.iniciadaEm];
 
 export class SessaoRepository implements ISessaoRepository {
   // Grava a sessão do login e aproveita para apagar as vencidas do mesmo usuário
@@ -16,7 +16,7 @@ export class SessaoRepository implements ISessaoRepository {
   // "versaoAtual" é a que o usuário tem agora
   async buscarPorHash(tokenHash: string): Promise<SessaoComUsuario | null> {
     const result = await pool.query<SessaoComUsuario>(
-      `SELECT s.id, s."usuarioId", s."versaoSessao", s."expiraEm", s."usadoEm",
+      `SELECT s.id, s."usuarioId", s."versaoSessao", s."expiraEm", s."iniciadaEm", s."usadoEm",
               u.email, u.perfil, u.ativo, u."versaoSessao" AS "versaoAtual"
          FROM "SessaoRefresh" s JOIN "Usuario" u ON u.id = s."usuarioId"
         WHERE s."tokenHash" = $1`,

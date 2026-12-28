@@ -28,6 +28,7 @@ export class AuthError extends AppError {
 export type UsuarioDaSessao = { id: number; email: string; perfil: string; versaoSessao: number };
 
 export const DURACAO_SESSAO_MS = 7 * 24 * 60 * 60 * 1000; // refresh token: 7 dias
+const DURACAO_MAXIMA_MS = 30 * 24 * 60 * 60 * 1000; // depois do login, por mais que renove
 // Duas abas podem renovar quase juntas. Reuso dentro deste prazo não é tratado como roubo
 const TOLERANCIA_REUSO_MS = 10_000;
 
@@ -141,7 +142,7 @@ export class AuthService implements IAuthService {
       throw sessaoInvalida();
     }
 
-    const nova = this.novaSessao(atual.usuarioId, atual.versaoAtual);
+    const nova = this.novaSessao(atual.usuarioId, atual.versaoAtual, atual.iniciadaEm);
     // false: outra requisição gastou este token entre a busca e agora
     if (!(await this.sessaoRepository.rotacionar(atual.id, nova.sessao))) throw sessaoInvalida();
 
@@ -151,11 +152,12 @@ export class AuthService implements IAuthService {
   }
 
   // Gera o token (vai para o cliente) e a linha com o hash (vai para o banco)
-  private novaSessao(usuarioId: number, versaoSessao: number) {
+  private novaSessao(usuarioId: number, versaoSessao: number, iniciadaEm = new Date()) {
     const refreshToken = this.refreshTokenProvider.gerar();
     const tokenHash = this.refreshTokenProvider.gerarHash(refreshToken);
-    const expiraEm = new Date(Date.now() + DURACAO_SESSAO_MS);
-    return { refreshToken, sessao: { usuarioId, tokenHash, versaoSessao, expiraEm } };
+    // 7 dias a partir de agora, sem passar de 30 desde o login
+    const expiraEm = new Date(Math.min(Date.now() + DURACAO_SESSAO_MS, iniciadaEm.getTime() + DURACAO_MAXIMA_MS));
+    return { refreshToken, sessao: { usuarioId, tokenHash, versaoSessao, expiraEm, iniciadaEm } };
   }
 
   // Encerra todas as sessões do usuário logado

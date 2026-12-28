@@ -2214,6 +2214,16 @@
                   "kind": "scalar"
                 }
               },
+              "iniciadaEm": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "tokenHash": {
                 "nullable": false,
                 "type": {
@@ -2274,6 +2284,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "iniciadaEm": {
+                  "column": "iniciadaEm"
                 },
                 "tokenHash": {
                   "column": "tokenHash"
@@ -4638,6 +4651,18 @@
                   },
                   "nullable": false
                 },
+                "iniciadaEm": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "tokenHash": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -5313,7 +5338,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6bc8482ab64633e4084acc1d4eaaa9f466b6c321bd9d8418b740de4d26b81eec"
+    "storageHash": "b035c7b7f2dfbf812adea5a813d8d90f2e5db2487b2879bbf8ee5bb99b191830"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

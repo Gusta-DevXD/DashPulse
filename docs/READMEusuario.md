@@ -32,7 +32,7 @@ Convite, redefinição e primeiro administrador usam o mesmo mecanismo.
 
 ## Regras da senha
 
-De 8 caracteres a 72 bytes (limite do bcrypt). O login continua aceitando 6, por causa das contas antigas.
+De 8 caracteres a 72 bytes (limite do bcrypt). Senhas fáceis de adivinhar são recusadas (`shared/regras/senha-comum.ts`): palavras muito usadas com número ou símbolo, só números, sequências do teclado e repetições. O login continua aceitando 6, por causa das contas antigas.
 
 ## Rotas de senha
 

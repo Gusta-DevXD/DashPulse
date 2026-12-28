@@ -16,7 +16,8 @@ import { aguardarTarefas } from "../../src/shared/tarefas/segundo-plano.js";
 
 const CREDENCIAIS = { email: "ana@empresa.com", senha: "segredo1" };
 const provedor = new RefreshTokenProvider();
-const SETE_DIAS = 7 * 24 * 60 * 60 * 1000; // o prazo do requisito, não o do código
+const DIA = 24 * 60 * 60 * 1000;
+const SETE_DIAS = 7 * DIA; // o prazo do requisito, não o do código
 
 // Monta o service com repositórios falsos, em memória. Cada teste tem o seu
 function montar(dados: Partial<UsuarioRepositoryData> = {}) {
@@ -194,6 +195,18 @@ describe("renovar", () => {
     const restante = linhas[1]!.expiraEm.getTime() - Date.now();
     assert.ok(Math.abs(restante - SETE_DIAS) < 5000);
     await renovar(segundo.refreshToken); // o novo funciona
+  });
+
+  it("não passa de 30 dias desde o login, por mais que renove", async () => {
+    const { login, renovar, linhas } = montar();
+    const primeiro = await login();
+    const inicio = new Date(Date.now() - 28 * DIA);
+    linhas[0]!.iniciadaEm = inicio; // entrou há 28 dias e vem renovando
+
+    const segundo = await renovar(primeiro.refreshToken);
+    assert.equal(linhas[1]!.expiraEm.getTime(), inicio.getTime() + 30 * DIA); // 2 dias, e não 7
+    await renovar(segundo.refreshToken);
+    assert.equal(linhas[2]!.iniciadaEm.getTime(), inicio.getTime()); // renovar não recomeça a conta
   });
 
   it("recusa sem token ou com token desconhecido", async () => {
