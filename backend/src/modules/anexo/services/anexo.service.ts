@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { z } from "zod";
 import { AppError } from "../../../shared/errors/app-error.js";
+import { conferirPdf, type RecusaPdf } from "../../../shared/regras/pdf.js";
 import { IdSchema } from "../../../shared/validation/id.js";
 import {
   DestinoSchema, EnvioSchema, extensaoCombina, formatoDoConteudo, LIMITE_POR_REGISTRO, NomeArquivoSchema, type Destino,
@@ -13,6 +14,13 @@ const NAO_ENCONTRADO: Record<Destino["entidade"], string> = {
   Colaborador: "Colaborador não encontrado.",
   Falta: "Falta não encontrada.",
   Exame: "Exame não encontrado.",
+};
+
+// O que a pessoa pode fazer em cada recusa
+const PDF_RECUSADO: Record<RecusaPdf, string> = {
+  ATIVO: "Este PDF tem script, arquivo embutido ou ação automática. Abra o arquivo, use Imprimir > Salvar como PDF e envie a cópia.",
+  PROTEGIDO: "Este PDF é protegido por senha ou restrição. Envie uma cópia sem proteção.",
+  ILEGIVEL: "Não foi possível conferir este PDF. Abra o arquivo, use Imprimir > Salvar como PDF e envie a cópia.",
 };
 
 // Regras dos anexos: valida o destino, o nome e o conteúdo do arquivo antes de gravar
@@ -28,6 +36,10 @@ export class AnexoService implements IAnexoService {
     const { destino, tipo } = this.validar(EnvioSchema, filtro);
     const nomeArquivo = this.validar(NomeArquivoSchema, this.decodificar(arquivo.nome));
     const { conteudo, formato } = this.conferir(arquivo, nomeArquivo);
+    if (formato === "application/pdf") {
+      const recusa = await conferirPdf(conteudo);
+      if (recusa) throw new AppError(415, "PDF_RECUSADO", PDF_RECUSADO[recusa]);
+    }
 
     // O hash identifica o arquivo na auditoria sem guardar o conteúdo lá
     const hash = createHash("sha256").update(conteudo).digest("hex");
