@@ -27,7 +27,7 @@ Convite, redefinição e primeiro administrador usam o mesmo mecanismo.
 - Endereço: `APP_URL/definir-senha#token=...`. O endereço vem da configuração, nunca do cabeçalho `Host`, e o que vem depois do `#` não vai para o servidor.
 - O banco guarda só o hash do token (`TokenSenha`).
 - Vale uma vez. Um link novo invalida o anterior.
-- Validade: 48 horas para quem ainda não tem senha, 1 hora para quem já tem.
+- Validade: 48 horas para quem ainda não tem senha, 1 hora para quem já tem, também no "esqueci a senha".
 - Definir a senha encerra todas as sessões do usuário.
 
 ## Regras da senha
@@ -43,6 +43,8 @@ De 8 caracteres a 72 bytes (limite do bcrypt). O login continua aceitando 6, por
 | `POST /api/auth/senha` `{ senhaAtual, novaSenha }` | Logado | 200 com sessão nova; as outras caem |
 
 Limites a cada 15 minutos: `esqueci-senha`, 3 pedidos por conta e 10 por IP; `definir-senha`, 10 falhas por IP; `senha`, 5 falhas por usuário.
+
+O `esqueci-senha` também envia no máximo 5 links por conta em 24 horas. Acima disso a resposta continua 200, mas nada é enviado e o link anterior segue valendo; o administrador ainda pode enviar um link pela tela de usuários.
 
 ## Rotas de usuários
 

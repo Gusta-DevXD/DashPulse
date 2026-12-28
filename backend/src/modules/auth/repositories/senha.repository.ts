@@ -26,8 +26,21 @@ export class SenhaRepository implements ISenhaRepository {
     });
   }
 
-  async registrarPedido(usuarioId: number, ip: string | undefined): Promise<void> {
-    await registrarAuditoria(pool, { usuarioId, acao: "PEDIR_SENHA", entidade: "Usuario", entidadeId: usuarioId, detalhes: { ip } });
+  // A própria auditoria serve de contador
+  async registrarPedido(usuarioId: number, ip: string | undefined, limite: number): Promise<boolean> {
+    return emTransacao(async (client) => {
+      // Trava o usuário: dois pedidos juntos não passam os dois pela última vaga
+      await client.query(`SELECT 1 FROM "Usuario" WHERE id = $1 FOR UPDATE`, [usuarioId]);
+      const { rows } = await client.query<{ total: number }>(
+        `SELECT count(*)::int AS total FROM "LogAuditoria"
+          WHERE "usuarioId" = $1 AND acao = 'PEDIR_SENHA' AND "criadoEm" > now() - interval '24 hours'`,
+        [usuarioId],
+      );
+      if (rows[0]!.total >= limite) return false;
+
+      await registrarAuditoria(client, { usuarioId, acao: "PEDIR_SENHA", entidade: "Usuario", entidadeId: usuarioId, detalhes: { ip } });
+      return true;
+    });
   }
 
   async definirPeloLink(tokenHash: string, senhaHash: string, ip: string | undefined): Promise<boolean> {

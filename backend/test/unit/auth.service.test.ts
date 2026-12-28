@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { setTimeout as esperar } from "node:timers/promises";
 import type {
   IHashProvider,
   ISessaoRepository,
@@ -11,6 +12,7 @@ import type {
 } from "../../src/modules/auth/interfaces/auth.interfaces.js";
 import { RefreshTokenProvider } from "../../src/modules/auth/providers/refresh-token.provider.js";
 import { AuthService } from "../../src/modules/auth/services/auth.service.js";
+import { aguardarTarefas } from "../../src/shared/tarefas/segundo-plano.js";
 
 const CREDENCIAIS = { email: "ana@empresa.com", senha: "segredo1" };
 const provedor = new RefreshTokenProvider();
@@ -91,7 +93,7 @@ function montar(dados: Partial<UsuarioRepositoryData> = {}) {
   const login = () => service.autenticar(CREDENCIAIS, "ip");
   const renovar = (token: string | undefined) => service.renovar(token, "ip");
 
-  return { service, login, renovar, usuario, linhas, auditoria, sessoes };
+  return { service, login, renovar, usuario, linhas, auditoria, sessoes, usuarios, hash };
 }
 
 // Confere o erro que chegaria ao cliente
@@ -121,6 +123,45 @@ describe("login", () => {
 
     assert.equal(linhas.length, 0);
     assert.deepEqual(auditoria, ["LOGIN_FALHOU"]);
+  });
+
+  it("responde à falha sem esperar a auditoria", async () => {
+    const { service, usuarios } = montar();
+    let gravar = () => {};
+    usuarios.registrarAcesso = () => new Promise<void>((resolver) => { gravar = resolver; });
+
+    const resposta = service.autenticar({ ...CREDENCIAIS, senha: "errada1" }, "ip").catch((erro) => erro.codigo);
+    const primeiro = await Promise.race([resposta, esperar(200, "ESPEROU")]);
+    gravar(); // solta a tarefa antes de conferir, para o teste não ficar preso
+
+    assert.equal(primeiro, "CREDENCIAIS_INVALIDAS");
+  });
+
+  it("recusa a senha errada mesmo que a auditoria falhe", async (t) => {
+    const log = t.mock.method(console, "error", () => {});
+    const { service, usuarios } = montar();
+    usuarios.registrarAcesso = async () => {
+      throw new Error("banco fora");
+    };
+
+    await recusa(service.autenticar({ ...CREDENCIAIS, senha: "errada1" }, "ip"), "CREDENCIAIS_INVALIDAS");
+    await aguardarTarefas();
+
+    assert.equal(log.mock.callCount(), 1);
+  });
+
+  it("prepara a senha fictícia em qualquer login, e não só para e-mail desconhecido", async () => {
+    const { login, hash } = montar();
+    let pronta = false;
+    hash.gerarHash = async (senha) => {
+      await esperar(20);
+      pronta = true;
+      return `hash:${senha}`;
+    };
+
+    await login();
+
+    assert.equal(pronta, true);
   });
 
   it("responde igual para e-mail desconhecido, sem auditar", async () => {

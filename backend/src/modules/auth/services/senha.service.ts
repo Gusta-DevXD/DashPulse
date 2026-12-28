@@ -14,6 +14,9 @@ import type { AuthService } from "./auth.service.js";
 
 const linkInvalido = () => new AppError(400, "LINK_INVALIDO", "Link inválido ou expirado. Peça um novo.");
 
+// Pedidos de link por conta em 24 horas. Fica no banco: o limite das rotas zera a cada 15 minutos
+const PEDIDOS_POR_DIA = 5;
+
 // Criar, redefinir e trocar senha
 export class SenhaService implements ISenhaService {
   constructor(
@@ -41,12 +44,16 @@ export class SenhaService implements ISenhaService {
     const usuario = await this.senhaRepository.buscarPorEmail(email);
     if (!usuario?.ativo) return;
 
-    const link = await this.links.criar(usuario.id, horasDoLink(false));
-    await this.senhaRepository.registrarPedido(usuario.id, ip);
+    // Passou do limite do dia: não envia e não mexe no link que já existe
+    if (!(await this.senhaRepository.registrarPedido(usuario.id, ip, PEDIDOS_POR_DIA))) return;
+
+    // Quem ainda não criou a senha recebe o mesmo prazo do convite
+    const horas = horasDoLink(usuario.senhaHash === null);
+    const link = await this.links.criar(usuario.id, horas);
     await this.email.enviar({
       para: usuario.email,
       assunto: "DashPulse: redefinição de senha",
-      texto: `Para criar uma nova senha, abra o link abaixo. Ele vale por 1 hora e só uma vez.\n\n${link}\n\nSe você não pediu, ignore este e-mail: sua senha continua a mesma.`,
+      texto: `Para criar uma nova senha, abra o link abaixo. Ele vale por ${horas} ${horas === 1 ? "hora" : "horas"} e só uma vez.\n\n${link}\n\nSe você não pediu, ignore este e-mail: nada muda na sua conta.`,
     });
   }
 

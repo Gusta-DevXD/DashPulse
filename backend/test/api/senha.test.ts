@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, afterEach, beforeEach, describe, it } from "node:test";
 import { pool } from "../../src/shared/database/pool.js";
+import { aguardarTarefas } from "../../src/shared/tarefas/segundo-plano.js";
 import { criarUsuario, limparBanco, logar, SENHA, subirApi, tokenDoEmail, type Api } from "./ajuda.js";
 
 let api: Api;
@@ -35,6 +36,47 @@ describe("esqueci a senha", () => {
   it("limita a 3 pedidos por conta", async () => {
     for (let i = 0; i < 3; i++) assert.equal((await esqueci("a@empresa.com")).status, 200);
     assert.equal((await esqueci("a@empresa.com")).status, 429);
+  });
+
+  it("dá 48 horas a quem ainda não criou a senha e 1 hora aos demais", async () => {
+    const convidado = await criarUsuario("RH");
+    await pool.query(`UPDATE "Usuario" SET "senhaHash" = NULL WHERE id = $1`, [convidado.id]);
+    const antigo = await criarUsuario("GESTOR");
+
+    await esqueci(convidado.email);
+    await tokenDoEmail(api, 1);
+    await esqueci(antigo.email);
+    await tokenDoEmail(api, 2);
+
+    const { rows } = await pool.query<{ expiraEm: Date }>(`SELECT "expiraEm" FROM "TokenSenha" ORDER BY "usuarioId"`);
+    const horas = rows.map((r) => Math.round((r.expiraEm.getTime() - Date.now()) / 3_600_000));
+    assert.deepEqual(horas, [48, 1]);
+    assert.match(api.emails[0]!.texto, /vale por 48 horas/);
+    assert.match(api.emails[1]!.texto, /vale por 1 hora /);
+  });
+
+  it("envia até 5 links por conta em 24 horas, sem avisar e sem mexer no link que já existe", async () => {
+    const { id, email } = await criarUsuario("RH");
+    await esqueci(email);
+    const link = await tokenDoEmail(api);
+    // Os outros 4 pedidos do dia entram direto no banco, por causa do limite de 15 minutos
+    await pool.query(
+      `INSERT INTO "LogAuditoria" ("usuarioId", acao, entidade, "entidadeId")
+       SELECT $1, 'PEDIR_SENHA', 'Usuario', $1 FROM generate_series(1, 4)`,
+      [id],
+    );
+
+    const recusado = await esqueci(email);
+    await aguardarTarefas();
+    assert.deepEqual([recusado.status, recusado.corpo], [200, { ok: true, data: null }]);
+    assert.equal(api.emails.length, 1);
+    assert.equal((await definir(link)).status, 204);
+
+    // Passadas as 24 horas, volta a enviar
+    await pool.query(`UPDATE "LogAuditoria" SET "criadoEm" = "criadoEm" - interval '25 hours'`);
+    await esqueci(email);
+    await aguardarTarefas();
+    assert.equal(api.emails.length, 2);
   });
 });
 

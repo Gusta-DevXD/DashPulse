@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler } from "express";
 import { AppError } from "../errors/app-error.js";
+import { descreverErro } from "../errors/descrever-erro.js";
 
 /**
  * Tratamento global de erros. Deve ser registrado depois de todas as rotas.
@@ -26,7 +27,8 @@ export const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
     return res.status(status).json({ ok: false, error: "Requisição inválida." });
   }
 
-  // Erro inesperado: detalhe no terminal, mensagem genérica para o cliente.
-  console.error(`[${req.method} ${req.originalUrl}]`, error);
+  // Erro inesperado: descrição no terminal, mensagem genérica para o cliente.
+  // O que vem depois do "?" fica de fora: pode ser o nome de alguém numa busca
+  console.error(`[${req.method} ${req.originalUrl.split("?")[0]}]`, descreverErro(error));
   return res.status(500).json({ ok: false, error: "Erro interno do servidor" });
 };

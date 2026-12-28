@@ -84,7 +84,8 @@ export interface ISenhaRepository {
   buscarPorId(id: number): Promise<UsuarioComSenha | null>;
   // Apaga os links anteriores do usuário e grava o novo
   criarLink(usuarioId: number, tokenHash: string, expiraEm: Date): Promise<void>;
-  registrarPedido(usuarioId: number, ip: string | undefined): Promise<void>;
+  // Anota o pedido de link. false = a conta já fez "limite" pedidos nas últimas 24 horas
+  registrarPedido(usuarioId: number, ip: string | undefined, limite: number): Promise<boolean>;
   // Gasta o link e grava a senha. false = link inexistente, vencido ou de usuário inativo
   definirPeloLink(tokenHash: string, senhaHash: string, ip: string | undefined): Promise<boolean>;
   // Devolve a nova versaoSessao; null = a versão mudou enquanto a senha era trocada
