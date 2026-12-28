@@ -29,6 +29,7 @@ interface LinhaVale {
   base: BaseVale;
   descontaFaltas: boolean;
   colaboradorId: number;
+  usuarioId: number | null;
   nome: string;
   cpf: string;
   admissao: string;
@@ -57,7 +58,7 @@ async function lerDados(client: PoolClient, mes: string, hoje: string): Promise<
   const vales = await client.query<LinhaVale>(
     `SELECT v.id AS "valeId", v.valor, ${DIA("v.inicio")} AS inicio, ${DIA("v.fim")} AS fim,
             t.id AS "tipoId", t.nome AS "tipoNome", t.base, t."descontaFaltas",
-            c.id AS "colaboradorId", c.nome, c.cpf, ${DIA('c."dataAdmissao"')} AS admissao, ${DIA('c."dataFim"')} AS "dataFim",
+            c.id AS "colaboradorId", c."usuarioId", c.nome, c.cpf, ${DIA('c."dataAdmissao"')} AS admissao, ${DIA('c."dataFim"')} AS "dataFim",
             CASE WHEN h.id IS NOT NULL
               THEN json_build_array(h.domingo, h.segunda, h.terca, h.quarta, h.quinta, h.sexta, h.sabado) END AS jornada
      FROM "ValeColaborador" v
@@ -91,7 +92,7 @@ async function lerDados(client: PoolClient, mes: string, hoje: string): Promise<
     let grupo = grupos.get(chave);
     if (!grupo) {
       grupo = {
-        colaboradorId: v.colaboradorId, nome: v.nome, cpf: v.cpf, tipoNome: v.tipoNome,
+        colaboradorId: v.colaboradorId, usuarioId: v.usuarioId, nome: v.nome, cpf: v.cpf, tipoNome: v.tipoNome,
         base: v.base, descontaFaltas: v.descontaFaltas,
         admissao: v.admissao, dataFim: v.dataFim, jornada: v.jornada,
         feriados: feriados.rows.map((f) => f.data),

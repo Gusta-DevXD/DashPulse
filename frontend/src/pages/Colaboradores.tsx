@@ -133,7 +133,7 @@ export default function Colaboradores({ podeAlterar, podeVerVales }: { podeAlter
               {dados.itens.map((pessoa) => (
                 <tr key={pessoa.id}>
                   <th scope="row" className={`${CELULA} font-medium wrap-anywhere`}>
-                    {/* O FINANCEIRO não abre o cadastro: o nome leva aos vales */}
+                    {/* O FINANCEIRO não abre o cadastro: o nome leva ao salário e aos vales */}
                     {podeAlterar || podeVerVales ? (
                       <Link to={`/colaboradores/${pessoa.id}${podeAlterar ? '' : '/vales'}`} className={`text-principal underline underline-offset-4 ${FOCO}`}>
                         {pessoa.nome}

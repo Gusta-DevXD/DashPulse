@@ -133,6 +133,20 @@ describe("fechar", () => {
     assert.equal((await pedir("", { metodo: "POST", corpo: { itens: [] } })).status, 400); // sem o mês
   });
 
+  it("quem fecha não lança ajuste nem dias no próprio vale, mas fecha o valor calculado", async () => {
+    await pool.query(`UPDATE "Colaborador" SET "usuarioId" = $1 WHERE id = $2`, [admin.id, colaboradorId]);
+    const recusa = "Você não pode lançar dias nem ajuste no seu próprio vale: outra pessoa autorizada precisa fechar o mês.";
+    const ajustado = await fechar([{ valeId, ajuste: 50, ajusteMotivo: "Extra", total: DIAS * 11 + 50 }]);
+    assert.deepEqual([ajustado.status, ajustado.corpo.error], [409, recusa]);
+
+    await semHorario();
+    const digitado = await fechar([{ valeId, dias: 10, total: 110 }]);
+    assert.deepEqual([digitado.status, digitado.corpo.error], [409, recusa]);
+
+    await pool.query(`UPDATE "Colaborador" SET "horarioId" = (SELECT id FROM "Horario")`);
+    await fecharOk();
+  });
+
   it("sem horário, exige os dias digitados, até o tamanho do mês", async () => {
     await semHorario();
     assert.equal((await fechar([{ valeId, total: 0 }])).status, 400);

@@ -33,22 +33,22 @@ const cargoDe30Horas = async () =>
 
 describe("colaboradores: acesso", () => {
   it("todas as rotas exigem token", async () => {
-    const rotas = [["GET", ""], ["GET", "/1"], ["POST", ""], ["POST", "/importar"], ["PUT", "/1"], ["PATCH", "/1/status"]] as const;
+    const rotas = [["GET", ""], ["GET", "/1"], ["POST", ""], ["POST", "/importar"], ["PUT", "/1"], ["PATCH", "/1/status"], ["PATCH", "/1/salario"]] as const;
     for (const [metodo, caminho] of rotas) {
       const r = await api.pedir(`/api/colaboradores${caminho}`, { metodo });
       assert.equal(r.status, 401, `${metodo} ${caminho}`);
     }
   });
 
-  it("ADMIN e RH alteram, FINANCEIRO e GESTOR só consultam, FUNCIONARIO fica de fora", async () => {
+  it("ADMIN e RH alteram, FINANCEIRO só muda o salário, GESTOR só consulta, FUNCIONARIO fica de fora", async () => {
     const { id } = await novo();
-    // Ordem: listar, buscar, criar, editar, mudar status
+    // Ordem: listar, buscar, criar, editar, mudar status, mudar salário
     const esperado = {
-      ADMIN: [200, 200, 201, 200, 200],
-      RH: [200, 200, 201, 200, 200],
-      FINANCEIRO: [200, 200, 403, 403, 403],
-      GESTOR: [200, 200, 403, 403, 403],
-      FUNCIONARIO: [403, 403, 403, 403, 403],
+      ADMIN: [200, 200, 201, 200, 200, 200],
+      RH: [200, 200, 201, 200, 200, 200],
+      FINANCEIRO: [200, 200, 403, 403, 403, 200],
+      GESTOR: [200, 200, 403, 403, 403, 403],
+      FUNCIONARIO: [403, 403, 403, 403, 403, 403],
     };
 
     for (const perfil of PERFIS) {
@@ -60,6 +60,7 @@ describe("colaboradores: acesso", () => {
         await pedir("", { metodo: "POST", token, corpo: corpo({ cpf }) }),
         await pedir(`/${id}`, { metodo: "PUT", token, corpo: corpo() }),
         await pedir(`/${id}/status`, { metodo: "PATCH", token, corpo: { ativo: true } }),
+        await pedir(`/${id}/salario`, { metodo: "PATCH", token, corpo: { salario: 3600 } }),
       ];
       assert.deepEqual(respostas.map((r) => r.status), esperado[perfil], perfil);
     }
@@ -270,6 +271,46 @@ describe("colaboradores: importação", () => {
     assert.equal(respostas.filter((r) => r.corpo.data?.importados === 3).length, 1);
     assert.equal(await total(), 3);
     assert.equal((await auditoriaDe("Colaborador")).length, 3);
+  });
+});
+
+describe("colaboradores: salário", () => {
+  const mudarSalario = (id: number, salario: unknown, token = admin.token) =>
+    pedir(`/${id}/salario`, { metodo: "PATCH", token, corpo: { salario } });
+  const ligar = (id: number, usuarioId: number) =>
+    pool.query(`UPDATE "Colaborador" SET "usuarioId" = $1 WHERE id = $2`, [usuarioId, id]);
+
+  it("a rota muda só o salário e guarda o anterior na auditoria", async () => {
+    const criado = await novo();
+    const financeiro = await logar(api, "FINANCEIRO");
+    // Os outros campos do corpo são ignorados
+    const r = await pedir(`/${criado.id}/salario`, { metodo: "PATCH", token: financeiro.token, corpo: { salario: 4000.5, nome: "Outra" } });
+    assert.deepEqual(r.corpo.data, { ...criado, salario: "4000.50" });
+    assert.deepEqual((await auditoriaDe("Colaborador")).at(-1), {
+      usuarioId: financeiro.id, entidadeId: criado.id, acao: "EDITAR", detalhes: { anterior: criado },
+    });
+  });
+
+  it("recusa valor inválido e colaborador que não existe", async () => {
+    const { id } = await novo();
+    for (const salario of [0, -1, 10.001, "3500", null, undefined]) assert.equal((await mudarSalario(id, salario)).status, 400, String(salario));
+    assert.equal((await mudarSalario(9999, 3000)).status, 404);
+  });
+
+  it("ninguém muda o próprio salário, por nenhuma das rotas", async () => {
+    const { id } = await novo();
+    for (const perfil of ["ADMIN", "RH", "FINANCEIRO"] as const) {
+      const autor = perfil === "ADMIN" ? admin : await logar(api, perfil);
+      await ligar(id, autor.id);
+      const r = await mudarSalario(id, 9000, autor.token);
+      assert.deepEqual([r.status, r.corpo.error], [409, "Você não pode alterar o seu próprio salário: peça a outra pessoa autorizada."], perfil);
+      if (perfil === "FINANCEIRO") continue; // não abre a edição do cadastro
+      assert.equal((await pedir(`/${id}`, { metodo: "PUT", token: autor.token, corpo: corpo({ salario: 9000 }) })).status, 409, perfil);
+      // O resto do próprio cadastro continua liberado
+      const { status: ok } = await pedir(`/${id}`, { metodo: "PUT", token: autor.token, corpo: corpo({ telefone: "11912345678" }) });
+      assert.equal(ok, 200, perfil);
+    }
+    assert.equal((await pedir(`/${id}`)).corpo.data.salario, "3000.00");
   });
 });
 

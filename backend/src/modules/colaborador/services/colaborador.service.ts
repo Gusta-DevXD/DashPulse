@@ -2,13 +2,15 @@ import type { z } from "zod";
 import { AppError } from "../../../shared/errors/app-error.js";
 import { VE_DADOS_RESTRITOS } from "../../../shared/regras/acesso.js";
 import { CARGA_MAXIMA_ESTAGIO } from "../../../shared/regras/estagio.js";
+import { paraCentavos } from "../../../shared/regras/vales.js";
 import { IdSchema } from "../../../shared/validation/id.js";
 import type { Perfil } from "../../auth/interfaces/auth.interfaces.js";
-import { ColaboradorSchema, FiltroSchema, ImportacaoSchema, StatusSchema, type ColaboradorInput } from "../dto/colaborador.dto.js";
+import { ColaboradorSchema, FiltroSchema, ImportacaoSchema, SalarioSchema, StatusSchema, type ColaboradorInput } from "../dto/colaborador.dto.js";
 import type {
   Colaborador,
   ColaboradorConsulta,
   ConferirAcesso,
+  ConferirSalario,
   IColaboradorRepository,
   IColaboradorService,
   Importacao,
@@ -94,11 +96,21 @@ export class ColaboradorService implements IColaboradorService {
 
     let colaborador: Colaborador | null;
     try {
-      colaborador = await this.colaboradorRepository.editar(colaboradorId, novos, usuarioId, this.regraDoCargo);
+      colaborador = await this.colaboradorRepository.editar(colaboradorId, novos, usuarioId, this.regraDoCargo, this.regraDoSalario);
     } catch (erro) {
       throw this.traduzirCpfRepetido(erro);
     }
 
+    if (!colaborador) throw this.naoEncontrado();
+    return colaborador;
+  }
+
+  // Só o salário: o FINANCEIRO não abre o resto do cadastro
+  async alterarSalario(id: unknown, dados: unknown, usuarioId: number): Promise<Colaborador> {
+    const colaboradorId = this.validar(IdSchema, id);
+    const { salario } = this.validar(SalarioSchema, dados);
+
+    const colaborador = await this.colaboradorRepository.alterarSalario(colaboradorId, salario, usuarioId, this.regraDoSalario);
     if (!colaborador) throw this.naoEncontrado();
     return colaborador;
   }
@@ -122,6 +134,13 @@ export class ColaboradorService implements IColaboradorService {
     }
     return resultado.data;
   }
+
+  // Vale para todos os perfis. Editar o próprio cadastro sem mexer no salário continua liberado
+  private readonly regraDoSalario: ConferirSalario = ({ proprio, anterior, novo }) => {
+    if (proprio && paraCentavos(anterior) !== paraCentavos(novo)) {
+      throw new AppError(409, "PROPRIO_SALARIO", "Você não pode alterar o seu próprio salário: peça a outra pessoa autorizada.");
+    }
+  };
 
   // Desativar bloqueia o login: o RH não pode, por aqui, derrubar um administrador
   private readonly regraDoAcesso: ConferirAcesso = ({ proprio, perfil, autorEhAdmin }) => {

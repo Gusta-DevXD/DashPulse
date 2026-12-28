@@ -26,6 +26,12 @@ function daquiAUmAno(): string {
   return data.toISOString().slice(0, 10);
 }
 
+const Salario = z
+  .number("Informe o salário em número.")
+  .positive("O salário deve ser maior que zero.")
+  .max(99999999.99, "Salário acima do limite.")
+  .multipleOf(0.01, "O salário deve ter no máximo 2 casas decimais.");
+
 // O que o cliente envia para criar ou editar um colaborador
 export const ColaboradorSchema = z
   .object(
@@ -76,11 +82,7 @@ export const ColaboradorSchema = z
       tipoContrato: z.enum(["CLT", "ESTAGIO"], "O tipo de contrato deve ser CLT ou ESTAGIO."),
 
       // No estágio, é o valor da bolsa
-      salario: z
-        .number("Informe o salário em número.")
-        .positive("O salário deve ser maior que zero.")
-        .max(99999999.99, "Salário acima do limite.")
-        .multipleOf(0.01, "O salário deve ter no máximo 2 casas decimais."),
+      salario: Salario,
 
       dataFim: data("a data de término")
         .nullish()
@@ -98,6 +100,9 @@ export const ColaboradorSchema = z
   .refine((c) => c.tipoContrato !== "ESTAGIO" || c.dataFim !== null, "O estágio precisa de data de término.")
   // No formato AAAA-MM-DD, comparar o texto é o mesmo que comparar as datas
   .refine((c) => c.dataFim === null || c.dataFim > c.dataAdmissao, "A data de término deve ser posterior à admissão.");
+
+// Corpo do PATCH que muda só o salário
+export const SalarioSchema = z.object({ salario: Salario }, "Envie o campo salario.");
 
 // Corpo do PATCH que ativa ou desativa
 export const StatusSchema = z.object(

@@ -40,7 +40,8 @@ export class FechamentoValeService implements IFechamentoValeService {
     await this.repository.fechar(mes, hoje, usuarioId, (doBanco) => {
       const impedimento = this.impedimento(mes, doBanco, hoje);
       if (impedimento) throw impedimento;
-      return this.conferir(mes, this.calcular(mes, doBanco), itens);
+      const proprio = doBanco.grupos.find((grupo) => grupo.usuarioId === usuarioId)?.colaboradorId;
+      return this.conferir(mes, this.calcular(mes, doBanco), itens, proprio);
     });
     return this.mesFechado(mes);
   }
@@ -99,8 +100,9 @@ export class FechamentoValeService implements IFechamentoValeService {
     );
   }
 
-  // Junta os dias e ajustes digitados e confere, item a item, com o que a tela mostrou
-  private conferir(mes: string, calculados: ItemDoMes[], enviados: FechamentoInput["itens"]): NovoItem[] {
+  // Junta os dias e ajustes digitados e confere, item a item, com o que a tela mostrou.
+  // "proprio": o colaborador de quem está fechando, que não pode digitar nada no próprio vale
+  private conferir(mes: string, calculados: ItemDoMes[], enviados: FechamentoInput["itens"], proprio?: number): NovoItem[] {
     const mudou = () =>
       new AppError(409, "VALORES_MUDARAM", "Os valores mudaram desde que a tela foi aberta. Atualize e confira de novo.");
     if (calculados.length === 0) throw new AppError(409, "MES_SEM_VALES", "Ninguém recebe vale neste mês.");
@@ -111,9 +113,13 @@ export class FechamentoValeService implements IFechamentoValeService {
     return calculados.map((item) => {
       const enviado = porVale.get(item.valeId);
       if (!enviado) throw mudou();
+      const faltamDias = item.base === "DIARIO" && item.dias === null;
+      if (item.colaboradorId === proprio && (faltamDias || enviado.ajuste !== 0)) {
+        throw new AppError(409, "PROPRIO_VALE", "Você não pode lançar dias nem ajuste no seu próprio vale: outra pessoa autorizada precisa fechar o mês.");
+      }
 
       let { dias } = item;
-      if (item.base === "DIARIO" && dias === null) {
+      if (faltamDias) {
         if (enviado.dias == null) throw new AppError(400, "FALTAM_DIAS", `Informe os dias de ${item.nome}: não há horário cadastrado.`);
         if (enviado.dias > diasDoMes) throw new AppError(400, "DIAS_DEMAIS", `Os dias de ${item.nome} passam dos dias do mês.`);
         dias = enviado.dias;

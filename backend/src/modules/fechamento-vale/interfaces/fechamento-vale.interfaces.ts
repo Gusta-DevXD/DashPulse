@@ -48,6 +48,7 @@ export interface ItemHistorico extends NovoItem {
 // Tudo de um colaborador num tipo de vale, para calcular
 export interface GrupoVale extends DadosVale {
   colaboradorId: number;
+  usuarioId: number | null; // o login da pessoa, se tiver
   nome: string;
   cpf: string;
   tipoNome: string;

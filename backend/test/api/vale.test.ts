@@ -38,6 +38,27 @@ async function fecharMes(valeId: number) {
      VALUES ($1, $2, $3, 'Transporte', 'DIARIO', 11, 20, 0, 220)`, [rows[0].id, valeId, colaboradorId]);
 }
 
+describe("vales: os próprios", () => {
+  it("ninguém cria, edita ou exclui o próprio vale", async () => {
+    const tipo = await novoTipo();
+    const vale = await novoVale(tipo.id);
+    for (const perfil of ["ADMIN", "RH", "FINANCEIRO"] as const) {
+      const { id, token } = perfil === "ADMIN" ? admin : await logar(api, perfil);
+      await pool.query(`UPDATE "Colaborador" SET "usuarioId" = $1 WHERE id = $2`, [id, colaboradorId]);
+      const respostas = [
+        await pedir("/vales", { metodo: "POST", token, corpo: dadosVale(tipo.id) }),
+        await pedir(`/vales/${vale.id}`, { metodo: "PUT", token, corpo: { valor: 50, inicio: "2026-04-01", fim: null } }),
+        await pedir(`/vales/${vale.id}`, { metodo: "DELETE", token }),
+      ];
+      for (const r of respostas) {
+        assert.deepEqual([r.status, r.corpo.error], [409, "Você não pode alterar os seus próprios vales: peça a outra pessoa autorizada."], perfil);
+      }
+    }
+    // Outra pessoa autorizada continua podendo
+    assert.equal((await pedir(`/vales/${vale.id}`, { metodo: "DELETE" })).status, 200);
+  });
+});
+
 describe("vales: acesso", () => {
   it("todas as rotas exigem token e só ADMIN, RH e FINANCEIRO entram", async () => {
     const tipo = await novoTipo();

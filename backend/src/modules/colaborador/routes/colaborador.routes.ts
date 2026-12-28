@@ -17,6 +17,7 @@ export function colaboradorRoutes(colaboradorService?: IColaboradorService): Rou
   // O GESTOR consulta, mas o service tira o salário da resposta
   const podeConsultar = autorizar("ADMIN", "RH", "FINANCEIRO", "GESTOR");
   const podeAlterar = autorizar("ADMIN", "RH");
+  const podeMudarSalario = autorizar("ADMIN", "RH", "FINANCEIRO");
 
   // Não há DELETE: colaborador é só ativado ou desativado (RF13)
   router.get("/", autenticar, podeConsultar, controller.listar.bind(controller));
@@ -25,6 +26,7 @@ export function colaboradorRoutes(colaboradorService?: IColaboradorService): Rou
   router.post("/importar", autenticar, podeAlterar, controller.importar.bind(controller));
   router.put("/:id", autenticar, podeAlterar, controller.editar.bind(controller));
   router.patch("/:id/status", autenticar, podeAlterar, controller.alterarStatus.bind(controller));
+  router.patch("/:id/salario", autenticar, podeMudarSalario, controller.alterarSalario.bind(controller));
 
   return router;
 }

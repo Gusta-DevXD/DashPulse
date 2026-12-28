@@ -26,6 +26,7 @@ function montar(
       return avaliar(new Map(carga === null ? [] : [[1, carga]]), new Set()) ? lista.length : 0;
     },
     async editar(_id, _dados, _usuario, validar) { validar(carga, situacao); return BIA; },
+    async alterarSalario() { return BIA; },
     async alterarStatus(_id, _ativo, _usuario, validar) { validar(carga, situacao); return BIA; },
     ...trocas,
   };

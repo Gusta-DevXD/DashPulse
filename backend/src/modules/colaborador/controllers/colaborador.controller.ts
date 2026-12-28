@@ -34,6 +34,11 @@ export class ColaboradorController {
     return res.status(200).json({ ok: true, data: colaborador });
   }
 
+  async alterarSalario(req: Request, res: Response) {
+    const colaborador = await this.colaboradorService.alterarSalario(req.params.id, req.body, req.usuario!.id);
+    return res.status(200).json({ ok: true, data: colaborador });
+  }
+
   async alterarStatus(req: Request, res: Response): Promise<Response> {
     const colaborador = await this.colaboradorService.alterarStatus(req.params.id, req.body, req.usuario!.id);
     return res.status(200).json({ ok: true, data: colaborador });

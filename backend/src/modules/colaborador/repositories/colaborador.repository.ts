@@ -9,6 +9,7 @@ import type {
   AvaliarImportacao,
   Colaborador,
   ConferirAcesso,
+  ConferirSalario,
   IColaboradorRepository,
   ValidarCargo,
 } from "../interfaces/colaborador.interfaces.js";
@@ -42,6 +43,19 @@ async function lerAcesso(client: PoolClient, colaboradorId: number, autorId: num
   );
   const dono = rows[0];
   return dono ? { ...dono, proprio: dono.usuarioId === autorId, autorEhAdmin } : null;
+}
+
+// Trava o colaborador e lê como ele está, para a auditoria. "proprio": é o cadastro de quem edita.
+// NO KEY UPDATE: não bloqueia a conferência da chave estrangeira feita ao
+// excluir um cargo, o que causaria deadlock
+async function lerParaEditar(client: PoolClient, id: number, autorId: number) {
+  const { rows } = await client.query<Colaborador & { proprio: boolean }>(
+    `SELECT ${COLUNAS}, COALESCE("usuarioId" = $2, false) AS proprio FROM "Colaborador" WHERE id = $1 FOR NO KEY UPDATE`,
+    [id, autorId],
+  );
+  if (!rows[0]) return null;
+  const { proprio, ...anterior } = rows[0];
+  return { proprio, anterior };
 }
 
 // Filtro não informado vira null, e a condição dele é ignorada.
@@ -129,18 +143,19 @@ export class ColaboradorRepository implements IColaboradorRepository {
     });
   }
 
-  async editar(id: number, dados: ColaboradorInput, usuarioId: number, validarCargo: ValidarCargo): Promise<Colaborador | null> {
+  async editar(
+    id: number,
+    dados: ColaboradorInput,
+    usuarioId: number,
+    validarCargo: ValidarCargo,
+    conferirSalario: ConferirSalario,
+  ): Promise<Colaborador | null> {
     return emTransacao(async (client) => {
-      // Primeiro vê se existe, para responder 404 antes de reclamar do cargo,
-      // e guarda como estava, para a auditoria.
-      // NO KEY UPDATE: não bloqueia a conferência da chave estrangeira feita ao
-      // excluir um cargo, o que causaria deadlock
-      const atual = await client.query<Colaborador>(
-        `SELECT ${COLUNAS} FROM "Colaborador" WHERE id = $1 FOR NO KEY UPDATE`,
-        [id],
-      );
-      const anterior = atual.rows[0];
-      if (!anterior) return null;
+      // Primeiro vê se existe, para responder 404 antes de reclamar do cargo
+      const atual = await lerParaEditar(client, id, usuarioId);
+      if (!atual) return null;
+      const { proprio, anterior } = atual;
+      conferirSalario({ proprio, anterior: anterior.salario, novo: dados.salario });
 
       const carga = await lerCargaHoraria(client, dados.cargoId);
       validarCargo(carga, { tipoContrato: dados.tipoContrato, ativo: anterior.ativo });
@@ -154,6 +169,22 @@ export class ColaboradorRepository implements IColaboradorRepository {
         [...valores(dados), id],
       );
 
+      await registrarAuditoria(client, { usuarioId, acao: "EDITAR", entidade: "Colaborador", entidadeId: id, detalhes: { anterior } });
+      return rows[0]!; // a linha está travada, então o UPDATE sempre a encontra
+    });
+  }
+
+  async alterarSalario(id: number, salario: number, usuarioId: number, conferirSalario: ConferirSalario): Promise<Colaborador | null> {
+    return emTransacao(async (client) => {
+      const atual = await lerParaEditar(client, id, usuarioId);
+      if (!atual) return null;
+      const { proprio, anterior } = atual;
+      conferirSalario({ proprio, anterior: anterior.salario, novo: salario });
+
+      const { rows } = await client.query<Colaborador>(
+        `UPDATE "Colaborador" SET salario = $1 WHERE id = $2 RETURNING ${COLUNAS}`,
+        [salario, id],
+      );
       await registrarAuditoria(client, { usuarioId, acao: "EDITAR", entidade: "Colaborador", entidadeId: id, detalhes: { anterior } });
       return rows[0]!; // a linha está travada, então o UPDATE sempre a encontra
     });
