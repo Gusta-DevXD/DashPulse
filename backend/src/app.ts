@@ -1,4 +1,5 @@
 import express, { type Express } from "express";
+import { rateLimit } from "express-rate-limit";
 import { env, producao } from "./config/env.js";
 import { pool } from "./shared/database/pool.js";
 import { criarEnviadorEmail, type EnviadorEmail } from "./shared/email/enviador.js";
@@ -30,7 +31,8 @@ import { valeRoutes } from "./modules/vale/routes/vale.routes.js";
 export function criarApp({
   email = criarEnviadorEmail(),
   pastaTelas = env.PASTA_TELAS,
-}: { email?: EnviadorEmail; pastaTelas?: string | undefined } = {}): Express {
+  limitePorMinuto = 600,
+}: { email?: EnviadorEmail; pastaTelas?: string | undefined; limitePorMinuto?: number } = {}): Express {
   const app = express();
   app.disable("x-powered-by"); // não anuncia o framework
   app.set("trust proxy", env.TRUST_PROXY);
@@ -41,12 +43,27 @@ export function criarApp({
     if (producao) res.set("Strict-Transport-Security", "max-age=31536000");
     next();
   });
+
+  // Freia robô e programa em laço. É por IP, e o escritório inteiro pode dividir um só: por
+  // isso é folgado. Vem antes do express.json para nem ler o corpo de quem passou do limite
+  app.use("/api", rateLimit({
+    windowMs: 60 * 1000,
+    limit: limitePorMinuto,
+    message: { ok: false, error: "Muitos pedidos seguidos. Aguarde um minuto e tente de novo." },
+  }));
   app.use(express.json());
 
-  // Só responde ok se o banco também estiver respondendo
+  // Só responde ok se o banco também estiver respondendo. A rota é pública: a resposta do
+  // banco vale por 5 segundos, para muitos pedidos não virarem muitas consultas
+  let consultadoEm = 0;
+  let consulta: Promise<unknown> | undefined;
   app.get("/saude", async (_req, res) => {
+    if (!consulta || Date.now() - consultadoEm > 5000) {
+      consultadoEm = Date.now();
+      consulta = pool.query("SELECT 1");
+    }
     try {
-      await pool.query("SELECT 1");
+      await consulta;
       res.json({ ok: true });
     } catch {
       res.status(503).json({ ok: false, error: "Banco indisponível." });

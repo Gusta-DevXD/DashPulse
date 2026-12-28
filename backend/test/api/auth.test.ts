@@ -37,6 +37,39 @@ describe("aplicação", () => {
     assert.equal(r.headers.get("x-powered-by"), null);
   });
 
+  it("pergunta ao banco uma vez só quando /saude recebe muitos pedidos", async (t) => {
+    const consulta = t.mock.method(pool, "query");
+    const respostas = await Promise.all(Array.from({ length: 20 }, () => api.pedir("/saude")));
+
+    assert.ok(respostas.every((r) => r.status === 200));
+    assert.equal(consulta.mock.callCount(), 1);
+  });
+
+  it("volta a responder ok quando o banco volta", async (t) => {
+    const consulta = t.mock.method(pool, "query", async () => { throw new Error("banco fora"); });
+    assert.equal((await api.pedir("/saude")).status, 503);
+
+    consulta.mock.restore();
+    t.mock.timers.enable({ apis: ["Date"], now: Date.now() + 6000 });
+    assert.equal((await api.pedir("/saude")).status, 200);
+  });
+
+  it("limita os pedidos por IP em toda a API, sem travar os outros nem o /saude", async () => {
+    const limitada = await subirApi({ limitePorMinuto: 3 });
+    const pedir = (caminho: string, ip: string) => limitada.pedir(caminho, { headers: { "X-Forwarded-For": ip } });
+    try {
+      for (let i = 0; i < 3; i++) assert.equal((await pedir("/api/cargos", "10.0.0.1")).status, 401);
+
+      const recusado = await pedir("/api/usuarios", "10.0.0.1");
+      assert.equal(recusado.status, 429);
+      assert.deepEqual(recusado.corpo, { ok: false, error: "Muitos pedidos seguidos. Aguarde um minuto e tente de novo." });
+      assert.equal((await pedir("/api/cargos", "10.0.0.2")).status, 401);
+      assert.equal((await pedir("/saude", "10.0.0.1")).status, 200);
+    } finally {
+      limitada.fechar();
+    }
+  });
+
   it("responde rota inexistente e JSON quebrado no formato da API", async () => {
     const nada = await api.pedir("/api/nada");
     assert.equal(nada.status, 404);
