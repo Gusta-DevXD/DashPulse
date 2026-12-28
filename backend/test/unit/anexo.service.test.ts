@@ -65,6 +65,17 @@ describe("AnexoService", () => {
     ]);
   });
 
+  it("recusa PDF com conteúdo ativo ou protegido, sem gravar", async () => {
+    const { service, gravados } = montar();
+    for (const [trecho, mensagem] of [["/S /JavaScript ", /Salvar como PDF/], ["/Encrypt 9 0 R", /sem proteção/]] as const) {
+      const corpo = Buffer.from(`%PDF-1.7 <<${trecho}>>`);
+      await assert.rejects(service.enviar({ faltaId: "5" }, arquivo({ corpo }), 1), {
+        status: 415, codigo: "PDF_RECUSADO", message: mensagem,
+      });
+    }
+    assert.equal(gravados.length, 0);
+  });
+
   it("guarda o nome decodificado, o tamanho e o hash do conteúdo", async () => {
     const { service, gravados } = montar();
     const nome = encodeURIComponent("Atestado médico.pdf");

@@ -34,6 +34,7 @@ curl -X POST "http://localhost:3333/api/anexos?colaboradorId=3&tipo=CONTRATO" \
 |---|---|
 | Até 3 MB | `413 ARQUIVO_GRANDE` |
 | PDF, JPEG ou PNG; os primeiros bytes, o `Content-Type` e a extensão têm de combinar | `415 FORMATO_INVALIDO` |
+| PDF sem script, formulário XFA, arquivo embutido, abertura de programa ou envio de dados, e sem senha ou restrição | `415 PDF_RECUSADO` |
 | Arquivo não vazio | `400 ARQUIVO_VAZIO` |
 | Nome com até 150 caracteres, sem barra nem caractere de controle | `400 VALIDACAO_INVALIDA` |
 | Tipo: no colaborador, obrigatório (`CONTRATO`, `DOCUMENTO` ou `OUTRO`); na falta (`ATESTADO`) e no exame (`ASO`), a API define | `400 VALIDACAO_INVALIDA` |
@@ -59,7 +60,8 @@ Na edição de colaborador (**Documentos**), falta (**Comprovante**) e exame (**
 
 ## Limitações conhecidas
 
-- **Sem antivírus:** a API confere só o começo do arquivo, então um PDF malicioso passa.
+- **Sem antivírus:** a API recusa PDF com conteúdo ativo (`shared/regras/pdf.ts`), mas não reconhece vírus nem arquivo feito para explorar uma falha do leitor. Imagens são conferidas só pelo começo. Mantenha o leitor de PDF atualizado.
+- Arquivos enviados antes desta conferência não foram verificados.
 - Sem prazo de guarda nem exclusão automática.
 - Os arquivos aumentam o banco e o backup.
 - Foto de celular acima de 3 MB é recusada: não há compressão.
@@ -69,4 +71,4 @@ Na edição de colaborador (**Documentos**), falta (**Comprovante**) e exame (**
 
 ## Testes
 
-`backend/test/unit/anexo.service.test.ts`, `backend/test/api/anexo.test.ts` e `frontend/test/anexoForm.test.ts`.
+`backend/test/unit/pdf.test.ts`, `backend/test/unit/anexo.service.test.ts`, `backend/test/api/anexo.test.ts` e `frontend/test/anexoForm.test.ts`.
