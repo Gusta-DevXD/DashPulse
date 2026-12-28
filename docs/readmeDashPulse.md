@@ -85,6 +85,7 @@ Usuário → Front-end → API REST → Autenticação e permissões
 | RF42 | Funcionário | Consultar apenas os próprios dados | Fase 2 |
 | RF43 | Funcionário | Fazer solicitações e ver notificações | Fase 2 |
 | RF44 | Geral | Configurações do sistema e opções de acessibilidade | MVP (acessibilidade); configurações na Fase 2 |
+| RF45 | Acesso | Código por e-mail no login: obrigatório para Adm, RH e Financeiro, opcional para os outros, com "lembrar deste aparelho" | Antes de dados reais |
 
 **Fora do plano**
 - RF21: o lançamento manual de marcações existe, mas o ponto oficial continua sendo o do relógio da empresa.

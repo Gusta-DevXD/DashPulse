@@ -7,7 +7,7 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 ## Documentação
 
 - `README.md`: instalação, produção e problemas comuns, para quem usa o projeto.
-- `docs/readmeDashPulse.md`: requisitos funcionais (RF01–RF44, marcados como MVP / Fase 2 / 2ª etapa / Sob demanda / Ideia futura / Não fazer / Cortado) e acesso por perfil. **É a fonte do que construir.**
+- `docs/readmeDashPulse.md`: requisitos funcionais (RF01–RF45, marcados como MVP / Antes de dados reais / Fase 2 / 2ª etapa / Sob demanda / Ideia futura / Não fazer / Cortado) e acesso por perfil. **É a fonte do que construir.**
 - `docs/READMELogin.md`: como o login foi implementado, passo a passo, com os casos de teste manual.
 - `docs/READMEmiddleware.md`: `autenticar` / `autorizar`, as decisões deles e como proteger uma rota.
 - `docs/READMEusuario.md`: usuários, links de senha, primeiro admin e e-mail.
