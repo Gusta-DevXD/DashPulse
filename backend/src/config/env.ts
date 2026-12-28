@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
+import { problemaDoBanco } from "../shared/database/ssl.js";
 
 export const producao = process.env.NODE_ENV === "production";
 // "VARIAVEL=" no .env conta como não informada
@@ -11,6 +12,8 @@ const EnvSchema = z.object({
   // Certificado (PEM) da autoridade do banco. Com ele, a conexão usa SSL conferido.
   // A DATABASE_URL não deve ter sslmode: o certificado é quem define o SSL
   DATABASE_CA: opcional,
+  // Aceita banco de fora sem criptografia. Só para rede privada, como a do Docker
+  DATABASE_SEM_TLS: opcional.pipe(z.literal("true", "só aceita true").optional()),
   // Conexões por instância da API. Em hospedagem serverless, use poucas
   DB_POOL_MAX: z.coerce.number().int().positive().default(10),
   JWT_SECRET: z.string().min(32, "deve ter pelo menos 32 caracteres"),
@@ -35,6 +38,8 @@ const EnvSchema = z.object({
   const exigir = (ok: unknown, campo: string, message: string) => {
     if (!ok) ctx.addIssue({ code: "custom", path: [campo], message });
   };
+  const problema = problemaDoBanco(e.DATABASE_URL, e.DATABASE_CA, e.DATABASE_SEM_TLS === "true");
+  if (problema) exigir(false, problema.campo, problema.mensagem);
   if (e.PASTA_TELAS) exigir(existsSync(join(e.PASTA_TELAS, "index.html")), "PASTA_TELAS", "não tem um index.html");
   if (e.SMTP_HOST) exigir(e.EMAIL_REMETENTE, "EMAIL_REMETENTE", "é obrigatório quando há SMTP_HOST");
   if (producao) {

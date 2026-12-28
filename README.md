@@ -110,6 +110,7 @@ docker exec dashpulse npm run -s admin:criar:dist -- pessoa@empresa.com   # prim
 O `producao.env` fica fora do repositório, com os valores **sem aspas**:
 
 - Obrigatórias: `DATABASE_URL`, `JWT_SECRET`, `APP_URL` (com `https`), `SMTP_HOST` e `EMAIL_REMETENTE`.
+- Banco em outro servidor: `DATABASE_CA`, com o certificado (PEM) da autoridade do banco e as quebras de linha escritas como `\n`. Se ele estiver numa rede privada, como a do Docker, dá para dispensar com `DATABASE_SEM_TLS=true`.
 - Conforme o ambiente: `SMTP_USER`, `SMTP_PASS`, `SMTP_PORT` e `TRUST_PROXY`.
 
 O HTTPS fica por conta de um proxy na frente. Informe em `TRUST_PROXY` quantos proxies há, e rode uma instância só.

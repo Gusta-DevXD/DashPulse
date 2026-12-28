@@ -77,7 +77,8 @@ O CI (`.github/workflows/ci.yml`) roda, em pull requests e na `main`, os tipos e
 | Variável | Regra |
 |---|---|
 | `DATABASE_URL` | URL de conexão. Local: `postgresql://gestao:gestao_dev@localhost:5432/gestao` |
-| `DATABASE_CA` | Opcional: certificado (PEM) do banco hospedado; liga o SSL conferido. Sem `sslmode` na `DATABASE_URL` |
+| `DATABASE_CA` | Opcional: certificado (PEM) do banco hospedado; liga o SSL conferido. Sem `sslmode` na `DATABASE_URL`. Obrigatório se o banco não for local |
+| `DATABASE_SEM_TLS` | Opcional: `true` dispensa o certificado; só para banco em rede privada (ex: a do Docker) |
 | `DB_POOL_MAX` | Opcional, padrão 10: conexões por instância; em serverless, use poucas |
 | `JWT_SECRET` | Pelo menos 32 caracteres; sem valor reserva |
 | `PORT` | Opcional, padrão 3333 |
