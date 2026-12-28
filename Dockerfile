@@ -6,8 +6,12 @@
 # PostgreSQL usado no backup: não pode ser mais antigo que o do servidor
 ARG PG_VERSAO=16
 
+# Node usado em todos os estágios, fixado pelo resumo (sha256): a tag pode mudar de conteúdo.
+# O Dependabot propõe as atualizações
+FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS base
+
 # Build das telas
-FROM node:24-slim AS telas
+FROM base AS telas
 WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
@@ -15,7 +19,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # Build da API
-FROM node:24-slim AS api
+FROM base AS api
 WORKDIR /app/backend
 COPY backend/package.json backend/package-lock.json ./
 RUN npm ci
@@ -47,13 +51,13 @@ ENTRYPOINT []
 CMD ["bash", "/backup/fazer.sh"]
 
 # Só o que a API usa para rodar
-FROM node:24-slim AS dependencias
+FROM base AS dependencias
 WORKDIR /app
 COPY backend/package.json backend/package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 # A aplicação. É o último estágio: o que sai sem --target
-FROM node:24-slim
+FROM base
 ENV NODE_ENV=production HOST=0.0.0.0 PASTA_TELAS=/app/telas
 WORKDIR /app
 COPY --from=dependencias /app/node_modules ./node_modules

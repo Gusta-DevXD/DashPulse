@@ -6,6 +6,9 @@ on:
     branches: [main]
   pull_request:
 
+# As ações são fixadas pelo commit: uma tag pode ser trocada por outro código. O Dependabot
+# propõe as atualizações (.github/dependabot.yml)
+
 # Os passos só precisam ler o código
 permissions:
   contents: read
@@ -38,8 +41,8 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -67,8 +70,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -78,6 +81,24 @@ jobs:
       - run: npm test
       # O build também confere os tipos (tsc -b)
       - run: npm run build
+
+  # Avisa de falha conhecida nas dependências. Não é obrigatória para mesclar: um aviso novo
+  # pode aparecer sem o PR ter mudado nada
+  dependencias:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        pasta: [backend, frontend]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Lê só o package-lock.json, sem instalar nada
+      - run: npm audit --package-lock-only --audit-level=high
+        working-directory: ${{ matrix.pasta }}
 
   # Constrói as imagens de produção, confere que sobem com um banco vazio e testa o backup
   imagem:
@@ -99,7 +120,7 @@ jobs:
     env:
       DATABASE_URL: postgresql://gestao:gestao_dev@localhost:5432/gestao
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: docker build --target migrar -t dashpulse-migrar .
       - run: docker build --target backup -t dashpulse-backup .
       - run: docker build -t dashpulse .
