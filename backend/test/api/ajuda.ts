@@ -38,10 +38,13 @@ interface Pedido {
 }
 
 // Sobe uma API nova numa porta livre. Cada uma começa com o limite de tentativas zerado
-export async function subirApi() {
+export async function subirApi({ limitePorMinuto }: { limitePorMinuto?: number } = {}) {
   // E-mails "enviados" ficam na memória para o teste ler o link
   const emails: Email[] = [];
-  const servidor = criarApp({ email: { enviar: async (email) => void emails.push(email) } }).listen(0, "127.0.0.1");
+  const servidor = criarApp({
+    email: { enviar: async (email) => void emails.push(email) },
+    ...(limitePorMinuto ? { limitePorMinuto } : {}),
+  }).listen(0, "127.0.0.1");
   await once(servidor, "listening");
   const base = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`;
 

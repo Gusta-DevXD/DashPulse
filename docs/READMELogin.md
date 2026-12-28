@@ -253,6 +253,7 @@ Arquivos modificados:
 - **Migrações Prisma 8 aplicadas** — tabelas `Usuario`, `Cargo`, `Colaborador`, `LogAuditoria` criadas
 - **Seed automatizado** — `npm run prisma:seed` cria usuário `admin@empresa.com` / `123456` (perfil ADMIN)
 - **Contrato Prisma 8 emitido** — `prisma/schema.json` e `prisma/schema.d.ts` gerados
+- Limite geral de 600 pedidos por minuto por IP em `/api` (`429`), e o `/saude` consulta o banco no máximo uma vez a cada 5 segundos
 - Limite de tentativas falhas de login a cada 15 minutos: 5 por conta em cada IP, 30 por IP e 20 por conta, somando todos os IPs
 - Validação das variáveis de ambiente e tratamento global de erros
 - Middlewares `autenticar` e `autorizar`, e a rota protegida `GET /api/auth/me`
