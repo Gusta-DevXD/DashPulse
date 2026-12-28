@@ -177,6 +177,16 @@ model SessaoRefresh {
   @@index([usuarioId]) // usado para limpar as sessões expiradas do usuário
 }
 
+// Contador dos limites de tentativa (login e senhas). Fica no banco para valer em todas as
+// instâncias da API. A chave é um código (HMAC): não dá para ler o e-mail nem o IP
+model LimiteTentativa {
+  chave    String   @id
+  total    Int
+  expiraEm DateTime // fim da janela: depois disso, a contagem recomeça
+
+  @@index([expiraEm]) // usado para apagar as contagens vencidas
+}
+
 // Link para criar ou redefinir a senha. Vale uma vez: a linha é apagada no uso
 model TokenSenha {
   id        Int      @id @default(autoincrement())

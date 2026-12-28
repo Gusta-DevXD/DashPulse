@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'b035c7b7f2dfbf812adea5a813d8d90f2e5db2487b2879bbf8ee5bb99b191830'>;
+  StorageHashBase<'690ff17e3cd4963365761fc615c3dfab0ff067db070f422258f5a85920ba6216'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -611,6 +611,12 @@ export namespace Models {
     vale: public_ValeColaborador;
     readonly [RelationKeys]?: 'colaborador' | 'fechamento' | 'vale';
   };
+  export type public_LimiteTentativa = {
+    chave: FieldOutputTypes['public']['LimiteTentativa']['chave'];
+    expiraEm: FieldOutputTypes['public']['LimiteTentativa']['expiraEm'];
+    total: FieldOutputTypes['public']['LimiteTentativa']['total'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_LogAuditoria = {
     acao: FieldOutputTypes['public']['LogAuditoria']['acao'];
     criadoEm: FieldOutputTypes['public']['LogAuditoria']['criadoEm'];
@@ -732,6 +738,7 @@ export declare const models: {
     Feriado: Models.public_Feriado;
     Horario: Models.public_Horario;
     ItemVale: Models.public_ItemVale;
+    LimiteTentativa: Models.public_LimiteTentativa;
     LogAuditoria: Models.public_LogAuditoria;
     Marcacao: Models.public_Marcacao;
     SessaoRefresh: Models.public_SessaoRefresh;
@@ -1897,6 +1904,40 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly LimiteTentativa: {
+              columns: {
+                readonly chave: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly expiraEm: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly total: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['chave'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'LimiteTentativa_expiraEm_idx_775818ab';
+                  readonly prefix: 'LimiteTentativa_expiraEm_idx';
+                  readonly columns: readonly ['expiraEm'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
             readonly LogAuditoria: {
               columns: {
                 readonly acao: {
@@ -2587,6 +2628,10 @@ type ContractBase = Omit<
     readonly Feriado: { readonly namespace: 'public' & NamespaceId; readonly model: 'Feriado' };
     readonly Horario: { readonly namespace: 'public' & NamespaceId; readonly model: 'Horario' };
     readonly ItemVale: { readonly namespace: 'public' & NamespaceId; readonly model: 'ItemVale' };
+    readonly LimiteTentativa: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'LimiteTentativa';
+    };
     readonly LogAuditoria: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'LogAuditoria';
@@ -3730,6 +3775,36 @@ type ContractBase = Omit<
                 readonly total: { readonly column: 'total' };
                 readonly valeId: { readonly column: 'valeId' };
                 readonly valor: { readonly column: 'valor' };
+              };
+            };
+          };
+          readonly LimiteTentativa: {
+            readonly fields: {
+              readonly chave: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly expiraEm: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly total: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'LimiteTentativa';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly chave: { readonly column: 'chave' };
+                readonly expiraEm: { readonly column: 'expiraEm' };
+                readonly total: { readonly column: 'total' };
               };
             };
           };

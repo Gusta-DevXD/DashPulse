@@ -105,6 +105,7 @@ src/
 │   ├── database/           # pool.ts, transacao.ts, auditoria.ts, ausencias.ts (férias gravadas por mais de um módulo)
 │   ├── email/              # enviador (SMTP ou terminal), injetável em criarApp()
 │   ├── errors/app-error.ts
+│   ├── limites/            # contador dos limites de tentativa, no banco
 │   ├── tarefas/            # trabalhos após a resposta, que o desligamento espera
 │   ├── telas/              # entrega o build do frontend (só com PASTA_TELAS)
 │   ├── regras/             # regras usadas por mais de um módulo

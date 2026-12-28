@@ -1,0 +1,24 @@
+# Mantém em dia o que está fixado no CI e no Dockerfile: um PR por mês de cada tipo.
+# As correções de segurança do npm já vêm pela configuração do repositório
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+    groups:
+      acoes:
+        patterns: ['*']
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+    # Trocar a versão principal do Node é decisão nossa, com teste
+    ignore:
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
