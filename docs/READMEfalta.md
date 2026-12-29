@@ -2,7 +2,7 @@
 
 Primeira parte do passo 6 do roteiro (RF28). Registra os dias em que um colaborador faltou, com ou sem justificativa, e usa as faltas injustificadas para reduzir as férias (CLT, art. 130). Quem criou, editou ou excluiu fica registrado (RF05).
 
-> **Status:** implementado. Migração `20261221T1721_faltas`, que cria a tabela `Falta`. O comprovante (atestado em arquivo) é um [anexo](READMEanexo.md).
+> **Status:** implementado. Migração `20261221T1721_faltas`, que cria a tabela `Falta`. O comprovante (atestado em arquivo) é um [anexo](READMEanexo.md). As faltas também podem vir de um atestado enviado pela pessoa e aprovado (`READMEsolicitacao.md`).
 
 ## Rotas e permissões
 
@@ -25,7 +25,7 @@ Sem token a resposta é `401`. FINANCEIRO e FUNCIONARIO recebem `403` em tudo.
 | Campo | Regra |
 |---|---|
 | `colaboradorId` | Obrigatório, de um colaborador existente (ativo ou não; estagiário também) |
-| `data` | `AAAA-MM-DD`, um dia só, da admissão até hoje. Falta futura não existe |
+| `data` | `AAAA-MM-DD`, um dia só, da admissão até hoje. Data futura só existe quando vem de um atestado aprovado |
 | `justificada` | Obrigatório, `true` ou `false`. Atestado ou abono: a falta fica registrada, mas não reduz as férias |
 | `motivo` | Opcional, até 500 caracteres. A tela pede para não registrar diagnóstico nem CID |
 
@@ -67,7 +67,7 @@ O direito reduzido vira o saldo do período, e o prazo para começar as férias 
 ## Limitações conhecidas
 
 - **Meia falta, atraso e horas** não existem: a falta é sempre um dia inteiro. As horas vêm com a importação do relógio.
-- **Falta e feriado ou folga** não são conferidos: o sistema não conhece a escala de cada pessoa. Quem lança é o RH.
+- **Falta e feriado ou folga** não são conferidos no lançamento manual. No atestado aprovado, folgas do horário e feriados não viram falta.
 - O formulário carrega no máximo 100 colaboradores ativos, e a lista não é paginada.
 
 ## Decisões

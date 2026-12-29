@@ -80,7 +80,7 @@ O CSV usa `;` e vírgula decimal, para o Excel em português. Textos que viraria
 
 ## Limitações conhecidas
 
-- **Lançamento atrasado:** uma falta registrada depois do fechamento, com data anterior ao corte, não é descontada sozinha; um afastamento também não. Corrija com ajuste no mês seguinte.
+- **Lançamento atrasado:** uma falta registrada depois do fechamento, com data anterior ao corte, não é descontada sozinha; um afastamento também não. Vale também para o atestado aprovado depois do corte. Corrija com ajuste no mês seguinte.
 - O botão **voltar** do navegador e o **Sair** não passam pela pergunta de descarte.
 - O pedido de fechamento vai até 100 KB: cabem cerca de 3 mil itens sem ajuste, e menos com motivos longos.
 - Sem recarga em operadora de cartão e sem vales no dashboard ou no calendário. O funcionário vê os próprios vales de mês fechado em "Meus dados" (`READMEfuncionario.md`).

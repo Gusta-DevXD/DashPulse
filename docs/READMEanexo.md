@@ -11,11 +11,12 @@ Contrato e documentos do colaborador (RF14), comprovante da falta (RF28) e ASO d
 | `GET /api/anexos?colaboradorId=` (ou `faltaId=`, `exameId=`) | 200, 400 |
 | `POST /api/anexos?colaboradorId=&tipo=` (ou `faltaId=`, `exameId=`) | 201, 400, 404, 409, 413, 415 |
 | `GET /api/anexos/:id/arquivo` | 200, 400, 404 |
-| `DELETE /api/anexos/:id` | 200, 400, 404 |
+| `DELETE /api/anexos/:id` | 200, 400, 404, 409 |
 
 Só ADMIN e RH. Sem token a resposta é `401`; os outros perfis recebem `403`.
 
-- Informe um só dono. Por colaborador, a lista traz só os documentos dele, sem os arquivos de faltas e exames.
+- Informe um só dono. Por colaborador, a lista traz só os documentos dele, sem os arquivos de faltas, exames e solicitações.
+- O atestado que a própria pessoa envia usa outra rota, com as mesmas regras de arquivo (`READMEsolicitacao.md`). Aprovado como faltas, ele aparece na lista de cada falta do período e não conta no limite de 10. Excluí-lo por aqui responde `409 ANEXO_DE_SOLICITACAO`.
 - A lista vem do mais recente para o mais antigo, sem o conteúdo dos arquivos.
 
 ## Envio
@@ -66,7 +67,7 @@ Na edição de colaborador (**Documentos**), falta (**Comprovante**) e exame (**
 - Sem prazo de guarda nem exclusão automática: o histórico e os arquivos excluídos ficam guardados. Antes de usar dados reais, a empresa precisa confirmar o prazo legal (LGPD).
 - Um arquivo enviado por engano também fica guardado depois de excluído.
 - Os arquivos aumentam o banco e o backup.
-- Foto de celular acima de 3 MB é recusada: não há compressão.
+- Foto acima de 3 MB é recusada nestas telas. Só o envio de atestado pela própria pessoa reduz a foto.
 - Sem pré-visualização, versões do mesmo arquivo nem anexo em férias e afastamentos.
 - As listas de faltas e de exames não mostram quais registros têm arquivo.
 - Não há tela para ver quem baixou: a consulta é no banco.
