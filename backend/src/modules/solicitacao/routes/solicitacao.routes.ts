@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { receberArquivo } from "../../../shared/arquivos/receber-arquivo.js";
 import { autenticar } from "../../auth/autenticar.js";
 import { autorizar } from "../../auth/middlewares/autorizar.middleware.js";
 import { SolicitacaoController } from "../controllers/solicitacao.controller.js";
@@ -17,6 +18,9 @@ export function solicitacaoRoutes(solicitacaoService?: ISolicitacaoService): Rou
   router.get("/minhas", autenticar, controller.minhas.bind(controller));
   router.patch("/minhas/vistas", autenticar, controller.marcarVistas.bind(controller));
   router.post("/", autenticar, controller.pedir.bind(controller));
+  // O arquivo só é lido depois do login. No download, o service confere se é a própria pessoa, ADMIN ou RH
+  router.post("/atestados", autenticar, receberArquivo, controller.enviarAtestado.bind(controller));
+  router.get("/:id/arquivo", autenticar, controller.baixarArquivo.bind(controller));
   router.patch("/:id/cancelamento", autenticar, controller.cancelar.bind(controller));
 
   // Quem responde é quem lança férias. O GESTOR fica de fora: o sistema não sabe quem é da equipe dele

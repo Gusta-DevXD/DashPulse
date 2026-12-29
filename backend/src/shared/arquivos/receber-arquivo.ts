@@ -1,8 +1,11 @@
 import express, { type RequestHandler } from "express";
-import { AppError } from "../../../shared/errors/app-error.js";
-import { TAMANHO_MAXIMO } from "../dto/anexo.dto.js";
+import { AppError } from "../errors/app-error.js";
 
-// Lê o corpo como bytes, sem interpretar. O app.ts só lê JSON, então esta é a única rota que recebe arquivo
+// 3 MB: abaixo do corte da Vercel (4,5 MB por requisição)
+const TAMANHO_MAXIMO = 3 * 1024 * 1024;
+
+// Lê o corpo como bytes, sem interpretar. O app.ts só lê JSON, então só as rotas com este
+// middleware recebem arquivo. Use sempre depois do autenticar
 const lerBytes = express.raw({ type: () => true, limit: TAMANHO_MAXIMO });
 
 export const receberArquivo: RequestHandler = (req, res, next) => {

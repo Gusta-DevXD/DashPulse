@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { describe, it } from "node:test";
-import { extensaoCombina, formatoDoConteudo, type Destino } from "../../src/modules/anexo/dto/anexo.dto.js";
+import type { Destino } from "../../src/modules/anexo/dto/anexo.dto.js";
 import type { Anexo, ConferenciaAnexo, IAnexoRepository, NovoAnexo } from "../../src/modules/anexo/interfaces/anexo.interfaces.js";
 import { AnexoService } from "../../src/modules/anexo/services/anexo.service.js";
+import { extensaoCombina, formatoDoConteudo } from "../../src/shared/arquivos/conferir-arquivo.js";
 
 const PDF = Buffer.from("%PDF-1.7 teste");
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00]);
@@ -12,7 +13,7 @@ const HTML = Buffer.from("<script>alert(1)</script>");
 
 const LIVRE: ConferenciaAnexo = { colaboradorId: 1, quantidade: 0 };
 const ANEXO: Anexo = {
-  id: 1, colaboradorId: 1, faltaId: 5, exameId: null, tipo: "ATESTADO", nomeArquivo: "atestado.pdf",
+  id: 1, colaboradorId: 1, faltaId: 5, exameId: null, solicitacaoId: null, tipo: "ATESTADO", nomeArquivo: "atestado.pdf",
   formato: "application/pdf", tamanho: PDF.length, hash: "abc", enviadoPorId: 1, enviadoEm: new Date(),
 };
 const arquivo = (troca: object = {}) => ({ corpo: PDF as unknown, formato: "application/pdf", nome: "atestado.pdf", ...troca });
@@ -28,7 +29,10 @@ function montar(conferencia = LIVRE, trocas: Partial<IAnexoRepository> = {}) {
       return ANEXO;
     },
     async baixar() { return { nomeArquivo: "atestado.pdf", formato: "application/pdf", conteudo: PDF }; },
-    async excluir() { return true; },
+    async excluir(_id, _usuarioId, validar) {
+      validar(ANEXO);
+      return true;
+    },
     ...trocas,
   };
   return { service: new AnexoService(repository), gravados };

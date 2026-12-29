@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'6b8afe7787cedc0fc5cf341aacefbb42b6e135d98edee6f596a5515b6b733914'>;
+  StorageHashBase<'dd692b85262b1a774ab885dee48db01086820697ab6e9ff25f22bf05fd2ab352'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -323,9 +323,17 @@ type FieldTypeOverrides = {
         };
       };
       readonly Solicitacao: {
+        readonly lancamento: {
+          readonly output: 'FALTAS' | 'AFASTAMENTO';
+          readonly input: 'FALTAS' | 'AFASTAMENTO';
+        };
         readonly status: {
           readonly output: 'ABERTA' | 'APROVADA' | 'RECUSADA' | 'CANCELADA';
           readonly input: 'ABERTA' | 'APROVADA' | 'RECUSADA' | 'CANCELADA';
+        };
+        readonly tipo: {
+          readonly output: 'FERIAS' | 'ATESTADO';
+          readonly input: 'FERIAS' | 'ATESTADO';
         };
       };
       readonly TipoVale: {
@@ -409,9 +417,17 @@ type ColumnTypeOverrides = {
       };
     };
     readonly Solicitacao: {
+      readonly lancamento: {
+        readonly output: 'FALTAS' | 'AFASTAMENTO';
+        readonly input: 'FALTAS' | 'AFASTAMENTO';
+      };
       readonly status: {
         readonly output: 'ABERTA' | 'APROVADA' | 'RECUSADA' | 'CANCELADA';
         readonly input: 'ABERTA' | 'APROVADA' | 'RECUSADA' | 'CANCELADA';
+      };
+      readonly tipo: {
+        readonly output: 'FERIAS' | 'ATESTADO';
+        readonly input: 'FERIAS' | 'ATESTADO';
       };
     };
     readonly TipoVale: {
@@ -463,13 +479,15 @@ export namespace Models {
     hash: FieldOutputTypes['public']['Anexo']['hash'];
     id: FieldOutputTypes['public']['Anexo']['id'];
     nomeArquivo: FieldOutputTypes['public']['Anexo']['nomeArquivo'];
+    solicitacaoId: FieldOutputTypes['public']['Anexo']['solicitacaoId'];
     tamanho: FieldOutputTypes['public']['Anexo']['tamanho'];
     tipo: FieldOutputTypes['public']['Anexo']['tipo'];
     colaborador: public_Colaborador;
     enviadoPor: public_Usuario;
     exame: public_Exame | null;
     falta: public_Falta | null;
-    readonly [RelationKeys]?: 'colaborador' | 'enviadoPor' | 'exame' | 'falta';
+    solicitacao: public_Solicitacao | null;
+    readonly [RelationKeys]?: 'colaborador' | 'enviadoPor' | 'exame' | 'falta' | 'solicitacao';
   };
   export type public_AnexoExcluido = {
     colaboradorId: FieldOutputTypes['public']['AnexoExcluido']['colaboradorId'];
@@ -484,6 +502,7 @@ export namespace Models {
     hash: FieldOutputTypes['public']['AnexoExcluido']['hash'];
     id: FieldOutputTypes['public']['AnexoExcluido']['id'];
     nomeArquivo: FieldOutputTypes['public']['AnexoExcluido']['nomeArquivo'];
+    solicitacaoId: FieldOutputTypes['public']['AnexoExcluido']['solicitacaoId'];
     tamanho: FieldOutputTypes['public']['AnexoExcluido']['tamanho'];
     tipo: FieldOutputTypes['public']['AnexoExcluido']['tipo'];
     readonly [RelationKeys]?: never;
@@ -704,15 +723,18 @@ export namespace Models {
     fim: FieldOutputTypes['public']['Solicitacao']['fim'];
     id: FieldOutputTypes['public']['Solicitacao']['id'];
     inicio: FieldOutputTypes['public']['Solicitacao']['inicio'];
+    lancamento: FieldOutputTypes['public']['Solicitacao']['lancamento'];
     motivoRecusa: FieldOutputTypes['public']['Solicitacao']['motivoRecusa'];
     observacao: FieldOutputTypes['public']['Solicitacao']['observacao'];
     respondidaEm: FieldOutputTypes['public']['Solicitacao']['respondidaEm'];
     respondidaPorId: FieldOutputTypes['public']['Solicitacao']['respondidaPorId'];
     status: FieldOutputTypes['public']['Solicitacao']['status'];
+    tipo: FieldOutputTypes['public']['Solicitacao']['tipo'];
     vistaEm: FieldOutputTypes['public']['Solicitacao']['vistaEm'];
+    anexos: public_Anexo[];
     colaborador: public_Colaborador;
     respondidaPor: public_Usuario | null;
-    readonly [RelationKeys]?: 'colaborador' | 'respondidaPor';
+    readonly [RelationKeys]?: 'anexos' | 'colaborador' | 'respondidaPor';
   };
   export type public_TipoVale = {
     ativo: FieldOutputTypes['public']['TipoVale']['ativo'];
@@ -977,6 +999,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly solicitacaoId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly tamanho: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1015,6 +1043,12 @@ type ContractBase = Omit<
                   readonly name: 'Anexo_faltaId_idx_9c635e71';
                   readonly prefix: 'Anexo_faltaId_idx';
                   readonly columns: readonly ['faltaId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Anexo_solicitacaoId_idx_d9708c5e';
+                  readonly prefix: 'Anexo_solicitacaoId_idx';
+                  readonly columns: readonly ['solicitacaoId'];
                   readonly unique: false;
                 },
               ];
@@ -1064,6 +1098,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Falta';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Anexo';
+                    readonly columns: readonly ['solicitacaoId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Solicitacao';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1144,6 +1190,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly solicitacaoId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly tamanho: {
@@ -2492,6 +2544,12 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly lancamento: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly motivoRecusa: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -2524,6 +2582,16 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/text@1', 'ABERTA'>;
+                  };
+                  readonly many: false;
+                };
+                readonly tipo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'FERIAS'>;
                   };
                   readonly many: false;
                 };
@@ -2869,6 +2937,10 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['DIARIO', 'MENSAL'];
             };
+            readonly LancamentoAtestado: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['FALTAS', 'AFASTAMENTO'];
+            };
             readonly OrigemMarcacao: {
               readonly kind: 'valueSet';
               readonly values: readonly ['MANUAL', 'RELOGIO'];
@@ -2906,6 +2978,10 @@ type ContractBase = Omit<
                 'MUDANCA_FUNCAO',
                 'DEMISSIONAL',
               ];
+            };
+            readonly TipoSolicitacao: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['FERIAS', 'ATESTADO'];
             };
           };
         };
@@ -3100,6 +3176,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly solicitacaoId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly tamanho: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -3158,6 +3238,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly solicitacao: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Solicitacao';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['solicitacaoId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'Anexo';
@@ -3173,6 +3265,7 @@ type ContractBase = Omit<
                 readonly hash: { readonly column: 'hash' };
                 readonly id: { readonly column: 'id' };
                 readonly nomeArquivo: { readonly column: 'nomeArquivo' };
+                readonly solicitacaoId: { readonly column: 'solicitacaoId' };
                 readonly tamanho: { readonly column: 'tamanho' };
                 readonly tipo: { readonly column: 'tipo' };
               };
@@ -3236,6 +3329,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly solicitacaoId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly tamanho: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -3262,6 +3359,7 @@ type ContractBase = Omit<
                 readonly hash: { readonly column: 'hash' };
                 readonly id: { readonly column: 'id' };
                 readonly nomeArquivo: { readonly column: 'nomeArquivo' };
+                readonly solicitacaoId: { readonly column: 'solicitacaoId' };
                 readonly tamanho: { readonly column: 'tamanho' };
                 readonly tipo: { readonly column: 'tipo' };
               };
@@ -4570,6 +4668,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly lancamento: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly motivoRecusa: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -4594,6 +4696,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly tipo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly vistaEm: {
                 readonly nullable: true;
                 readonly type: {
@@ -4604,6 +4710,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly anexos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Anexo';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['solicitacaoId'];
+                };
+              };
               readonly colaborador: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -4638,11 +4755,13 @@ type ContractBase = Omit<
                 readonly fim: { readonly column: 'fim' };
                 readonly id: { readonly column: 'id' };
                 readonly inicio: { readonly column: 'inicio' };
+                readonly lancamento: { readonly column: 'lancamento' };
                 readonly motivoRecusa: { readonly column: 'motivoRecusa' };
                 readonly observacao: { readonly column: 'observacao' };
                 readonly respondidaEm: { readonly column: 'respondidaEm' };
                 readonly respondidaPorId: { readonly column: 'respondidaPorId' };
                 readonly status: { readonly column: 'status' };
+                readonly tipo: { readonly column: 'tipo' };
                 readonly vistaEm: { readonly column: 'vistaEm' };
               };
             };
@@ -5026,6 +5145,13 @@ type ContractBase = Omit<
               { readonly name: 'MENSAL'; readonly value: 'MENSAL' },
             ];
           };
+          readonly LancamentoAtestado: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'FALTAS'; readonly value: 'FALTAS' },
+              { readonly name: 'AFASTAMENTO'; readonly value: 'AFASTAMENTO' },
+            ];
+          };
           readonly OrigemMarcacao: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -5093,11 +5219,22 @@ type ContractBase = Omit<
               { readonly name: 'DEMISSIONAL'; readonly value: 'DEMISSIONAL' },
             ];
           };
+          readonly TipoSolicitacao: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'FERIAS'; readonly value: 'FERIAS' },
+              { readonly name: 'ATESTADO'; readonly value: 'ATESTADO' },
+            ];
+          };
         };
         readonly enumMemberTypes?: {
           readonly BaseVale: readonly [
             { readonly name: 'DIARIO'; readonly value: 'DIARIO' },
             { readonly name: 'MENSAL'; readonly value: 'MENSAL' },
+          ];
+          readonly LancamentoAtestado: readonly [
+            { readonly name: 'FALTAS'; readonly value: 'FALTAS' },
+            { readonly name: 'AFASTAMENTO'; readonly value: 'AFASTAMENTO' },
           ];
           readonly OrigemMarcacao: readonly [
             { readonly name: 'MANUAL'; readonly value: 'MANUAL' },
@@ -5141,6 +5278,10 @@ type ContractBase = Omit<
             { readonly name: 'RETORNO_TRABALHO'; readonly value: 'RETORNO_TRABALHO' },
             { readonly name: 'MUDANCA_FUNCAO'; readonly value: 'MUDANCA_FUNCAO' },
             { readonly name: 'DEMISSIONAL'; readonly value: 'DEMISSIONAL' },
+          ];
+          readonly TipoSolicitacao: readonly [
+            { readonly name: 'FERIAS'; readonly value: 'FERIAS' },
+            { readonly name: 'ATESTADO'; readonly value: 'ATESTADO' },
           ];
         };
       };

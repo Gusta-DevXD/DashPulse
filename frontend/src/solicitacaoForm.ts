@@ -40,6 +40,10 @@ export function diasDoPedido({ inicio, fim }: Pick<CamposPedido, 'inicio' | 'fim
   return (Date.parse(`${fim}T00:00:00Z`) - Date.parse(`${inicio}T00:00:00Z`)) / 86_400_000 + 1
 }
 
+// "28/12/2026" ou "28/12/2026 a 30/12/2026"
+export const textoDoPeriodo = ({ inicio, fim }: Pick<CamposPedido, 'inicio' | 'fim'>) =>
+  inicio === fim ? data(inicio) : `${data(inicio)} a ${data(fim)}`
+
 // Os avisos da tela inicial. Lista vazia: nada a dizer
 
 export const respostasNovas = (minhas: MinhaSolicitacao[]) =>
@@ -47,11 +51,11 @@ export const respostasNovas = (minhas: MinhaSolicitacao[]) =>
     .filter((s) => s.nova)
     .map((s) => ({
       id: s.id,
-      texto: `Seu pedido de férias de ${data(s.inicio)} a ${data(s.fim)} foi ${s.status === 'APROVADA' ? 'aprovado' : 'recusado'}.`,
+      texto: `Seu ${s.tipo === 'ATESTADO' ? 'atestado' : 'pedido de férias'} de ${textoDoPeriodo(s)} foi ${s.status === 'APROVADA' ? 'aprovado' : 'recusado'}.`,
     }))
 
 // O próprio pedido fica de fora: outra pessoa precisa responder
 export function textoAResponder(abertas: SolicitacaoDaEquipe[]): string | undefined {
   const quantas = abertas.filter((s) => !s.propria).length
-  if (quantas > 0) return quantas === 1 ? '1 pedido de férias espera resposta.' : `${quantas} pedidos de férias esperam resposta.`
+  if (quantas > 0) return quantas === 1 ? '1 solicitação espera resposta.' : `${quantas} solicitações esperam resposta.`
 }

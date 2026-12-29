@@ -27,6 +27,7 @@ import Inicio from './pages/Inicio'
 import Login from './pages/Login'
 import Marcacoes from './pages/Marcacoes'
 import MeusDados from './pages/MeusDados'
+import AtestadoForm from './pages/AtestadoForm'
 import MinhasSolicitacoes from './pages/MinhasSolicitacoes'
 import Pendencias from './pages/Pendencias'
 import Seguranca from './pages/Seguranca'
@@ -132,8 +133,9 @@ export default function App() {
         {paginasDe(usuario.perfil).map(({ caminho }) => (
           <Route key={caminho} path={caminho} element={telas[caminho]} />
         ))}
-        {/* Qualquer perfil pede as próprias férias */}
+        {/* Qualquer perfil pede as próprias férias e envia o próprio atestado */}
         <Route path="/minhas-solicitacoes/nova" element={<SolicitacaoForm />} />
+        <Route path="/minhas-solicitacoes/atestado" element={<AtestadoForm />} />
         {podeAlterar(usuario.perfil) && (
           <>
             <Route path="/cargos/novo" element={<CargoForm />} />

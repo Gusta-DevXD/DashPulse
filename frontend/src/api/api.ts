@@ -129,6 +129,14 @@ async function comSessao<T>(fazer: () => Promise<T>): Promise<T> {
 
 export const chamarApi = <T>(caminho: string, init?: RequestInit) => comSessao(() => requisitar<T>(caminho, init))
 
+// Envia um arquivo: ele é o corpo inteiro. O nome vai codificado porque cabeçalho HTTP não aceita acento
+export const enviarParaApi = <T>(caminho: string, arquivo: File, formato: string) =>
+  chamarApi<T>(caminho, {
+    method: 'POST',
+    headers: { 'Content-Type': formato, 'X-Nome-Arquivo': encodeURIComponent(arquivo.name) },
+    body: arquivo,
+  })
+
 // Para arquivo: a resposta é o próprio conteúdo, sem o envelope
 export const baixarDaApi = (caminho: string) => comSessao(async () => (await pedir(caminho)).blob())
 

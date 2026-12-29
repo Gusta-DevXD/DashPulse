@@ -13,7 +13,7 @@ import { useBusca } from '../useBusca'
 // Status vindo do endereço; valor estranho vira "todas"
 const statusDe = (valor: string | null): StatusSolicitacao | '' => (valor && Object.hasOwn(NOMES_STATUS, valor) ? (valor as StatusSolicitacao) : '')
 
-// Os pedidos de férias da equipe (RF43), só para ADMIN e RH
+// Os pedidos de férias e os atestados da equipe (RF43), só para ADMIN e RH
 export default function Solicitacoes() {
   const [endereco, setEndereco] = useSearchParams()
   const status = statusDe(endereco.get('status'))
@@ -28,7 +28,7 @@ export default function Solicitacoes() {
 
   return (
     <>
-      <Titulo titulo="Solicitações" subtitulo="Pedidos de férias dos colaboradores. Aprovar já lança as férias." />
+      <Titulo titulo="Solicitações" subtitulo="Pedidos de férias e atestados dos colaboradores. Aprovar já faz o lançamento." />
 
       {aviso.texto && <Aviso key={aviso.vez} texto={aviso.texto} />}
 
@@ -73,7 +73,7 @@ export default function Solicitacoes() {
               )}
               {s.status === 'ABERTA' &&
                 (s.propria ? (
-                  <p className="text-sm">Este pedido é seu: outra pessoa do RH ou da administração precisa responder.</p>
+                  <p className="text-sm">Esta solicitação é sua: outra pessoa do RH ou da administração precisa responder.</p>
                 ) : (
                   <RespostaSolicitacao solicitacao={s} aoResponder={aoResponder} />
                 ))}

@@ -101,6 +101,7 @@ export default function Anexos({ dono, titulo, escolherTipo }: Props) {
                 <p className="font-medium break-all">{anexo.nomeArquivo}</p>
                 <p className="text-sm text-suave">
                   {NOMES_ANEXOS[anexo.tipo]} · {tamanhoDeArquivo(anexo.tamanho)} · {dataHora(anexo.enviadoEm)}
+                  {anexo.solicitacaoId !== null && ' · enviado pelo colaborador em Solicitações'}
                 </p>
               </div>
               {/* Juntos: em tela estreita, os dois botões descem para baixo do nome */}
@@ -114,7 +115,8 @@ export default function Anexos({ dono, titulo, escolherTipo }: Props) {
                 >
                   Baixar
                 </button>
-                <BotaoExcluir item={`o arquivo ${anexo.nomeArquivo}`} aoConfirmar={() => excluir(anexo.id)} />
+                {/* O atestado enviado pela pessoa pertence à solicitação: a API não deixa excluir por aqui */}
+                {anexo.solicitacaoId === null && <BotaoExcluir item={`o arquivo ${anexo.nomeArquivo}`} aoConfirmar={() => excluir(anexo.id)} />}
               </div>
             </li>
           ))}

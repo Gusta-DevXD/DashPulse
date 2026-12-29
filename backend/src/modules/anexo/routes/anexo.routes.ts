@@ -1,9 +1,9 @@
 import { Router } from "express";
+import { receberArquivo } from "../../../shared/arquivos/receber-arquivo.js";
 import { autenticar } from "../../auth/autenticar.js";
 import { autorizar } from "../../auth/middlewares/autorizar.middleware.js";
 import { AnexoController } from "../controllers/anexo.controller.js";
 import type { IAnexoService } from "../interfaces/anexo.interfaces.js";
-import { receberArquivo } from "../middlewares/receber-arquivo.middleware.js";
 import { AnexoRepository } from "../repositories/anexo.repository.js";
 import { AnexoService } from "../services/anexo.service.js";
 

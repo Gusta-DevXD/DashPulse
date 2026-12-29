@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type {
-  ConferenciaPedido, ISolicitacaoRepository, Solicitacao,
+  ConferenciaAtestado, ConferenciaPedido, ConferenciaResposta, ISolicitacaoRepository, Solicitacao,
 } from "../../src/modules/solicitacao/interfaces/solicitacao.interfaces.js";
 import { SolicitacaoService } from "../../src/modules/solicitacao/services/solicitacao.service.js";
 import { hojeNoBrasil, somarAnos, somarDias } from "../../src/shared/regras/datas.js";
@@ -13,18 +13,27 @@ const DONO = 7; // o usuário que pediu
 const RH = 1;
 
 const SOLICITACAO: Solicitacao = {
-  id: 1, colaboradorId: 3, colaboradorNome: "Ana Souza", donoId: DONO, colaboradorAtivo: true,
+  id: 1, tipo: "FERIAS", lancamento: null, arquivo: null, noPeriodo: null, colaboradorId: 3, colaboradorNome: "Ana Souza", donoId: DONO, colaboradorAtivo: true,
   ...DADOS, observacao: null, status: "ABERTA", criadaEm: new Date(),
   respondidaPor: null, respondidaEm: null, motivoRecusa: null, nova: false,
   admissao: somarDias(HOJE, -400), tipoContrato: "CLT", ferias: [], faltas: [],
 };
 const PERIODO_LIVRE = { admissao: SOLICITACAO.admissao, sobrepoe: false, temFalta: false };
 const LIVRE: ConferenciaPedido = { ...PERIODO_LIVRE, ativo: true, tipoContrato: "CLT", outroPedido: false };
+const ENVIO_LIVRE: ConferenciaAtestado = { admissao: SOLICITACAO.admissao, ativo: true, outroPedido: false, enviosRecentes: 0 };
+
+// Um atestado de 3 dias, enviado hoje, que começou anteontem
+const DATAS = { inicio: somarDias(HOJE, -2), fim: HOJE };
+const ATESTADO: Solicitacao = {
+  ...SOLICITACAO, ...DATAS, tipo: "ATESTADO", arquivo: { nome: "atestado.pdf", tamanho: 14 },
+  noPeriodo: { faltas: 0, diasComPonto: 0, ausencia: false },
+};
+const PDF = { corpo: Buffer.from("%PDF-1.7 teste") as unknown, formato: "application/pdf", nome: "atestado.pdf" };
 
 // Repository falso: o banco "encontra" a conferência e o pedido passados.
 // "gravou" diz se a gravação passou pelas regras do service
-function montar({ conferencia = LIVRE, solicitacao = SOLICITACAO, trocas = {} }: {
-  conferencia?: ConferenciaPedido; solicitacao?: Solicitacao; trocas?: Partial<ISolicitacaoRepository>;
+function montar({ conferencia = LIVRE, envio = ENVIO_LIVRE, diasDeFalta = 0, solicitacao = SOLICITACAO, trocas = {} }: {
+  conferencia?: ConferenciaPedido; envio?: ConferenciaAtestado; diasDeFalta?: number; solicitacao?: Solicitacao; trocas?: Partial<ISolicitacaoRepository>;
 } = {}) {
   const estado = { gravou: false };
   const gravar = () => {
@@ -38,12 +47,21 @@ function montar({ conferencia = LIVRE, solicitacao = SOLICITACAO, trocas = {} }:
       validar(conferencia);
       return gravar();
     },
+    async criarAtestado(_dados, _arquivo, _usuarioId, validar) {
+      validar(envio);
+      return gravar();
+    },
+    async baixarArquivo(_id, _usuarioId, validar) {
+      validar(solicitacao.donoId);
+      return { nomeArquivo: "atestado.pdf", formato: "application/pdf", conteudo: Buffer.from("%PDF-") };
+    },
     async cancelar(_id, _usuarioId, validar) {
       validar(solicitacao);
       return gravar();
     },
     async responder(_id, resposta, _usuarioId, validar) {
-      validar(solicitacao, resposta.aprovada ? conferencia : null);
+      const periodo: ConferenciaResposta = { ...conferencia, diasDeFalta };
+      validar(solicitacao, resposta.aprovada ? periodo : null);
       return gravar();
     },
     async marcarVistas() {},
@@ -99,7 +117,7 @@ describe("solicitações: pedir", () => {
   it("quem pediu recebe só o próprio pedido, sem dados de apoio nem quem respondeu", async () => {
     const [minha] = await montar().service.minhas(DONO);
     assert.deepEqual(Object.keys(minha!).sort(), [
-      "criadaEm", "dias", "fim", "id", "inicio", "motivoRecusa", "nova", "observacao", "respondidaEm", "status",
+      "arquivo", "criadaEm", "dias", "fim", "id", "inicio", "lancamento", "motivoRecusa", "nova", "observacao", "respondidaEm", "status", "tipo",
     ]);
     assert.equal(minha!.dias, 15);
   });
@@ -175,5 +193,97 @@ describe("solicitações: lista da equipe", () => {
     assert.equal((await service.listar({ status: "ABERTA" }, RH))[0]!.propria, false);
     assert.equal((await service.listar({}, DONO))[0]!.propria, true);
     await assert.rejects(service.listar({ status: "PENDENTE" }, RH), { status: 400, message: "Status inválido." });
+  });
+});
+
+describe("atestados: enviar", () => {
+  it("recusa datas e arquivo inválidos sem ir ao banco", async () => {
+    const { service } = montar({ trocas: { criarAtestado: () => assert.fail("não deveria gravar") } });
+    const casos = [
+      [{ fim: HOJE }, "Informe o primeiro dia do atestado no formato AAAA-MM-DD."],
+      [{ inicio: somarDias(HOJE, 1), fim: somarDias(HOJE, 2) }, "O atestado não pode começar depois de hoje."],
+      [{ inicio: somarDias(HOJE, -91), fim: HOJE }, "O atestado começou há mais de 90 dias. Fale com o RH."],
+      [{ inicio: HOJE, fim: somarDias(HOJE, -1) }, "O último dia não pode ser antes do primeiro."],
+      [{ inicio: HOJE, fim: somarDias(HOJE, 180) }, "O atestado pode ter até 180 dias. Fale com o RH."],
+    ] as const;
+    for (const [datas, message] of casos) {
+      await assert.rejects(service.enviarAtestado(datas, PDF, DONO), { status: 400, codigo: "VALIDACAO_INVALIDA", message });
+    }
+    await assert.rejects(service.enviarAtestado(DATAS, { ...PDF, corpo: Buffer.alloc(0) }, DONO), { status: 400, codigo: "ARQUIVO_VAZIO" });
+    await assert.rejects(service.enviarAtestado(DATAS, { ...PDF, nome: "atestado.html" }, DONO), { status: 415, codigo: "FORMATO_INVALIDO" });
+  });
+
+  it("aceita os limites: 90 dias atrás e 180 dias de duração", async () => {
+    const { service, estado } = montar({ solicitacao: ATESTADO });
+    await service.enviarAtestado({ inicio: somarDias(HOJE, -90), fim: somarDias(HOJE, 89) }, PDF, DONO);
+    assert.equal(estado.gravou, true);
+  });
+
+  it("recusa o que o banco mostrou ser impossível, sem gravar", async () => {
+    const casos = [
+      [{ ativo: false }, { status: 409, codigo: "COLABORADOR_INATIVO" }],
+      [{ admissao: HOJE }, { status: 400, codigo: "ANTES_DA_ADMISSAO" }],
+      [{ outroPedido: true }, { status: 409, codigo: "PEDIDO_SOBREPOSTO" }],
+      [{ enviosRecentes: 5 }, { status: 429, codigo: "LIMITE_DE_ENVIOS" }],
+    ] as const;
+    for (const [troca, esperado] of casos) {
+      const { service, estado } = montar({ solicitacao: ATESTADO, envio: { ...ENVIO_LIVRE, ...troca } });
+      await assert.rejects(service.enviarAtestado(DATAS, PDF, DONO), esperado);
+      assert.equal(estado.gravou, false, esperado.codigo);
+    }
+    await montar({ solicitacao: ATESTADO, envio: { ...ENVIO_LIVRE, enviosRecentes: 4 } }).service.enviarAtestado(DATAS, PDF, DONO);
+  });
+});
+
+describe("atestados: responder e baixar", () => {
+  const aprovar = (lancamento?: string) => ({ aprovada: true, ...(lancamento ? { lancamento } : {}) });
+
+  it("a aprovação diz como lançar; nas férias, esse campo é recusado", async () => {
+    const atestado = montar({ solicitacao: ATESTADO, diasDeFalta: 3 });
+    await assert.rejects(atestado.service.responder("1", aprovar(), RH), { status: 400, codigo: "LANCAMENTO_OBRIGATORIO" });
+    await assert.rejects(atestado.service.responder("1", aprovar("FERIAS"), RH), { status: 400, message: "Escolha faltas ou afastamento." });
+    await assert.rejects(montar().service.responder("1", aprovar("FALTAS"), RH), { status: 400, codigo: "LANCAMENTO_INVALIDO" });
+    assert.equal(atestado.estado.gravou, false);
+    for (const lancamento of ["FALTAS", "AFASTAMENTO"]) await atestado.service.responder("1", aprovar(lancamento), RH);
+  });
+
+  it("falta nas datas não impede; férias ou afastamento, sim", async () => {
+    for (const lancamento of ["FALTAS", "AFASTAMENTO"]) {
+      const comFalta = montar({ solicitacao: ATESTADO, conferencia: { ...LIVRE, temFalta: true } });
+      await comFalta.service.responder("1", aprovar(lancamento), RH);
+      const ocupado = montar({ solicitacao: ATESTADO, diasDeFalta: 3, conferencia: { ...LIVRE, sobrepoe: true } });
+      await assert.rejects(ocupado.service.responder("1", aprovar(lancamento), RH), { status: 409, codigo: "AUSENCIA_SOBREPOSTA" });
+      assert.equal(ocupado.estado.gravou, false);
+    }
+  });
+
+  it("sem dia de trabalho nas datas, só cabe afastamento", async () => {
+    const { service } = montar({ solicitacao: ATESTADO });
+    await assert.rejects(service.responder("1", aprovar("FALTAS"), RH), { status: 409, codigo: "SEM_DIA_DE_TRABALHO" });
+    await service.responder("1", aprovar("AFASTAMENTO"), RH);
+  });
+
+  it("ninguém responde ao próprio atestado; o de quem foi desativado só pode ser recusado", async () => {
+    const { service } = montar({ solicitacao: { ...ATESTADO, colaboradorAtivo: false }, diasDeFalta: 3 });
+    await assert.rejects(service.responder("1", aprovar("FALTAS"), DONO), { status: 409, codigo: "PROPRIO_PEDIDO" });
+    await assert.rejects(service.responder("1", aprovar("FALTAS"), RH), { status: 409, codigo: "COLABORADOR_INATIVO" });
+    await service.responder("1", { aprovada: false, motivo: "Ilegível" }, RH);
+  });
+
+  it("a equipe vê a sugestão e os avisos só enquanto está aberto, e nunca o saldo de férias", async () => {
+    const noPeriodo = { faltas: 1, diasComPonto: 0, ausencia: false };
+    const [aberto] = await montar({ solicitacao: { ...ATESTADO, noPeriodo } }).service.listar({}, RH);
+    assert.deepEqual([aberto!.saldo, aberto!.sugestao, aberto!.avisos.length], [null, "FALTAS", 2]); // atraso e falta
+    const [fechado] = await montar({ solicitacao: { ...ATESTADO, status: "APROVADA", lancamento: "FALTAS" } }).service.listar({}, RH);
+    assert.deepEqual([fechado!.sugestao, fechado!.avisos, fechado!.lancamento], [null, [], "FALTAS"]);
+  });
+
+  it("baixam o arquivo a própria pessoa, ADMIN e RH; para os outros, ele não existe", async () => {
+    const { service } = montar({ solicitacao: ATESTADO });
+    const casos = [[DONO, "FUNCIONARIO"], [RH, "ADMIN"], [RH, "RH"]] as const;
+    for (const [id, perfil] of casos) assert.equal((await service.baixarArquivo("1", { id, perfil })).nomeArquivo, "atestado.pdf");
+    for (const perfil of ["GESTOR", "FINANCEIRO", "FUNCIONARIO"] as const) {
+      await assert.rejects(service.baixarArquivo("1", { id: 99, perfil }), { status: 404, codigo: "ARQUIVO_NAO_ENCONTRADO" });
+    }
   });
 });

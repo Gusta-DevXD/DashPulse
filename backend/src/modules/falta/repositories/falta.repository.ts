@@ -1,17 +1,11 @@
 import type { PoolClient } from "pg";
 import { excluirAnexos, moverAnexos } from "../../../shared/database/anexos.js";
 import { registrarAuditoria } from "../../../shared/database/auditoria.js";
+import { SELECT_FALTA as SELECT } from "../../../shared/database/faltas.js";
 import { pool } from "../../../shared/database/pool.js";
 import { emTransacao } from "../../../shared/database/transacao.js";
 import type { FaltaInput } from "../dto/falta.dto.js";
 import type { ConferenciaFalta, Falta, FiltroFalta, IFaltaRepository, ValidarFalta } from "../interfaces/falta.interfaces.js";
-
-// A data sai como texto, lida em UTC, como nos outros módulos
-const SELECT = `
-  SELECT f.id, f."colaboradorId", c.nome AS "colaboradorNome",
-         to_char(f.data AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS data,
-         f.justificada, f.motivo
-  FROM "Falta" f JOIN "Colaborador" c ON c.id = f."colaboradorId"`;
 
 // Valores de $1 a $4, na ordem usada no INSERT e no UPDATE
 const valores = (d: FaltaInput) => [d.colaboradorId, d.data, d.justificada, d.motivo];

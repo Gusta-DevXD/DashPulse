@@ -1,9 +1,8 @@
-import { COLUNAS_ANEXO, excluirAnexos } from "../../../shared/database/anexos.js";
-import { registrarAuditoria } from "../../../shared/database/auditoria.js";
+import { COLUNAS_ANEXO, excluirAnexos, gravarAnexo, lerAnexo } from "../../../shared/database/anexos.js";
 import { pool } from "../../../shared/database/pool.js";
 import { emTransacao } from "../../../shared/database/transacao.js";
 import type { Destino } from "../dto/anexo.dto.js";
-import type { Anexo, ArquivoAnexo, IAnexoRepository, NovoAnexo, ValidarAnexo } from "../interfaces/anexo.interfaces.js";
+import type { Anexo, ArquivoAnexo, IAnexoRepository, NovoAnexo, ValidarAnexo, ValidarExclusao } from "../interfaces/anexo.interfaces.js";
 
 type Entidade = Destino["entidade"]; // lista fechada: o texto do SQL nunca vem do cliente
 
@@ -15,18 +14,34 @@ const TRAVAR: Record<Entidade, string> = {
   Exame: `SELECT "colaboradorId" FROM "Exame" WHERE id = $1 FOR NO KEY UPDATE`,
 };
 
-// Os anexos de cada registro. Sem falta nem exame, é documento do próprio colaborador
+// Os anexos de cada registro. Sem falta, exame nem solicitação, é documento do próprio colaborador
 const DO_DESTINO: Record<Entidade, string> = {
-  Colaborador: `"colaboradorId" = $1 AND "faltaId" IS NULL AND "exameId" IS NULL`,
+  Colaborador: `"colaboradorId" = $1 AND "faltaId" IS NULL AND "exameId" IS NULL AND "solicitacaoId" IS NULL`,
   Falta: `"faltaId" = $1`,
   Exame: `"exameId" = $1`,
+};
+
+// Na falta aparece também o atestado que a justificou, enviado pela própria pessoa (RF43).
+// Ele é um só para todos os dias, então é achado pelas datas, e não conta no limite da falta
+const LISTAR: Record<Entidade, string> = {
+  ...DO_DESTINO,
+  Falta: `"faltaId" = $1 OR "solicitacaoId" IN (
+    SELECT s.id FROM "Solicitacao" s JOIN "Falta" f ON f."colaboradorId" = s."colaboradorId"
+    WHERE f.id = $1 AND s.status = 'APROVADA' AND s.lancamento = 'FALTAS' AND f.data BETWEEN s.inicio AND s.fim)`,
+};
+
+// A coluna que liga o anexo novo ao registro
+const REGISTRO: Record<Entidade, (id: number) => { faltaId?: number; exameId?: number }> = {
+  Colaborador: () => ({}),
+  Falta: (id) => ({ faltaId: id }),
+  Exame: (id) => ({ exameId: id }),
 };
 
 // Os valores vão sempre em $1, $2..., nunca colados no SQL
 export class AnexoRepository implements IAnexoRepository {
   async listar({ entidade, id }: Destino): Promise<Anexo[]> {
     const { rows } = await pool.query<Anexo>(
-      `SELECT ${COLUNAS_ANEXO} FROM "Anexo" WHERE ${DO_DESTINO[entidade]} ORDER BY "enviadoEm" DESC, id DESC`,
+      `SELECT ${COLUNAS_ANEXO} FROM "Anexo" WHERE ${LISTAR[entidade]} ORDER BY "enviadoEm" DESC, id DESC`,
       [id],
     );
     return rows;
@@ -39,38 +54,23 @@ export class AnexoRepository implements IAnexoRepository {
         `SELECT count(*)::int AS quantidade FROM "Anexo" WHERE ${DO_DESTINO[destino.entidade]}`,
         [destino.id],
       );
-      const colaboradorId = dono.rows[0]?.colaboradorId ?? null;
-      validar({ colaboradorId, quantidade: total.rows[0]!.quantidade });
+      validar({ colaboradorId: dono.rows[0]?.colaboradorId ?? null, quantidade: total.rows[0]!.quantidade });
 
-      const { rows } = await client.query<Anexo>(
-        `INSERT INTO "Anexo" ("colaboradorId", "faltaId", "exameId", tipo, "nomeArquivo", formato, tamanho, hash, conteudo, "enviadoPorId")
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING ${COLUNAS_ANEXO}`,
-        [
-          colaboradorId,
-          destino.entidade === "Falta" ? destino.id : null,
-          destino.entidade === "Exame" ? destino.id : null,
-          anexo.tipo, anexo.nomeArquivo, anexo.formato, anexo.tamanho, anexo.hash, anexo.conteudo, usuarioId,
-        ],
-      );
-      const criado = rows[0]!; // o INSERT que não falha sempre devolve a linha
-      const { nomeArquivo, tipo, tamanho, hash } = criado;
-      await registrarAuditoria(client, {
-        usuarioId, acao: "CRIAR", entidade: "Anexo", entidadeId: criado.id, detalhes: { nomeArquivo, tipo, tamanho, hash },
-      });
-      return criado;
+      const { colaboradorId } = dono.rows[0]!; // o validar já recusou o registro que não existe
+      return gravarAnexo(client, { colaboradorId, ...REGISTRO[destino.entidade](destino.id) }, anexo, usuarioId);
     });
   }
 
-  async baixar(id: number, usuarioId: number): Promise<ArquivoAnexo | null> {
-    const { rows } = await pool.query<ArquivoAnexo>(`SELECT "nomeArquivo", formato, conteudo FROM "Anexo" WHERE id = $1`, [id]);
-    const arquivo = rows[0];
-    if (!arquivo) return null;
-    // Quem abriu um dado de saúde fica registrado (LGPD). Se a auditoria falhar, o arquivo não sai
-    await registrarAuditoria(pool, { usuarioId, acao: "BAIXAR", entidade: "Anexo", entidadeId: id });
-    return arquivo;
+  baixar(id: number, usuarioId: number): Promise<ArquivoAnexo | null> {
+    return lerAnexo(id, usuarioId);
   }
 
-  async excluir(id: number, usuarioId: number): Promise<boolean> {
-    return emTransacao(async (client) => (await excluirAnexos(client, "id", id, usuarioId)) > 0);
+  async excluir(id: number, usuarioId: number, validar: ValidarExclusao): Promise<boolean> {
+    return emTransacao(async (client) => {
+      const { rows } = await client.query<Pick<Anexo, "solicitacaoId">>(`SELECT "solicitacaoId" FROM "Anexo" WHERE id = $1 FOR UPDATE`, [id]);
+      if (!rows[0]) return false;
+      validar(rows[0]);
+      return (await excluirAnexos(client, "id", id, usuarioId)) > 0;
+    });
   }
 }

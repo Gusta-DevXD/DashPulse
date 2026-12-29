@@ -1,10 +1,14 @@
 import { z } from "zod";
-import { hojeNoBrasil, somarAnos } from "../../../shared/regras/datas.js";
+import { LANCAMENTOS } from "../../../shared/regras/atestados.js";
+import { diasEntre, hojeNoBrasil, somarAnos, somarDias } from "../../../shared/regras/datas.js";
 import { data } from "../../../shared/validation/data.js";
 import { semCaractereNulo, semControleExcetoQuebra, TEM_CARACTERE_VISIVEL } from "../../../shared/validation/texto.js";
 
 // Iguais ao enum StatusSolicitacao do schema.prisma
 export const STATUS_SOLICITACAO = ["ABERTA", "APROVADA", "RECUSADA", "CANCELADA"] as const;
+
+// Iguais ao enum TipoSolicitacao do schema.prisma
+export type TipoSolicitacao = "FERIAS" | "ATESTADO";
 
 // Texto livre de até 500 caracteres. "campo" começa a mensagem: "O motivo", "A observação"
 const texto = (campo: string, erro: string) =>
@@ -32,12 +36,31 @@ export const PedidoSchema = z
 
 export type PedidoInput = z.infer<typeof PedidoSchema>;
 
-// { aprovada: true } ou { aprovada: false, motivo }: quem recusa precisa explicar
+// As datas do atestado, que vêm na URL porque o corpo é o arquivo. Os limites pegam erro de digitação
+const MAXIMO_DE_ATRASO = 90;
+const MAXIMO_DE_DIAS = 180;
+export const AtestadoSchema = z
+  .object({
+    inicio: data("o primeiro dia do atestado")
+      .refine((valor) => valor <= hojeNoBrasil(), "O atestado não pode começar depois de hoje.")
+      .refine(
+        (valor) => valor >= somarDias(hojeNoBrasil(), -MAXIMO_DE_ATRASO),
+        `O atestado começou há mais de ${MAXIMO_DE_ATRASO} dias. Fale com o RH.`,
+      ),
+    fim: data("o último dia do atestado"),
+  })
+  .refine((p) => p.fim >= p.inicio, "O último dia não pode ser antes do primeiro.")
+  .refine((p) => diasEntre(p.inicio, p.fim) <= MAXIMO_DE_DIAS, `O atestado pode ter até ${MAXIMO_DE_DIAS} dias. Fale com o RH.`);
+
+export type AtestadoInput = z.infer<typeof AtestadoSchema>;
+
+// { aprovada: true } ou { aprovada: false, motivo }: quem recusa precisa explicar.
+// No atestado, a aprovação diz como lançar: { aprovada: true, lancamento: "FALTAS" }
 const SEM_MOTIVO = "Informe o motivo da recusa.";
 export const RespostaSchema = z.discriminatedUnion(
   "aprovada",
   [
-    z.object({ aprovada: z.literal(true) }),
+    z.object({ aprovada: z.literal(true), lancamento: z.enum(LANCAMENTOS, "Escolha faltas ou afastamento.").optional() }),
     z.object({ aprovada: z.literal(false), motivo: texto("O motivo", SEM_MOTIVO).regex(TEM_CARACTERE_VISIVEL, SEM_MOTIVO) }),
   ],
   "Diga se o pedido foi aprovado ou recusado.",
