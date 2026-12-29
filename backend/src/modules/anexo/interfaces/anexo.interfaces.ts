@@ -1,4 +1,5 @@
-import type { Destino, Formato, TipoAnexo } from "../dto/anexo.dto.js";
+import type { ArquivoConferido, ArquivoRecebido, Formato } from "../../../shared/arquivos/conferir-arquivo.js";
+import type { Destino, TipoAnexo } from "../dto/anexo.dto.js";
 
 // Anexo como sai nas listas e na auditoria: tudo, menos o conteúdo
 export interface Anexo {
@@ -16,13 +17,10 @@ export interface Anexo {
 }
 
 // O arquivo já conferido, pronto para gravar
-export type NovoAnexo = Pick<Anexo, "tipo" | "nomeArquivo" | "formato" | "tamanho" | "hash"> & { conteudo: Buffer };
+export type NovoAnexo = ArquivoConferido & { tipo: TipoAnexo };
 
 // O que vai no download
-export type ArquivoAnexo = Pick<Anexo, "nomeArquivo" | "formato"> & { conteudo: Buffer };
-
-// O que a requisição trouxe, sem validar
-export type ArquivoRecebido = { corpo: unknown; formato: string | undefined; nome: string | undefined };
+export type ArquivoAnexo = Pick<ArquivoConferido, "nomeArquivo" | "formato" | "conteudo">;
 
 // O que o repository descobre na transação para o service decidir.
 // colaboradorId null: o registro que receberia o anexo não existe

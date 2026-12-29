@@ -1,4 +1,4 @@
-import { COLUNAS_ANEXO, excluirAnexos } from "../../../shared/database/anexos.js";
+import { COLUNAS_ANEXO, excluirAnexos, gravarAnexo } from "../../../shared/database/anexos.js";
 import { registrarAuditoria } from "../../../shared/database/auditoria.js";
 import { pool } from "../../../shared/database/pool.js";
 import { emTransacao } from "../../../shared/database/transacao.js";
@@ -22,6 +22,13 @@ const DO_DESTINO: Record<Entidade, string> = {
   Exame: `"exameId" = $1`,
 };
 
+// A coluna que liga o anexo novo ao registro
+const REGISTRO: Record<Entidade, (id: number) => { faltaId?: number; exameId?: number }> = {
+  Colaborador: () => ({}),
+  Falta: (id) => ({ faltaId: id }),
+  Exame: (id) => ({ exameId: id }),
+};
+
 // Os valores vão sempre em $1, $2..., nunca colados no SQL
 export class AnexoRepository implements IAnexoRepository {
   async listar({ entidade, id }: Destino): Promise<Anexo[]> {
@@ -39,25 +46,10 @@ export class AnexoRepository implements IAnexoRepository {
         `SELECT count(*)::int AS quantidade FROM "Anexo" WHERE ${DO_DESTINO[destino.entidade]}`,
         [destino.id],
       );
-      const colaboradorId = dono.rows[0]?.colaboradorId ?? null;
-      validar({ colaboradorId, quantidade: total.rows[0]!.quantidade });
+      validar({ colaboradorId: dono.rows[0]?.colaboradorId ?? null, quantidade: total.rows[0]!.quantidade });
 
-      const { rows } = await client.query<Anexo>(
-        `INSERT INTO "Anexo" ("colaboradorId", "faltaId", "exameId", tipo, "nomeArquivo", formato, tamanho, hash, conteudo, "enviadoPorId")
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING ${COLUNAS_ANEXO}`,
-        [
-          colaboradorId,
-          destino.entidade === "Falta" ? destino.id : null,
-          destino.entidade === "Exame" ? destino.id : null,
-          anexo.tipo, anexo.nomeArquivo, anexo.formato, anexo.tamanho, anexo.hash, anexo.conteudo, usuarioId,
-        ],
-      );
-      const criado = rows[0]!; // o INSERT que não falha sempre devolve a linha
-      const { nomeArquivo, tipo, tamanho, hash } = criado;
-      await registrarAuditoria(client, {
-        usuarioId, acao: "CRIAR", entidade: "Anexo", entidadeId: criado.id, detalhes: { nomeArquivo, tipo, tamanho, hash },
-      });
-      return criado;
+      const { colaboradorId } = dono.rows[0]!; // o validar já recusou o registro que não existe
+      return gravarAnexo(client, { colaboradorId, ...REGISTRO[destino.entidade](destino.id) }, anexo, usuarioId);
     });
   }
 

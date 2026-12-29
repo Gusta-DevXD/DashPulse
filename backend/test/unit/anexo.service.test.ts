@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { describe, it } from "node:test";
-import { extensaoCombina, formatoDoConteudo, type Destino } from "../../src/modules/anexo/dto/anexo.dto.js";
+import type { Destino } from "../../src/modules/anexo/dto/anexo.dto.js";
 import type { Anexo, ConferenciaAnexo, IAnexoRepository, NovoAnexo } from "../../src/modules/anexo/interfaces/anexo.interfaces.js";
 import { AnexoService } from "../../src/modules/anexo/services/anexo.service.js";
+import { extensaoCombina, formatoDoConteudo } from "../../src/shared/arquivos/conferir-arquivo.js";
 
 const PDF = Buffer.from("%PDF-1.7 teste");
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00]);

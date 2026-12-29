@@ -1,4 +1,5 @@
 import type { PoolClient } from "pg";
+import type { Anexo, NovoAnexo } from "../../modules/anexo/interfaces/anexo.interfaces.js";
 import { registrarAuditoria } from "./auditoria.js";
 
 // Tudo, menos o conteúdo: usado nas listas e na auditoria
@@ -7,8 +8,29 @@ export const COLUNAS_ANEXO = `id, "colaboradorId", "faltaId", "exameId", tipo, "
 // A coluna que liga o anexo à falta ou ao exame. Lista fechada: vai dentro do SQL
 type Dono = "faltaId" | "exameId";
 
-// As duas funções recebem o client da transação que exclui ou edita o registro:
+// As funções recebem o client da transação que grava, exclui ou edita o registro:
 // ou tudo é salvo, ou nada
+
+// De quem é o anexo. Sem falta nem exame, é documento do próprio colaborador
+type DonoDoAnexo = { colaboradorId: number; faltaId?: number; exameId?: number };
+
+// Grava o arquivo já conferido e registra na auditoria, sem o conteúdo
+export async function gravarAnexo(client: PoolClient, dono: DonoDoAnexo, anexo: NovoAnexo, usuarioId: number): Promise<Anexo> {
+  const { rows } = await client.query<Anexo>(
+    `INSERT INTO "Anexo" ("colaboradorId", "faltaId", "exameId", tipo, "nomeArquivo", formato, tamanho, hash, conteudo, "enviadoPorId")
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING ${COLUNAS_ANEXO}`,
+    [
+      dono.colaboradorId, dono.faltaId ?? null, dono.exameId ?? null,
+      anexo.tipo, anexo.nomeArquivo, anexo.formato, anexo.tamanho, anexo.hash, anexo.conteudo, usuarioId,
+    ],
+  );
+  const criado = rows[0]!; // o INSERT que não falha sempre devolve a linha
+  const { nomeArquivo, tipo, tamanho, hash } = criado;
+  await registrarAuditoria(client, {
+    usuarioId, acao: "CRIAR", entidade: "Anexo", entidadeId: criado.id, detalhes: { nomeArquivo, tipo, tamanho, hash },
+  });
+  return criado;
+}
 
 // Tira os anexos da tela e guarda os arquivos em AnexoExcluido, registrando cada um.
 // Roda antes de excluir a falta ou o exame; com "id", é um anexo só. Devolve quantos saíram
