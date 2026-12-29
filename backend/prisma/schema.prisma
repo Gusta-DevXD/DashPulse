@@ -116,29 +116,44 @@ model Ausencia {
   @@index([colaboradorId])
 }
 
+enum TipoSolicitacao {
+    FERIAS
+    ATESTADO
+}
+
+// Como o RH registrou o atestado ao aprovar
+enum LancamentoAtestado {
+    FALTAS      // uma falta justificada por dia de trabalho
+    AFASTAMENTO // um período em Ausencia
+}
+
 enum StatusSolicitacao {
     ABERTA
-    APROVADA  // as férias foram lançadas em Ausencia
+    APROVADA  // as férias, as faltas ou o afastamento foram lançados
     RECUSADA
     CANCELADA // pela própria pessoa, antes da resposta
 }
 
-// Um pedido de férias do próprio colaborador (RF43). Guarda o que foi pedido e a resposta.
-// Quem vale para calendário, saldo e vales é a Ausencia, criada só na aprovação
+// Um pedido de férias ou um atestado do próprio colaborador (RF43). Guarda o que foi enviado
+// e a resposta. Quem vale para calendário, saldo, ponto e vales é a Ausencia ou a Falta,
+// criada só na aprovação
 model Solicitacao {
   id              Int               @id @default(autoincrement())
+  tipo            TipoSolicitacao   @default(FERIAS)
   colaboradorId   Int
   colaborador     Colaborador       @relation(fields: [colaboradorId], references: [id])
   inicio          DateTime
   fim             DateTime          // último dia fora do trabalho (inclusive)
-  observacao      String?
+  observacao      String?           // só nas férias: no atestado ninguém digita dado de saúde
   status          StatusSolicitacao @default(ABERTA)
+  lancamento      LancamentoAtestado? // só no atestado aprovado
   criadaEm        DateTime          @default(now())
   respondidaPorId Int?
   respondidaPor   Usuario?          @relation(fields: [respondidaPorId], references: [id])
   respondidaEm    DateTime?
   motivoRecusa    String?           // obrigatório na recusa (a API é quem exige)
   vistaEm         DateTime?         // quando a pessoa viu a resposta; vazia: ainda é novidade
+  anexos          Anexo[]           // o arquivo do atestado
 }
 
 // Um dia de falta. Guarda a data e o motivo; o comprovante fica em Anexo.
@@ -320,7 +335,7 @@ model EventoParticipante {
   @@index([usuarioId])            // o calendário busca as reuniões de quem está logado
 }
 
-// Que documento é. Na falta é sempre ATESTADO; no exame, ASO (a API define)
+// Que documento é. Na falta e na solicitação é sempre ATESTADO; no exame, ASO (a API define)
 enum TipoAnexo {
     CONTRATO
     DOCUMENTO
@@ -330,10 +345,11 @@ enum TipoAnexo {
 }
 
 // Um arquivo anexado (passo 7). O conteúdo fica no banco: entra no backup e é
-// gravado na mesma transação da auditoria. Só ADMIN e RH acessam (dado de saúde e pessoal).
-// Sem falta nem exame, é documento do próprio colaborador; nunca os dois (a API garante).
-// Sem cascata: a API passa os anexos para AnexoExcluido junto com a falta ou o exame.
-// O Prisma cria sozinho os índices das chaves estrangeiras (colaborador, falta, exame)
+// gravado na mesma transação da auditoria. Só ADMIN e RH acessam (dado de saúde e pessoal),
+// mais a própria pessoa no atestado que ela enviou.
+// Sem falta, exame nem solicitação, é documento do próprio colaborador; nunca mais de um
+// (a API garante). Sem cascata: a API passa os anexos para AnexoExcluido junto com o registro.
+// O Prisma cria sozinho os índices das chaves estrangeiras (colaborador, falta, exame, solicitação)
 model Anexo {
   id            Int         @id @default(autoincrement())
   colaboradorId Int
@@ -342,6 +358,8 @@ model Anexo {
   falta         Falta?      @relation(fields: [faltaId], references: [id])
   exameId       Int?        // ASO do exame
   exame         Exame?      @relation(fields: [exameId], references: [id])
+  solicitacaoId Int?        // atestado enviado pela própria pessoa
+  solicitacao   Solicitacao? @relation(fields: [solicitacaoId], references: [id])
   tipo          TipoAnexo
   nomeArquivo   String      // como veio do computador de quem enviou
   formato       String      // application/pdf, image/jpeg ou image/png
@@ -360,6 +378,7 @@ model AnexoExcluido {
   colaboradorId Int
   faltaId       Int?
   exameId       Int?
+  solicitacaoId Int?
   tipo          TipoAnexo
   nomeArquivo   String
   formato       String

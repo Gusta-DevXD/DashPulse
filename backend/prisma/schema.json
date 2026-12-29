@@ -122,6 +122,19 @@
               }
             ]
           },
+          "LancamentoAtestado": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "FALTAS",
+                "value": "FALTAS"
+              },
+              {
+                "name": "AFASTAMENTO",
+                "value": "AFASTAMENTO"
+              }
+            ]
+          },
           "OrigemMarcacao": {
             "codecId": "pg/text@1",
             "members": [
@@ -267,6 +280,19 @@
               {
                 "name": "DEMISSIONAL",
                 "value": "DEMISSIONAL"
+              }
+            ]
+          },
+          "TipoSolicitacao": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "FERIAS",
+                "value": "FERIAS"
+              },
+              {
+                "name": "ATESTADO",
+                "value": "ATESTADO"
               }
             ]
           }
@@ -457,6 +483,13 @@
                   "kind": "scalar"
                 }
               },
+              "solicitacaoId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "tamanho": {
                 "nullable": false,
                 "type": {
@@ -542,6 +575,22 @@
                   "model": "Falta",
                   "namespace": "public"
                 }
+              },
+              "solicitacao": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "solicitacaoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Solicitacao",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -575,6 +624,9 @@
                 },
                 "nomeArquivo": {
                   "column": "nomeArquivo"
+                },
+                "solicitacaoId": {
+                  "column": "solicitacaoId"
                 },
                 "tamanho": {
                   "column": "tamanho"
@@ -679,6 +731,13 @@
                   "kind": "scalar"
                 }
               },
+              "solicitacaoId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "tamanho": {
                 "nullable": false,
                 "type": {
@@ -738,6 +797,9 @@
                 },
                 "nomeArquivo": {
                   "column": "nomeArquivo"
+                },
+                "solicitacaoId": {
+                  "column": "solicitacaoId"
                 },
                 "tamanho": {
                   "column": "tamanho"
@@ -2772,6 +2834,19 @@
                   }
                 }
               },
+              "lancamento": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "LancamentoAtestado",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
               "motivoRecusa": {
                 "nullable": true,
                 "type": {
@@ -2816,6 +2891,19 @@
                   "plane": "domain"
                 }
               },
+              "tipo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "TipoSolicitacao",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
               "vistaEm": {
                 "nullable": true,
                 "type": {
@@ -2828,6 +2916,21 @@
               }
             },
             "relations": {
+              "anexos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "solicitacaoId"
+                  ]
+                },
+                "to": {
+                  "model": "Anexo",
+                  "namespace": "public"
+                }
+              },
               "colaborador": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -2878,6 +2981,9 @@
                 "inicio": {
                   "column": "inicio"
                 },
+                "lancamento": {
+                  "column": "lancamento"
+                },
                 "motivoRecusa": {
                   "column": "motivoRecusa"
                 },
@@ -2892,6 +2998,9 @@
                 },
                 "status": {
                   "column": "status"
+                },
+                "tipo": {
+                  "column": "tipo"
                 },
                 "vistaEm": {
                   "column": "vistaEm"
@@ -3654,6 +3763,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "solicitacaoId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "tamanho": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -3747,6 +3861,25 @@
                     "namespaceId": "public",
                     "tableName": "Falta"
                   }
+                },
+                {
+                  "index": {
+                    "name": "Anexo_solicitacaoId_idx_d9708c5e"
+                  },
+                  "source": {
+                    "columns": [
+                      "solicitacaoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Anexo"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Solicitacao"
+                  }
                 }
               ],
               "indexes": [
@@ -3780,6 +3913,14 @@
                   ],
                   "name": "Anexo_faltaId_idx_9c635e71",
                   "prefix": "Anexo_faltaId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "solicitacaoId"
+                  ],
+                  "name": "Anexo_solicitacaoId_idx_d9708c5e",
+                  "prefix": "Anexo_solicitacaoId_idx",
                   "unique": false
                 }
               ],
@@ -3868,6 +4009,11 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "solicitacaoId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
                 },
                 "tamanho": {
                   "codecId": "pg/int4@1",
@@ -5533,9 +5679,19 @@
             "Solicitacao": {
               "checks": [
                 {
+                  "expression": "\"lancamento\" IN ('FALTAS', 'AFASTAMENTO')",
+                  "name": "Solicitacao_lancamento_check_270961bd",
+                  "prefix": "Solicitacao_lancamento_check"
+                },
+                {
                   "expression": "\"status\" IN ('ABERTA', 'APROVADA', 'RECUSADA', 'CANCELADA')",
                   "name": "Solicitacao_status_check_ab0d810b",
                   "prefix": "Solicitacao_status_check"
+                },
+                {
+                  "expression": "\"tipo\" IN ('FERIAS', 'ATESTADO')",
+                  "name": "Solicitacao_tipo_check_149d7c7a",
+                  "prefix": "Solicitacao_tipo_check"
                 }
               ],
               "columns": {
@@ -5581,6 +5737,17 @@
                     "precision": 3
                   }
                 },
+                "lancamento": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "LancamentoAtestado",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
                 "motivoRecusa": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -5615,6 +5782,21 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "StatusSolicitacao",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "FERIAS"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TipoSolicitacao",
                     "namespaceId": "public",
                     "plane": "storage"
                   }
@@ -6072,6 +6254,13 @@
                 "MENSAL"
               ]
             },
+            "LancamentoAtestado": {
+              "kind": "valueSet",
+              "values": [
+                "FALTAS",
+                "AFASTAMENTO"
+              ]
+            },
             "OrigemMarcacao": {
               "kind": "valueSet",
               "values": [
@@ -6138,6 +6327,13 @@
                 "MUDANCA_FUNCAO",
                 "DEMISSIONAL"
               ]
+            },
+            "TipoSolicitacao": {
+              "kind": "valueSet",
+              "values": [
+                "FERIAS",
+                "ATESTADO"
+              ]
             }
           }
         },
@@ -6145,7 +6341,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6b8afe7787cedc0fc5cf341aacefbb42b6e135d98edee6f596a5515b6b733914"
+    "storageHash": "dd692b85262b1a774ab885dee48db01086820697ab6e9ff25f22bf05fd2ab352"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

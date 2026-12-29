@@ -1,0 +1,446 @@
+[
+  {
+    "id": "column.public.Anexo.solicitacaoId",
+    "label": "Add column \"solicitacaoId\" to \"Anexo\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "solicitacaoId",
+        "table": "Anexo"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"solicitacaoId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Anexo",
+          "solicitacaoId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"solicitacaoId\" on \"Anexo\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"solicitacaoId\"",
+        "sql": "ALTER TABLE \"public\".\"Anexo\" ADD COLUMN \"solicitacaoId\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"solicitacaoId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Anexo",
+          "solicitacaoId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"solicitacaoId\" on \"Anexo\""
+        }
+      },
+      {
+        "description": "verify column \"solicitacaoId\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Anexo",
+          "solicitacaoId",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.AnexoExcluido.solicitacaoId",
+    "label": "Add column \"solicitacaoId\" to \"AnexoExcluido\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "solicitacaoId",
+        "table": "AnexoExcluido"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"solicitacaoId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AnexoExcluido",
+          "solicitacaoId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"solicitacaoId\" on \"AnexoExcluido\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"solicitacaoId\"",
+        "sql": "ALTER TABLE \"public\".\"AnexoExcluido\" ADD COLUMN \"solicitacaoId\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"solicitacaoId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AnexoExcluido",
+          "solicitacaoId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"solicitacaoId\" on \"AnexoExcluido\""
+        }
+      },
+      {
+        "description": "verify column \"solicitacaoId\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "AnexoExcluido",
+          "solicitacaoId",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Solicitacao.lancamento",
+    "label": "Add column \"lancamento\" to \"Solicitacao\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "lancamento",
+        "table": "Solicitacao"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"lancamento\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Solicitacao",
+          "lancamento"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"lancamento\" on \"Solicitacao\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"lancamento\"",
+        "sql": "ALTER TABLE \"public\".\"Solicitacao\" ADD COLUMN \"lancamento\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"lancamento\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Solicitacao",
+          "lancamento"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"lancamento\" on \"Solicitacao\""
+        }
+      },
+      {
+        "description": "verify column \"lancamento\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Solicitacao",
+          "lancamento",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Solicitacao.tipo",
+    "label": "Add column \"tipo\" to \"Solicitacao\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "tipo",
+        "table": "Solicitacao"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"tipo\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Solicitacao",
+          "tipo"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"tipo\" on \"Solicitacao\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"tipo\"",
+        "sql": "ALTER TABLE \"public\".\"Solicitacao\" ADD COLUMN \"tipo\" text DEFAULT 'FERIAS' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"tipo\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Solicitacao",
+          "tipo"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"tipo\" on \"Solicitacao\""
+        }
+      },
+      {
+        "description": "verify column \"tipo\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Solicitacao",
+          "tipo",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"tipo\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Solicitacao",
+          "tipo",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Solicitacao.Solicitacao_lancamento_check_270961bd",
+    "label": "Add check constraint \"Solicitacao_lancamento_check_270961bd\" on \"Solicitacao\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Solicitacao_lancamento_check_270961bd",
+        "table": "Solicitacao"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Solicitacao_lancamento_check_270961bd\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Solicitacao_lancamento_check_270961bd",
+          "public",
+          "\"public\".\"Solicitacao\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Solicitacao_lancamento_check_270961bd\" on \"Solicitacao\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Solicitacao_lancamento_check_270961bd\"",
+        "sql": "ALTER TABLE \"public\".\"Solicitacao\" ADD CONSTRAINT \"Solicitacao_lancamento_check_270961bd\" CHECK (\"lancamento\" IN ('FALTAS', 'AFASTAMENTO'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Solicitacao_lancamento_check_270961bd\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Solicitacao_lancamento_check_270961bd",
+          "public",
+          "\"public\".\"Solicitacao\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Solicitacao.Solicitacao_tipo_check_149d7c7a",
+    "label": "Add check constraint \"Solicitacao_tipo_check_149d7c7a\" on \"Solicitacao\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Solicitacao_tipo_check_149d7c7a",
+        "table": "Solicitacao"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Solicitacao_tipo_check_149d7c7a\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Solicitacao_tipo_check_149d7c7a",
+          "public",
+          "\"public\".\"Solicitacao\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Solicitacao_tipo_check_149d7c7a\" on \"Solicitacao\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Solicitacao_tipo_check_149d7c7a\"",
+        "sql": "ALTER TABLE \"public\".\"Solicitacao\" ADD CONSTRAINT \"Solicitacao_tipo_check_149d7c7a\" CHECK (\"tipo\" IN ('FERIAS', 'ATESTADO'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Solicitacao_tipo_check_149d7c7a\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Solicitacao_tipo_check_149d7c7a",
+          "public",
+          "\"public\".\"Solicitacao\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Anexo.Anexo_solicitacaoId_idx_d9708c5e",
+    "label": "Create index \"Anexo_solicitacaoId_idx_d9708c5e\" on \"Anexo\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Anexo_solicitacaoId_idx_d9708c5e",
+        "table": "Anexo"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Anexo_solicitacaoId_idx_d9708c5e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Anexo_solicitacaoId_idx_d9708c5e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Anexo_solicitacaoId_idx_d9708c5e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Anexo_solicitacaoId_idx_d9708c5e\"",
+        "sql": "CREATE INDEX \"Anexo_solicitacaoId_idx_d9708c5e\" ON \"public\".\"Anexo\" (\"solicitacaoId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Anexo_solicitacaoId_idx_d9708c5e\" exists on \"Anexo\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Anexo_solicitacaoId_idx_d9708c5e\"",
+          "i",
+          "I",
+          "\"public\".\"Anexo\"",
+          "btree",
+          "[\"solicitacaoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Anexo.Anexo_solicitacaoId_fkey",
+    "label": "Add foreign key \"Anexo_solicitacaoId_fkey\" on \"Anexo\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Anexo_solicitacaoId_fkey",
+        "table": "Anexo"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Anexo_solicitacaoId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Anexo_solicitacaoId_fkey",
+          "public",
+          "\"public\".\"Anexo\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Anexo_solicitacaoId_fkey\" on \"Anexo\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Anexo_solicitacaoId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Anexo\"\nADD CONSTRAINT \"Anexo_solicitacaoId_fkey\"\nFOREIGN KEY (\"solicitacaoId\")\nREFERENCES \"public\".\"Solicitacao\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Anexo_solicitacaoId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Anexo_solicitacaoId_fkey",
+          "public",
+          "\"public\".\"Anexo\"",
+          "f",
+          "[\"solicitacaoId\"]",
+          "\"public\".\"Solicitacao\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]
