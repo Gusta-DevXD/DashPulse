@@ -1,8 +1,9 @@
-import { useRef, useState, type SubmitEvent } from 'react'
+import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { Link, useLocation } from 'react-router'
-import { ApiError, entrar, type Usuario } from '../api/api'
+import { ApiError, entrar, type EtapaCodigo, type Usuario } from '../api/api'
 import Aviso from '../components/Aviso'
 import CampoSenha from '../components/CampoSenha'
+import CodigoLogin from '../components/CodigoLogin'
 import TelaPublica from '../components/TelaPublica'
 import { BOTAO, CAMPO, ERRO, FOCO } from '../estilos'
 
@@ -21,13 +22,23 @@ function validar(email: string, senha: string): Erros {
 export default function Login({ aoEntrar }: { aoEntrar: (usuario: Usuario) => void }) {
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
+  // Preenchida quando a senha está certa e falta o código do e-mail
+  const [etapa, setEtapa] = useState<EtapaCodigo>()
+  // Quem volta da etapa do código, com o motivo se foi a API que a encerrou
+  const [volta, setVolta] = useState<{ mensagem?: string | undefined }>()
   // Aviso deixado pela tela de criar a senha
-  const aviso: string | undefined = useLocation().state?.aviso
+  const avisoDaSenha: string | undefined = useLocation().state?.aviso
+  const aviso = volta ? volta.mensagem : avisoDaSenha
   const [erros, setErros] = useState<Erros>({})
   const [erroGeral, setErroGeral] = useState('')
   const [enviando, setEnviando] = useState(false)
   const campoEmail = useRef<HTMLInputElement>(null)
   const campoSenha = useRef<HTMLInputElement>(null)
+
+  // Ao voltar, falta digitar a senha. Se há um aviso, é ele que recebe o foco
+  useEffect(() => {
+    if (volta && !volta.mensagem) campoSenha.current?.focus()
+  }, [volta])
 
   async function enviar(evento: SubmitEvent<HTMLFormElement>) {
     evento.preventDefault()
@@ -42,12 +53,30 @@ export default function Login({ aoEntrar }: { aoEntrar: (usuario: Usuario) => vo
 
     setEnviando(true)
     try {
-      aoEntrar(await entrar(email.trim(), senha))
+      const resposta = await entrar(email.trim(), senha)
+      if (!('etapa' in resposta)) return aoEntrar(resposta)
+      // A senha já foi conferida: não precisa continuar na memória da tela
+      setSenha('')
+      setEtapa(resposta)
     } catch (erro) {
       // As mensagens de 401, 429 e servidor fora já vêm prontas no ApiError
       setErroGeral(erro instanceof ApiError ? erro.message : 'Não foi possível entrar. Tente novamente.')
-      setEnviando(false)
     }
+    setEnviando(false)
+  }
+
+  if (etapa) {
+    return (
+      <CodigoLogin
+        email={email.trim()}
+        etapa={etapa}
+        aoEntrar={aoEntrar}
+        aoVoltar={(mensagem) => {
+          setEtapa(undefined)
+          setVolta({ mensagem })
+        }}
+      />
+    )
   }
 
   return (

@@ -8,7 +8,7 @@ Sistema web de gestão de **RH e financeiro** para empresas, com acesso por perf
 
 ## O que já funciona
 
-- **Acesso:** login, sessão com renovação, cinco perfis (Admin, RH, Financeiro, Gestor e Funcionário) e registro de auditoria.
+- **Acesso:** login com código por e-mail (obrigatório para Admin, RH e Financeiro), sessão com renovação, cinco perfis (Admin, RH, Financeiro, Gestor e Funcionário) e registro de auditoria.
 - **Usuários:** convite e redefinição de senha por e-mail, troca de senha e histórico de acessos.
 - **Colaboradores:** cadastro, importação de planilha (CSV), busca, edição, ativação e desativação.
 - **Cargos:** cadastro com salário de referência e carga horária, e histórico de alterações (só Admin e RH).
@@ -76,7 +76,7 @@ npm install
 npm run dev                     # http://localhost:5173
 ```
 
-Entre com `admin@empresa.com` / `123456` (só existe em banco local). Sem SMTP configurado, os e-mails de convite e de senha aparecem no terminal da API.
+Entre com `admin@empresa.com` / `123456` (só existe em banco local). O login pede um código. Sem SMTP configurado, ele aparece no terminal da API, como os e-mails de convite e de senha.
 
 ## Testes
 
@@ -107,6 +107,8 @@ docker run -d --name dashpulse --restart unless-stopped --env-file producao.env 
 docker exec dashpulse npm run -s admin:criar:dist -- pessoa@empresa.com   # primeiro admin
 ```
 
+O login do admin pede um código por e-mail. Se o envio falhar, `admin:codigo:dist` mostra o código no terminal ([READMEsegundofator.md](docs/READMEsegundofator.md)).
+
 O `producao.env` fica fora do repositório, com os valores **sem aspas**:
 
 - Obrigatórias: `DATABASE_URL`, `JWT_SECRET`, `APP_URL` (com `https`), `SMTP_HOST` e `EMAIL_REMETENTE`.
@@ -130,6 +132,7 @@ O `backup.env`, também fora do repositório, tem a `DATABASE_URL` e a `BACKUP_S
 ## Problemas comuns
 
 - **Login responde 401 sem motivo:** veja se não há outro PostgreSQL na porta 5432 (comum no Windows).
+- **O código do login não chega:** confira o spam. Em desenvolvimento, sem SMTP, ele sai no terminal da API.
 - **A API não sobe:** a mensagem "Variáveis de ambiente inválidas" diz o que corrigir no `.env`.
 - **A sessão cai ao recarregar:** o cookie exige HTTPS fora do `localhost`.
 
@@ -139,6 +142,7 @@ O `backup.env`, também fora do repositório, tem a `DATABASE_URL` e a `BACKUP_S
 |---|---|
 | Requisitos e roteiro | [readmeDashPulse.md](docs/readmeDashPulse.md) |
 | Login e sessão | [READMELogin.md](docs/READMELogin.md) |
+| Segundo fator no login | [READMEsegundofator.md](docs/READMEsegundofator.md) |
 | Perfis e proteção de rotas | [READMEmiddleware.md](docs/READMEmiddleware.md) |
 | Usuários e senhas | [READMEusuario.md](docs/READMEusuario.md) |
 | API de cargos | [READMEcargo.md](docs/READMEcargo.md) |
@@ -152,6 +156,7 @@ O `backup.env`, também fora do repositório, tem a `DATABASE_URL` e a `BACKUP_S
 | Tela inicial, calendário e reuniões | [READMEcalendario.md](docs/READMEcalendario.md) |
 | Vales | [READMEvales.md](docs/READMEvales.md) |
 | Acesso do funcionário | [READMEfuncionario.md](docs/READMEfuncionario.md) |
+| Solicitações de férias | [READMEsolicitacao.md](docs/READMEsolicitacao.md) |
 | Backup e restauração | [READMEbackup.md](docs/READMEbackup.md) |
 | Ambiente de teste (Vercel + Supabase) | [READMEvercel.md](docs/READMEvercel.md) |
 

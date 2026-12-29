@@ -10,7 +10,7 @@ No terminal do servidor, dentro de `backend/`:
 npm run admin:criar -- pessoa@empresa.com
 ```
 
-O comando imprime o link para criar a senha, sem precisar de SMTP.
+O comando imprime o link para criar a senha, sem precisar de SMTP. Já o login pede um código por e-mail: se o envio não funcionar, use o `admin:codigo` ([READMEsegundofator.md](READMEsegundofator.md)).
 
 | Situação do e-mail | O que o comando faz |
 |---|---|
@@ -28,7 +28,7 @@ Convite, redefinição e primeiro administrador usam o mesmo mecanismo.
 - O banco guarda só o hash do token (`TokenSenha`).
 - Vale uma vez. Um link novo invalida o anterior.
 - Validade: 48 horas para quem ainda não tem senha, 1 hora para quem já tem, também no "esqueci a senha".
-- Definir a senha encerra todas as sessões do usuário.
+- Definir a senha encerra todas as sessões do usuário e esquece os aparelhos lembrados.
 
 ## Regras da senha
 
@@ -40,7 +40,7 @@ De 8 caracteres a 72 bytes (limite do bcrypt). Senhas fáceis de adivinhar são 
 |---|---|---|
 | `POST /api/auth/esqueci-senha` `{ email }` | Pública | 200 sempre igual, exista o e-mail ou não. Usuário desativado não recebe |
 | `POST /api/auth/definir-senha` `{ token, novaSenha }` | Pública, pelo link | 204; 400 para link inválido ou vencido |
-| `POST /api/auth/senha` `{ senhaAtual, novaSenha }` | Logado | 200 com sessão nova; as outras caem |
+| `POST /api/auth/senha` `{ senhaAtual, novaSenha }` | Logado | 200 com sessão nova; as outras caem, e os aparelhos lembrados são esquecidos |
 
 Limites a cada 15 minutos: `esqueci-senha`, 3 pedidos por conta e 10 por IP; `definir-senha`, 10 falhas por IP; `senha`, 5 falhas por usuário.
 
@@ -58,7 +58,7 @@ Todas exigem o perfil `ADMIN`.
 | `PUT /api/usuarios/:id` | Substitui e-mail, perfil e colaborador ligado |
 | `PATCH /api/usuarios/:id/status` `{ ativo }` | Ativa ou desativa |
 | `POST /api/usuarios/:id/convite` | Envia um link novo (convite ou redefinição) |
-| `GET /api/usuarios/:id/acessos` | Entradas, falhas, saídas e sessões encerradas por segurança |
+| `GET /api/usuarios/:id/acessos` | Entradas, falhas (senha ou código), saídas e sessões encerradas por segurança |
 
 Corpo de `POST` e `PUT`: `{ "email", "perfil", "colaboradorId" }`. O `colaboradorId` é opcional.
 
@@ -71,7 +71,8 @@ Erros: 400 (dados inválidos ou colaborador inexistente), 401, 403, 404, 409 (e-
 - Não há exclusão, só desativação.
 - Desativar um colaborador também desativa o usuário ligado a ele (`READMEcolaborador.md`).
 - O administrador não desativa nem rebaixa a si mesmo, e sempre resta um administrador ativo.
-- Mudar e-mail ou perfil encerra as sessões; desativar também.
+- Mudar e-mail ou perfil encerra as sessões e esquece os aparelhos lembrados; desativar também.
+- O e-mail recebe o código do login. Num ADMIN, RH ou FINANCEIRO, um endereço errado impede a pessoa de entrar.
 - Mudar o e-mail ou desativar invalida o link pendente.
 - Criação, edição, ativação e envio de link vão para a auditoria, sem senha nem token.
 

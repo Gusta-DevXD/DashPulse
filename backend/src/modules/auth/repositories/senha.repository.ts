@@ -1,6 +1,7 @@
 import { registrarAuditoria } from "../../../shared/database/auditoria.js";
 import { pool } from "../../../shared/database/pool.js";
 import { emTransacao } from "../../../shared/database/transacao.js";
+import { esquecerAparelhos } from "../../../shared/database/usuarios.js";
 import type { ISenhaRepository, UsuarioComSenha } from "../interfaces/auth.interfaces.js";
 
 const SELECIONAR = `SELECT id, email, "senhaHash", perfil, ativo, "versaoSessao" FROM "Usuario"`;
@@ -61,6 +62,7 @@ export class SenhaRepository implements ISenhaRepository {
         `UPDATE "Usuario" SET "senhaHash" = $2, "versaoSessao" = "versaoSessao" + 1 WHERE id = $1`,
         [usuarioId, senhaHash],
       );
+      await esquecerAparelhos(client, usuarioId);
       await registrarAuditoria(client, { usuarioId, acao: "DEFINIR_SENHA", entidade: "Usuario", entidadeId: usuarioId, detalhes: { ip } });
       return true;
     });
@@ -79,6 +81,7 @@ export class SenhaRepository implements ISenhaRepository {
 
       // Um link pedido antes não pode desfazer a troca
       await client.query(`DELETE FROM "TokenSenha" WHERE "usuarioId" = $1`, [usuarioId]);
+      await esquecerAparelhos(client, usuarioId);
       await registrarAuditoria(client, { usuarioId, acao: "TROCAR_SENHA", entidade: "Usuario", entidadeId: usuarioId, detalhes: { ip } });
       return nova;
     });

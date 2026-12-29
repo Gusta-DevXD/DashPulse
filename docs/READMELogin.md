@@ -151,6 +151,12 @@ A falha não apaga o cookie: numa renovação simultânea, o `401` de uma aba ap
 
 ---
 
+### Etapa 7 — Código por e-mail
+
+Para ADMIN, RH e FINANCEIRO, e para quem ligar a opção, a senha certa ainda não abre a sessão: falta o código enviado por e-mail. Regras, rotas e limites estão em [READMEsegundofator.md](READMEsegundofator.md).
+
+---
+
 ## Estrutura de Pastas
 
 ```
@@ -162,10 +168,12 @@ backend/src/modules/auth/
 ├── providers/refresh-token.provider.ts  # Gera o refresh token e o hash (Etapa 6)
 ├── repositories/usuario.repository.ts  # Acesso a dados via pg (Etapa 5)
 ├── repositories/sessao.repository.ts   # Sessões de refresh (Etapa 6)
+├── repositories/segundo-fator.repository.ts  # Códigos e aparelhos lembrados (Etapa 7)
 ├── services/auth.service.ts   # Orquestração do login e da renovação
+├── services/segundo-fator.service.ts  # Código por e-mail (Etapa 7)
 ├── controllers/auth.controller.ts  # Camada HTTP
 ├── middlewares/               # autenticar e autorizar
-└── routes/auth.routes.ts      # login, refresh, me e logout
+└── routes/auth.routes.ts      # login, código, refresh, me, logout e senhas
 
 backend/src/
 ├── config/env.ts                       # Validação das variáveis de ambiente
@@ -229,13 +237,18 @@ Arquivos modificados:
 5. Verifica se o usuário está ativo
    └── Só depois da senha correta
 
-6. Abre a sessão (SessaoRepository)
+6. Confere se a conta pede o código (SegundoFatorService)
+   └── Pede, e o aparelho não está lembrado: envia o código e responde 200 com
+       { etapa: "CODIGO", desafio, enviado }. Os passos 7 a 9 só ocorrem no
+       POST /api/auth/login/codigo, com o código certo
+
+7. Abre a sessão (SessaoRepository)
    └── Gera o refresh token e grava só o hash
 
-7. Gera token JWT (TokenProvider + jsonwebtoken)
+8. Gera token JWT (TokenProvider + jsonwebtoken)
    └── sign({ id, email, perfil, v }, JWT_SECRET, { expiresIn: "15m" })
 
-8. Resposta HTTP 200
+9. Resposta HTTP 200
    └── { ok: true, data: { accessToken, usuario: { id, email, perfil } } }
    └── Set-Cookie: refreshToken
 ```
@@ -259,6 +272,7 @@ Arquivos modificados:
 - Validação das variáveis de ambiente e tratamento global de erros
 - Middlewares `autenticar` e `autorizar`, e a rota protegida `GET /api/auth/me`
 - Sessão com refresh token e `POST /api/auth/refresh` (RF02)
+- Código por e-mail na segunda etapa do login (RF45)
 
 ---
 
@@ -271,6 +285,7 @@ Arquivos modificados:
 | Criação do usuário Admin (seed) | ✅ **Feito** | `npm run prisma:seed` cria usuário automaticamente |
 | Registro de LogAuditoria no login | ✅ **Feito** | `LOGIN`, `LOGIN_FALHOU` (só e-mail existente), `LOGOUT` e `TOKEN_REUTILIZADO`, com o IP |
 | Sessão com refresh token | ✅ **Feito** | Etapa 6 |
+| Segundo fator no login | ✅ **Feito** | Etapa 7 |
 | Trocar `pg` por `@prisma/client` v8 | ⏳ Aguardando | Prisma 8 RC não publica client v8; migração quando estiver estável |
 
 ---
@@ -352,18 +367,20 @@ npm run start:dev
 | 3 | Login - Senha errada | `POST` | `http://localhost:3333/api/auth/login` | `{"email":"admin@empresa.com","senha":"errada"}` |
 | 4 | Login - Usuário inexistente | `POST` | `http://localhost:3333/api/auth/login` | `{"email":"naoexiste@x.com","senha":"123456"}` |
 | 5 | Login - Dados inválidos | `POST` | `http://localhost:3333/api/auth/login` | `{"email":"invalido","senha":"123"}` |
-| 6 | Usuário logado | `GET` | `http://localhost:3333/api/auth/me` | *(vazio, com `Authorization: Bearer <accessToken>`)* |
+| 6 | **Login - Código** | `POST` | `http://localhost:3333/api/auth/login/codigo` | `{"desafio":"<do teste 2>","codigo":"<do terminal da API>"}` |
+| 7 | Usuário logado | `GET` | `http://localhost:3333/api/auth/me` | *(vazio, com `Authorization: Bearer <accessToken>`)* |
 
 **Respostas esperadas:**
 
 | Teste | Status | Resposta (resumo) |
 |-------|--------|-------------------|
 | 1 | `200` | `{ "ok": true }` |
-| 2 | `200` | `{ "ok": true, "data": { "accessToken": "...", "usuario": { "id": 1, "email": "admin@empresa.com", "perfil": "ADMIN" } } }` |
+| 2 | `200` | `{ "ok": true, "data": { "etapa": "CODIGO", "desafio": "...", "enviado": true } }` |
 | 3 | `401` | `{ "ok": false, "error": "E-mail ou senha inválidos." }` |
 | 4 | `401` | `{ "ok": false, "error": "E-mail ou senha inválidos." }` |
 | 5 | `400` | `{ "ok": false, "error": "Dados de entrada inválidos." }` |
-| 6 | `200` | `{ "ok": true, "data": { "id": 1, "email": "admin@empresa.com", "perfil": "ADMIN" } }` |
+| 6 | `200` | `{ "ok": true, "data": { "accessToken": "...", "usuario": { "id": 1, "email": "admin@empresa.com", "perfil": "ADMIN" } } }` |
+| 7 | `200` | `{ "ok": true, "data": { "id": 1, "email": "admin@empresa.com", "perfil": "ADMIN" } }` |
 
 Depois de 5 tentativas falhas em 15 minutos na mesma conta, o login dela responde `429` naquele IP; os colegas continuam entrando. Usuário desativado com a senha correta recebe `401` "Usuário inativo. Entre em contato com o administrador.".
 

@@ -22,9 +22,12 @@ model Usuario {
   ativo       Boolean      @default(true)
   criadoEm    DateTime     @default(now())
   versaoSessao Int         @default(0) // o token leva este número; somar 1 derruba as sessões abertas
+  pedirCodigo Boolean          @default(false) // GESTOR e FUNCIONARIO escolhem; nos outros perfis o código é sempre pedido
   colaborador Colaborador?
   sessoes     SessaoRefresh[]
   tokensSenha TokenSenha[]
+  codigosLogin CodigoLogin[]
+  aparelhos    AparelhoLembrado[]
   eventosCriados Evento[]             // reuniões que a pessoa marcou
   participacoes  EventoParticipante[] // reuniões em que foi convidada
   anexosEnviados Anexo[]              // arquivos que a pessoa enviou
@@ -193,6 +196,33 @@ model TokenSenha {
   usuarioId Int
   usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   tokenHash String   @unique // SHA-256 do token que vai no link
+  expiraEm  DateTime
+  criadoEm  DateTime @default(now())
+
+  @@index([usuarioId])
+}
+
+// Login que já acertou a senha e espera o código do e-mail. A linha é apagada no uso
+model CodigoLogin {
+  id           Int      @id @default(autoincrement())
+  usuarioId    Int
+  usuario      Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  desafioHash  String   @unique // SHA-256 do token que a tela devolve junto do código
+  codigoHash   String // HMAC: são só 6 dígitos, e um hash comum seria descoberto por tentativa
+  versaoSessao Int // versão do usuário no envio; se ela mudar (ex: troca de senha), o código não vale mais
+  tentativas   Int      @default(0) // códigos errados
+  expiraEm     DateTime
+  criadoEm     DateTime @default(now())
+
+  @@index([usuarioId])
+}
+
+// Aparelho em que a pessoa pediu para não digitar o código. A senha continua sendo pedida
+model AparelhoLembrado {
+  id        Int      @id @default(autoincrement())
+  usuarioId Int
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique // SHA-256 do token que está no cookie do aparelho
   expiraEm  DateTime
   criadoEm  DateTime @default(now())
 

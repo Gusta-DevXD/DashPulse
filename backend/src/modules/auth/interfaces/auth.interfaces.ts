@@ -1,4 +1,5 @@
 import type { LoginInput, LoginOutput } from "../dto/login.dto.js";
+import type { EtapaCodigo } from "./segundo-fator.interfaces.js";
 
 // Os 5 perfis do sistema (mesmos valores do enum Perfil no schema.prisma)
 export const PERFIS = ["ADMIN", "FINANCEIRO", "RH", "GESTOR", "FUNCIONARIO"] as const;
@@ -39,19 +40,25 @@ export interface UsuarioRepositoryData {
   id: number;
   email: string;
   senhaHash: string | null; // null: convite ainda não aceito
-  perfil: string;
+  perfil: Perfil;
   ativo: boolean;
   versaoSessao: number;
+  pedirCodigo: boolean; // escolha da pessoa; nos perfis obrigatórios não conta
 }
 
 /**
  * Interface de serviço de autenticação (DIP - Dependency Inversion Principle).
  */
 export interface IAuthService {
-  autenticar(dados: LoginInput, ip: string | undefined): Promise<SessaoAberta>;
+  // lerAparelho: devolve o cookie do aparelho lembrado por aquele usuário
+  autenticar(dados: LoginInput, ip: string | undefined, lerAparelho?: LerAparelho): Promise<SessaoAberta | EtapaCodigo>;
+  // aparelho: token para o cookie, ou null se não é para lembrar
+  confirmarCodigo(dados: unknown, ip: string | undefined): Promise<{ sessao: SessaoAberta; aparelho: string | null }>;
   renovar(refreshToken: string | undefined, ip: string | undefined): Promise<SessaoAberta>;
   logout(usuarioId: number, ip: string | undefined): Promise<void>;
 }
+
+export type LerAparelho = (usuarioId: number) => string | undefined;
 
 /**
  * Interface de provedor de hash de senha (ISP).

@@ -16,7 +16,7 @@ export const SENHA = "segredo1";
 export async function limparBanco() {
   urlDeTeste(env.DATABASE_URL); // a trava fica junto do comando que apaga
   await aguardarTarefas(); // o que o teste anterior deixou em segundo plano não cai neste
-  await pool.query(`TRUNCATE "LimiteTentativa", "Solicitacao", "ItemVale", "FechamentoVale", "ValeColaborador", "TipoVale", "Anexo", "AnexoExcluido", "TokenSenha", "SessaoRefresh", "LogAuditoria", "Exame", "Ausencia", "Falta", "Marcacao", "AjusteHoras", "Colaborador", "Horario", "Feriado", "Cargo", "EventoParticipante", "Evento", "Usuario" RESTART IDENTITY CASCADE`);
+  await pool.query(`TRUNCATE "LimiteTentativa", "CodigoLogin", "AparelhoLembrado","Solicitacao", "ItemVale", "FechamentoVale", "ValeColaborador", "TipoVale", "Anexo", "AnexoExcluido", "TokenSenha", "SessaoRefresh", "LogAuditoria", "Exame", "Ausencia", "Falta", "Marcacao", "AjusteHoras", "Colaborador", "Horario", "Feriado", "Cargo", "EventoParticipante", "Evento", "Usuario" RESTART IDENTITY CASCADE`);
 }
 
 export async function criarUsuario(perfil: Perfil = "ADMIN", { ativo = true } = {}) {
@@ -87,10 +87,25 @@ export async function subirApi({ limitePorMinuto }: { limitePorMinuto?: number }
 
 export type Api = Awaited<ReturnType<typeof subirApi>>;
 
+// Tira da lista o e-mail do código, porque outros testes contam os e-mails, e devolve o código
+export function codigoDoEmail(api: Api, para: string): string {
+  const i = api.emails.map((e) => e.para === para && e.assunto.includes("código")).lastIndexOf(true);
+  assert.ok(i >= 0, `nenhum código enviado para ${para}`);
+  return api.emails.splice(i, 1)[0]!.texto.match(/\b\d{6}\b/)![0];
+}
+
+// Login completo: se a API pedir o código, responde com o que chegou por e-mail
+export async function entrar(api: Api, email: string, senha = SENHA, lembrar = false) {
+  const r = await api.pedir("/api/auth/login", { metodo: "POST", corpo: { email, senha } });
+  if (r.corpo?.data?.etapa !== "CODIGO") return r;
+  const corpo = { desafio: r.corpo.data.desafio, codigo: codigoDoEmail(api, email), lembrar };
+  return api.pedir("/api/auth/login/codigo", { metodo: "POST", corpo });
+}
+
 // Cria o usuário do perfil e faz o login
 export async function logar(api: Api, perfil: Perfil = "ADMIN") {
   const usuario = await criarUsuario(perfil);
-  const r = await api.pedir("/api/auth/login", { metodo: "POST", corpo: { email: usuario.email, senha: SENHA } });
+  const r = await entrar(api, usuario.email);
   assert.equal(r.status, 200);
   return { ...usuario, token: r.corpo.data.accessToken as string, cookie: r.cookie };
 }

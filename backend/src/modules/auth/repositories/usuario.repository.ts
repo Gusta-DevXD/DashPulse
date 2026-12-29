@@ -3,6 +3,7 @@ import type { IUsuarioRepository, UsuarioAutenticado, UsuarioRepositoryData } fr
 import { pool } from "../../../shared/database/pool.js";
 import { registrarAuditoria } from "../../../shared/database/auditoria.js";
 import { emTransacao } from "../../../shared/database/transacao.js";
+import { esquecerAparelhos } from "../../../shared/database/usuarios.js";
 
 /**
  * Repositório de usuário (SRP - Single Responsibility Principle).
@@ -17,7 +18,7 @@ export class UsuarioRepository implements IUsuarioRepository {
    */
   async buscarPorEmail(email: string): Promise<UsuarioRepositoryData | null> {
     const result = await pool.query(
-      `SELECT id, email, "senhaHash", perfil, ativo, "versaoSessao" FROM "Usuario" WHERE email = $1`,
+      `SELECT id, email, "senhaHash", perfil, ativo, "versaoSessao", "pedirCodigo" FROM "Usuario" WHERE email = $1`,
       [email]
     );
 
@@ -31,6 +32,7 @@ export class UsuarioRepository implements IUsuarioRepository {
       perfil: usuario.perfil,
       ativo: usuario.ativo,
       versaoSessao: usuario.versaoSessao,
+      pedirCodigo: usuario.pedirCodigo,
     };
   }
 
@@ -53,6 +55,8 @@ export class UsuarioRepository implements IUsuarioRepository {
   ): Promise<void> {
     await emTransacao(async (client) => {
       await client.query(`UPDATE "Usuario" SET "versaoSessao" = "versaoSessao" + 1 WHERE id = $1`, [id]);
+      // Token copiado: quem copiou pode ter levado também o cookie do aparelho
+      if (acao === "TOKEN_REUTILIZADO") await esquecerAparelhos(client, id);
       await registrarAuditoria(client, { usuarioId: id, acao, entidade: "Usuario", entidadeId: id, detalhes: { ip } });
     });
   }

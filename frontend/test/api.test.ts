@@ -55,6 +55,29 @@ test('no 401, renova e repete com o token novo', async () => {
   expect(autorizacao(3)).toBe('Bearer novo')
 })
 
+test('com o código pendente, o login devolve a etapa e ainda não há token', async () => {
+  const etapa = { etapa: 'CODIGO', desafio: 'd1', enviado: true }
+  fetchFalso.mockResolvedValueOnce(ok(etapa)).mockResolvedValueOnce(ok({ enviado: false }))
+  await expect(api.entrar('a@b.com', '123456')).resolves.toEqual(etapa)
+  await expect(api.reenviarCodigo('d1')).resolves.toEqual({ enviado: false })
+  expect(caminhos()).toEqual(['/api/auth/login', '/api/auth/login/reenviar'])
+  expect(autorizacao(1)).toBeNull()
+})
+
+test('o código certo abre a sessão', async () => {
+  fetchFalso.mockResolvedValueOnce(sessao('t1')).mockResolvedValueOnce(ok([]))
+  await expect(api.confirmarCodigo('d1', '012345', true)).resolves.toEqual(usuario)
+  expect(JSON.parse(fetchFalso.mock.calls[0][1]?.body as string)).toEqual({ desafio: 'd1', codigo: '012345', lembrar: true })
+  await api.chamarApi('/cargos')
+  expect(autorizacao(1)).toBe('Bearer t1')
+})
+
+test('código errado não tenta renovar a sessão', async () => {
+  fetchFalso.mockResolvedValueOnce(falha(401))
+  await expect(api.confirmarCodigo('d1', '000000', false)).rejects.toMatchObject({ status: 401 })
+  expect(fetchFalso).toHaveBeenCalledTimes(1)
+})
+
 test('quando a renovação falha, avisa que a sessão acabou', async () => {
   fetchFalso.mockImplementation(async () => falha(401))
   const aviso = vi.fn()

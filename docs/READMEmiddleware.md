@@ -45,7 +45,7 @@ Tudo fica em `backend/src/modules/auth/`, exceto o tratamento de erros, que é c
 
 ### 1. O usuário consegue o token
 
-`POST /api/auth/login` é pública. Com e-mail e senha corretos, a resposta traz o token:
+`POST /api/auth/login` é pública. Com e-mail e senha corretos, a resposta traz o token. Se a conta pede o código por e-mail, ele só vem depois, em `POST /api/auth/login/codigo` ([READMEsegundofator.md](READMEsegundofator.md)):
 
 ```json
 {
@@ -127,7 +127,8 @@ Erros que não são `AppError`, como o banco fora do ar, viram `500 Erro interno
 
 | Rota | Proteção | O que faz |
 |---|---|---|
-| `POST /api/auth/login` | Pública, com limite de 5 tentativas falhas a cada 15 min | Devolve o token |
+| `POST /api/auth/login` | Pública, com limite de 5 tentativas falhas a cada 15 min | Devolve o token ou pede o código |
+| `POST /api/auth/login/codigo` | Pública, identificada pelo desafio do login | Confere o código e devolve o token |
 | `POST /api/auth/refresh` | Pública, identificada pelo cookie; limite de 30 falhas a cada 15 min (sem cookie não conta) | Devolve token e cookie novos |
 | `GET /api/auth/me` | `autenticar` (qualquer perfil) | Devolve `id`, `email` e `perfil` do usuário logado |
 | `POST /api/auth/logout` | `autenticar` (qualquer perfil) | Encerra as sessões do usuário (204) |
@@ -165,7 +166,7 @@ Os perfis disponíveis são `ADMIN`, `FINANCEIRO`, `RH`, `GESTOR` e `FUNCIONARIO
 
 Com o banco (`docker compose up -d`) e a API (`npm run start:dev` em `backend/`) rodando:
 
-1. `POST http://localhost:3333/api/auth/login` com `{ "email": "admin@empresa.com", "senha": "123456" }` e copie o `accessToken`.
+1. `POST http://localhost:3333/api/auth/login` com `{ "email": "admin@empresa.com", "senha": "123456" }`, copie o `desafio` e envie com o código do terminal da API: `POST /api/auth/login/codigo` com `{ "desafio": "...", "codigo": "..." }`. Copie o `accessToken`.
 2. `GET http://localhost:3333/api/auth/me` com o header `Authorization: Bearer <accessToken>`: deve responder `200`.
 3. A mesma rota sem o header: deve responder `401`.
 4. A mesma rota com um caractere a mais no token: deve responder `401`.

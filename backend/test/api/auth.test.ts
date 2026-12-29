@@ -3,7 +3,7 @@ import { after, afterEach, beforeEach, describe, it } from "node:test";
 import { SessaoRepository } from "../../src/modules/auth/repositories/sessao.repository.js";
 import { pool } from "../../src/shared/database/pool.js";
 import { aguardarTarefas } from "../../src/shared/tarefas/segundo-plano.js";
-import { criarUsuario, limparBanco, logar, PERFIS, SENHA, subirApi, type Api } from "./ajuda.js";
+import { criarUsuario, entrar as entrarCompleto, limparBanco, logar, PERFIS, SENHA, subirApi, type Api } from "./ajuda.js";
 
 let api: Api;
 beforeEach(async () => {
@@ -83,11 +83,11 @@ describe("aplicação", () => {
 
 describe("login", () => {
   it("devolve o token no corpo e o refresh token só no cookie", async () => {
-    const { id, email } = await criarUsuario("RH");
+    const { id, email } = await criarUsuario("GESTOR");
     const r = await entrar(email);
 
     assert.equal(r.status, 200);
-    assert.deepEqual(r.corpo.data.usuario, { id, email, perfil: "RH" });
+    assert.deepEqual(r.corpo.data.usuario, { id, email, perfil: "GESTOR" });
     assert.equal("refreshToken" in r.corpo.data, false);
     for (const atributo of ["HttpOnly", "Secure", "SameSite=Strict", "Path=/api/auth", "Max-Age=604800"]) {
       assert.ok(r.setCookie.includes(atributo), atributo);
@@ -215,7 +215,7 @@ describe("sessão", () => {
 
   it("logout apaga o cookie e derruba todos os dispositivos", async () => {
     const celular = await logar(api, "RH");
-    const computador = await entrar(celular.email);
+    const computador = await entrarCompleto(api, celular.email);
 
     const r = await api.pedir("/api/auth/logout", { metodo: "POST", token: celular.token });
     assert.equal(r.status, 204);
@@ -234,7 +234,7 @@ describe("sessão", () => {
 
 describe("limite de tentativas", () => {
   it("bloqueia a conta naquele IP depois de 5 logins errados; os certos não contam", async () => {
-    const { email } = await criarUsuario();
+    const { email } = await criarUsuario("GESTOR");
 
     for (let i = 0; i < 6; i++) assert.equal((await entrar(email)).status, 200);
     for (let i = 0; i < 5; i++) assert.equal((await entrar(email, "errada1")).status, 401);
@@ -251,7 +251,7 @@ describe("limite de tentativas", () => {
   });
 
   it("o login recusado por excesso não conta: a vaga volta quando os outros terminam", async () => {
-    const { email } = await criarUsuario();
+    const { email } = await criarUsuario("GESTOR");
 
     const juntos = await Promise.all(Array.from({ length: 12 }, () => entrar(email)));
     assert.ok(juntos.some((r) => r.status === 429)); // passou do limite de 5 por vez

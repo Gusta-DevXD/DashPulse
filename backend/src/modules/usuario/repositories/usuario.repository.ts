@@ -2,7 +2,7 @@ import type { PoolClient } from "pg";
 import { registrarAuditoria } from "../../../shared/database/auditoria.js";
 import { pool } from "../../../shared/database/pool.js";
 import { emTransacao } from "../../../shared/database/transacao.js";
-import { autorContinuaAdmin, mudarStatusDoUsuario } from "../../../shared/database/usuarios.js";
+import { autorContinuaAdmin, esquecerAparelhos, mudarStatusDoUsuario } from "../../../shared/database/usuarios.js";
 import type { Paginacao } from "../../../shared/validation/paginacao.js";
 import type { UsuarioInput } from "../dto/usuario.dto.js";
 import type { Acesso, IUsuarioGestaoRepository, RegrasUsuario, Usuario } from "../interfaces/usuario.interfaces.js";
@@ -79,13 +79,14 @@ export class UsuarioGestaoRepository implements IUsuarioGestaoRepository {
       if (!anterior) return null;
       await conferirVinculo(client, dados.colaboradorId, id, regras);
 
-      // Mudar e-mail ou perfil derruba as sessões; mudar o e-mail também invalida o link enviado ao antigo
+      // Mudar e-mail ou perfil derruba as sessões e os aparelhos lembrados; mudar o e-mail também invalida o link enviado ao antigo
       const mudouEmail = dados.email !== anterior.email;
       const mudouAcesso = mudouEmail || dados.perfil !== anterior.perfil;
       await client.query(
         `UPDATE "Usuario" SET email = $2, perfil = $3, "versaoSessao" = "versaoSessao" + $4 WHERE id = $1`,
         [id, dados.email, dados.perfil, mudouAcesso ? 1 : 0],
       );
+      if (mudouAcesso) await esquecerAparelhos(client, id);
       if (mudouEmail) await client.query(`DELETE FROM "TokenSenha" WHERE "usuarioId" = $1`, [id]);
       await vincular(client, id, dados.colaboradorId);
 
