@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
-import { NOMES_STATUS, type MinhaSolicitacao, type SolicitacaoDaEquipe, type StatusSolicitacao } from '../api/solicitacoes'
+import { NOMES_LANCAMENTO, NOMES_STATUS, NOMES_TIPO, type MinhaSolicitacao, type SolicitacaoDaEquipe, type StatusSolicitacao } from '../api/solicitacoes'
 import { ETIQUETA } from '../estilos'
-import { data, dataHora } from '../formato'
-import { textoDeDias } from '../solicitacaoForm'
+import { dataHora } from '../formato'
+import { textoDeDias, textoDoPeriodo } from '../solicitacaoForm'
+import ArquivoSolicitacao from './ArquivoSolicitacao'
 
 // O texto diz a situação: a cor só reforça
 const CORES: Record<StatusSolicitacao, string> = {
@@ -20,9 +21,9 @@ type Props = {
   children?: ReactNode // o que muda entre as telas: saldo, avisos e botões
 }
 
-// Um pedido de férias, igual em "Minhas solicitações" e em "Solicitações"
+// Um pedido de férias ou um atestado, igual em "Minhas solicitações" e em "Solicitações"
 export default function ResumoSolicitacao({ solicitacao: s, titulo, respondidaPor, etiqueta, children }: Props) {
-  const periodo = `${data(s.inicio)} a ${data(s.fim)}`
+  const periodo = textoDoPeriodo(s)
   return (
     // Lista em vez de tabela: cabe em 360 px sem rolar de lado
     <li className="space-y-3 p-4">
@@ -35,15 +36,18 @@ export default function ResumoSolicitacao({ solicitacao: s, titulo, respondidaPo
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <span className={`${ETIQUETA} border border-borda`}>{NOMES_TIPO[s.tipo]}</span>
           {etiqueta && <span className={`${ETIQUETA} bg-principal text-sobre-principal`}>{etiqueta}</span>}
           <span className={`${ETIQUETA} ${CORES[s.status]}`}>{NOMES_STATUS[s.status]}</span>
         </div>
       </div>
       {/* whitespace-pre-line: mantém as quebras de linha que a pessoa digitou */}
       {s.observacao && <p className="text-sm whitespace-pre-line wrap-anywhere">Observação: {s.observacao}</p>}
+      {s.arquivo && <ArquivoSolicitacao id={s.id} {...s.arquivo} />}
+      {s.lancamento && <p className="text-sm">Lançado como: {NOMES_LANCAMENTO[s.lancamento].toLowerCase()}</p>}
       {s.motivoRecusa && <p className="text-sm whitespace-pre-line wrap-anywhere">Motivo da recusa: {s.motivoRecusa}</p>}
       <p className="text-sm text-suave tabular-nums wrap-anywhere">
-        Pedido em {dataHora(s.criadaEm)}
+        {s.tipo === 'ATESTADO' ? 'Enviado' : 'Pedido'} em {dataHora(s.criadaEm)}
         {s.respondidaEm && ` · Respondido em ${dataHora(s.respondidaEm)}${respondidaPor ? ` por ${respondidaPor}` : ''}`}
       </p>
       {children}

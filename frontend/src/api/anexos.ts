@@ -1,9 +1,10 @@
-import { baixarDaApi, chamarApi } from './api'
+import { baixarDaApi, chamarApi, enviarParaApi } from './api'
 
 export type TipoAnexo = 'CONTRATO' | 'DOCUMENTO' | 'ATESTADO' | 'ASO' | 'OUTRO'
 
 export type Anexo = {
   id: number
+  solicitacaoId: number | null // atestado enviado pela própria pessoa, em Solicitações
   tipo: TipoAnexo
   nomeArquivo: string
   tamanho: number // bytes
@@ -24,13 +25,8 @@ export const NOMES_ANEXOS: Record<TipoAnexo, string> = {
 
 export const listarAnexos = (consulta: URLSearchParams) => chamarApi<Anexo[]>(`/anexos?${consulta}`)
 
-// O arquivo é o corpo inteiro; o nome vai codificado porque cabeçalho HTTP não aceita acento
 export const enviarAnexo = (consulta: URLSearchParams, arquivo: File, formato: string) =>
-  chamarApi<Anexo>(`/anexos?${consulta}`, {
-    method: 'POST',
-    headers: { 'Content-Type': formato, 'X-Nome-Arquivo': encodeURIComponent(arquivo.name) },
-    body: arquivo,
-  })
+  enviarParaApi<Anexo>(`/anexos?${consulta}`, arquivo, formato)
 
 export const baixarAnexo = (id: number) => baixarDaApi(`/anexos/${id}/arquivo`)
 export const excluirAnexo = (id: number) => chamarApi<null>(`/anexos/${id}`, { method: 'DELETE' })

@@ -20,7 +20,7 @@ const minhasOuNada = (): Promise<MinhaSolicitacao[]> =>
 // Sem nada a dizer, nem aparece
 export default function AvisosSolicitacoes({ perfil }: { perfil: Perfil }) {
   const minhas = useBusca(minhasOuNada, 'minhas', true, 'Não foi possível carregar as suas solicitações.')
-  const abertas = useBusca(() => listarSolicitacoes('ABERTA'), 'abertas', podeAlterar(perfil), 'Não foi possível carregar os pedidos de férias.')
+  const abertas = useBusca(() => listarSolicitacoes('ABERTA'), 'abertas', podeAlterar(perfil), 'Não foi possível carregar as solicitações da equipe.')
 
   const respostas = respostasNovas(minhas.dados ?? [])
   const aResponder = textoAResponder(abertas.dados ?? [])
@@ -37,7 +37,7 @@ export default function AvisosSolicitacoes({ perfil }: { perfil: Perfil }) {
             <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3">
               <span className="font-medium">{aResponder}</span>
               <Link to="/solicitacoes?status=ABERTA" className={LINK}>
-                Responder<span className="sr-only"> aos pedidos de férias</span>
+                Responder<span className="sr-only"> às solicitações</span>
               </Link>
             </li>
           )}
@@ -45,7 +45,7 @@ export default function AvisosSolicitacoes({ perfil }: { perfil: Perfil }) {
             <li key={id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3">
               <span className="font-medium tabular-nums">{texto}</span>
               <Link to="/minhas-solicitacoes" className={LINK}>
-                Ver<span className="sr-only"> a resposta do pedido</span>
+                Ver<span className="sr-only"> a resposta da solicitação</span>
               </Link>
             </li>
           ))}

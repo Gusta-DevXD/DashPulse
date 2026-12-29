@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { MinhaSolicitacao, SolicitacaoDaEquipe } from '../src/api/solicitacoes'
-import { diasDoPedido, erroDoMotivo, PEDIDO_VAZIO, respostasNovas, textoAResponder, validarPedido } from '../src/solicitacaoForm'
+import { diasDoPedido, erroDoMotivo, PEDIDO_VAZIO, respostasNovas, textoAResponder, textoDoPeriodo, validarPedido } from '../src/solicitacaoForm'
 
 const HOJE = '2026-12-23'
 const campos = { inicio: '2027-02-01', fim: '2027-02-10', observacao: '  Viagem  ' }
@@ -39,10 +39,16 @@ test('no Início, só as respostas ainda não vistas', () => {
   ])
 })
 
+test('no Início, a resposta do atestado fala em atestado, e um dia só não repete a data', () => {
+  const atestado = { id: 5, tipo: 'ATESTADO', status: 'RECUSADA', nova: true, inicio: '2026-12-28', fim: '2026-12-28' } as MinhaSolicitacao
+  expect(respostasNovas([atestado])[0]?.texto).toBe('Seu atestado de 28/12/2026 foi recusado.')
+  expect(textoDoPeriodo({ inicio: '2026-12-28', fim: '2026-12-30' })).toBe('28/12/2026 a 30/12/2026')
+})
+
 test('o próprio pedido não conta entre os que faltam responder', () => {
   const aberta = (propria: boolean) => ({ propria }) as SolicitacaoDaEquipe
   expect(textoAResponder([])).toBeUndefined()
   expect(textoAResponder([aberta(true)])).toBeUndefined()
-  expect(textoAResponder([aberta(true), aberta(false)])).toBe('1 pedido de férias espera resposta.')
-  expect(textoAResponder([aberta(false), aberta(false)])).toBe('2 pedidos de férias esperam resposta.')
+  expect(textoAResponder([aberta(true), aberta(false)])).toBe('1 solicitação espera resposta.')
+  expect(textoAResponder([aberta(false), aberta(false)])).toBe('2 solicitações esperam resposta.')
 })
