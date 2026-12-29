@@ -57,6 +57,17 @@ Em produção, a API exige `https` no `APP_URL` e o `SMTP_HOST`. O frontend não
 
 Enquanto o teste não for mesclado, defina a *Production Branch* dos dois projetos (*Settings > Environments > Production*) como `feat/teste-vercel`. Depois do PR, volte para `main`.
 
+## Código do ADMIN pelo terminal
+
+Para quando o e-mail não sai. Guarde `DATABASE_URL`, `JWT_SECRET` e `APP_URL` do ambiente de teste em `backend/supabase.env` (fora do git), com os valores sem `<` nem `>`. Entre no site com e-mail e senha, pare na tela do código e rode em `backend/`, no PowerShell:
+
+```powershell
+$env:DATABASE_CA = Get-Content -Raw C:\caminho\do\certificado.crt
+npx tsx --env-file=supabase.env src/scripts/codigo-admin.ts pessoa@empresa.com
+```
+
+O `npm run admin:codigo` não serve aqui: ele lê o `.env`, que aponta para o banco local. Se o site recusar o código, o `JWT_SECRET` do arquivo não é o da API.
+
 ## O que foi verificado no ar
 
 - `/saude` responde 200 e confirma o banco com SSL conferido.
@@ -74,7 +85,7 @@ Enquanto o teste não for mesclado, defina a *Production Branch* dos dois projet
 - **O plano Hobby da Vercel proíbe uso comercial.**
 - **Cold start:** a primeira chamada depois de um tempo parado leva alguns segundos.
 - **O login de ADMIN, RH e FINANCEIRO depende da Brevo:** cada código gasta um envio do limite diário do plano.
-- **`admin:codigo` precisa do `JWT_SECRET` da API.** A Vercel não mostra variável *Sensitive*: guarde o valor num cofre de senhas. Sem ele, só definindo outro, o que encerra as sessões de todos.
+- **`admin:codigo` precisa do `JWT_SECRET` da API.** A Vercel não mostra variável *Sensitive*: guarde o valor num cofre de senhas. Sem ele, defina outro na Vercel e faça um *Redeploy*. As sessões abertas se renovam sozinhas e os aparelhos lembrados continuam valendo: só recomeça o login quem estava na tela do código.
 - **Brevo sem domínio próprio e sem IP fixo:** o remetente é uma conta de e-mail comum, com aviso de DKIM/DMARC. O e-mail pode cair em spam.
 - **Sem indexação:** o `robots.txt` da API bloqueia buscadores.
 
