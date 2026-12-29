@@ -1,10 +1,10 @@
 import { useState, type SubmitEvent } from 'react'
 import { ApiError, trocarSenha } from '../api/api'
-import Aviso from '../components/Aviso'
-import CampoSenha from '../components/CampoSenha'
-import Titulo from '../components/Titulo'
 import { BOTAO, ERRO, FOCO } from '../estilos'
 import { validarSenha, type ErrosSenha } from '../senhaForm'
+import Aviso from './Aviso'
+import CampoSenha from './CampoSenha'
+import CartaoSeguranca from './CartaoSeguranca'
 
 const VAZIO = { senhaAtual: '', novaSenha: '', confirmacao: '' }
 
@@ -40,9 +40,7 @@ export default function TrocarSenha() {
   }
 
   return (
-    <div className="max-w-sm space-y-6">
-      <Titulo titulo="Trocar senha" subtitulo="Os outros aparelhos precisarão entrar de novo." />
-
+    <CartaoSeguranca id="titulo-senha" titulo="Trocar senha" subtitulo="Os outros aparelhos precisarão entrar de novo, e os lembrados são esquecidos.">
       {trocada && <Aviso texto="Senha alterada." />}
 
       <form noValidate onSubmit={enviar} className="space-y-5">
@@ -80,6 +78,6 @@ export default function TrocarSenha() {
           {enviando ? 'Salvando…' : 'Trocar senha'}
         </button>
       </form>
-    </div>
+    </CartaoSeguranca>
   )
 }

@@ -29,12 +29,11 @@ import Marcacoes from './pages/Marcacoes'
 import MeusDados from './pages/MeusDados'
 import MinhasSolicitacoes from './pages/MinhasSolicitacoes'
 import Pendencias from './pages/Pendencias'
-import SegundoFator from './pages/SegundoFator'
+import Seguranca from './pages/Seguranca'
 import SolicitacaoForm from './pages/SolicitacaoForm'
 import Solicitacoes from './pages/Solicitacoes'
 import TiposVale from './pages/TiposVale'
 import TipoValeForm from './pages/TipoValeForm'
-import TrocarSenha from './pages/TrocarSenha'
 import UsuarioForm from './pages/UsuarioForm'
 import Usuarios from './pages/Usuarios'
 import Vales from './pages/Vales'
@@ -123,8 +122,7 @@ export default function App() {
     '/usuarios': <Usuarios />,
     '/meus-dados': <MeusDados />,
     '/minhas-solicitacoes': <MinhasSolicitacoes />,
-    '/trocar-senha': <TrocarSenha />,
-    '/segundo-fator': <SegundoFator />,
+    '/seguranca': <Seguranca />,
   }
 
   // Só existem as rotas das telas do perfil: o resto, inclusive /login, volta ao início
@@ -174,6 +172,9 @@ export default function App() {
             <Route path="/usuarios/:id" element={<UsuarioForm euId={usuario.id} />} />
           </>
         )}
+        {/* Endereços antigos, que viraram uma tela só */}
+        <Route path="/trocar-senha" element={<Navigate to="/seguranca" replace />} />
+        <Route path="/segundo-fator" element={<Navigate to="/seguranca" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
