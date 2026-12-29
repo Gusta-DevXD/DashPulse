@@ -1,9 +1,8 @@
-import { COLUNAS_ANEXO, excluirAnexos, gravarAnexo } from "../../../shared/database/anexos.js";
-import { registrarAuditoria } from "../../../shared/database/auditoria.js";
+import { COLUNAS_ANEXO, excluirAnexos, gravarAnexo, lerAnexo } from "../../../shared/database/anexos.js";
 import { pool } from "../../../shared/database/pool.js";
 import { emTransacao } from "../../../shared/database/transacao.js";
 import type { Destino } from "../dto/anexo.dto.js";
-import type { Anexo, ArquivoAnexo, IAnexoRepository, NovoAnexo, ValidarAnexo } from "../interfaces/anexo.interfaces.js";
+import type { Anexo, ArquivoAnexo, IAnexoRepository, NovoAnexo, ValidarAnexo, ValidarExclusao } from "../interfaces/anexo.interfaces.js";
 
 type Entidade = Destino["entidade"]; // lista fechada: o texto do SQL nunca vem do cliente
 
@@ -15,11 +14,20 @@ const TRAVAR: Record<Entidade, string> = {
   Exame: `SELECT "colaboradorId" FROM "Exame" WHERE id = $1 FOR NO KEY UPDATE`,
 };
 
-// Os anexos de cada registro. Sem falta nem exame, é documento do próprio colaborador
+// Os anexos de cada registro. Sem falta, exame nem solicitação, é documento do próprio colaborador
 const DO_DESTINO: Record<Entidade, string> = {
-  Colaborador: `"colaboradorId" = $1 AND "faltaId" IS NULL AND "exameId" IS NULL`,
+  Colaborador: `"colaboradorId" = $1 AND "faltaId" IS NULL AND "exameId" IS NULL AND "solicitacaoId" IS NULL`,
   Falta: `"faltaId" = $1`,
   Exame: `"exameId" = $1`,
+};
+
+// Na falta aparece também o atestado que a justificou, enviado pela própria pessoa (RF43).
+// Ele é um só para todos os dias, então é achado pelas datas, e não conta no limite da falta
+const LISTAR: Record<Entidade, string> = {
+  ...DO_DESTINO,
+  Falta: `"faltaId" = $1 OR "solicitacaoId" IN (
+    SELECT s.id FROM "Solicitacao" s JOIN "Falta" f ON f."colaboradorId" = s."colaboradorId"
+    WHERE f.id = $1 AND s.status = 'APROVADA' AND s.lancamento = 'FALTAS' AND f.data BETWEEN s.inicio AND s.fim)`,
 };
 
 // A coluna que liga o anexo novo ao registro
@@ -33,7 +41,7 @@ const REGISTRO: Record<Entidade, (id: number) => { faltaId?: number; exameId?: n
 export class AnexoRepository implements IAnexoRepository {
   async listar({ entidade, id }: Destino): Promise<Anexo[]> {
     const { rows } = await pool.query<Anexo>(
-      `SELECT ${COLUNAS_ANEXO} FROM "Anexo" WHERE ${DO_DESTINO[entidade]} ORDER BY "enviadoEm" DESC, id DESC`,
+      `SELECT ${COLUNAS_ANEXO} FROM "Anexo" WHERE ${LISTAR[entidade]} ORDER BY "enviadoEm" DESC, id DESC`,
       [id],
     );
     return rows;
@@ -53,16 +61,16 @@ export class AnexoRepository implements IAnexoRepository {
     });
   }
 
-  async baixar(id: number, usuarioId: number): Promise<ArquivoAnexo | null> {
-    const { rows } = await pool.query<ArquivoAnexo>(`SELECT "nomeArquivo", formato, conteudo FROM "Anexo" WHERE id = $1`, [id]);
-    const arquivo = rows[0];
-    if (!arquivo) return null;
-    // Quem abriu um dado de saúde fica registrado (LGPD). Se a auditoria falhar, o arquivo não sai
-    await registrarAuditoria(pool, { usuarioId, acao: "BAIXAR", entidade: "Anexo", entidadeId: id });
-    return arquivo;
+  baixar(id: number, usuarioId: number): Promise<ArquivoAnexo | null> {
+    return lerAnexo(id, usuarioId);
   }
 
-  async excluir(id: number, usuarioId: number): Promise<boolean> {
-    return emTransacao(async (client) => (await excluirAnexos(client, "id", id, usuarioId)) > 0);
+  async excluir(id: number, usuarioId: number, validar: ValidarExclusao): Promise<boolean> {
+    return emTransacao(async (client) => {
+      const { rows } = await client.query<Pick<Anexo, "solicitacaoId">>(`SELECT "solicitacaoId" FROM "Anexo" WHERE id = $1 FOR UPDATE`, [id]);
+      if (!rows[0]) return false;
+      validar(rows[0]);
+      return (await excluirAnexos(client, "id", id, usuarioId)) > 0;
+    });
   }
 }

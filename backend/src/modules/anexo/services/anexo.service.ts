@@ -33,7 +33,12 @@ export class AnexoService implements IAnexoService {
   }
 
   async excluir(id: unknown, usuarioId: number): Promise<void> {
-    const excluiu = await this.anexoRepository.excluir(this.validar(IdSchema, id), usuarioId);
+    const excluiu = await this.anexoRepository.excluir(this.validar(IdSchema, id), usuarioId, ({ solicitacaoId }) => {
+      // O arquivo é a prova do pedido: só sai quando a própria pessoa cancela
+      if (solicitacaoId !== null) {
+        throw new AppError(409, "ANEXO_DE_SOLICITACAO", "Este atestado faz parte de uma solicitação e não pode ser excluído.");
+      }
+    });
     if (!excluiu) throw this.naoEncontrado();
   }
 

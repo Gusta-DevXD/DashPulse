@@ -1,26 +1,27 @@
 import type { PoolClient } from "pg";
-import type { Anexo, NovoAnexo } from "../../modules/anexo/interfaces/anexo.interfaces.js";
+import type { Anexo, ArquivoAnexo, NovoAnexo } from "../../modules/anexo/interfaces/anexo.interfaces.js";
 import { registrarAuditoria } from "./auditoria.js";
+import { pool } from "./pool.js";
 
 // Tudo, menos o conteúdo: usado nas listas e na auditoria
-export const COLUNAS_ANEXO = `id, "colaboradorId", "faltaId", "exameId", tipo, "nomeArquivo", formato, tamanho, hash, "enviadoPorId", "enviadoEm"`;
+export const COLUNAS_ANEXO = `id, "colaboradorId", "faltaId", "exameId", "solicitacaoId", tipo, "nomeArquivo", formato, tamanho, hash, "enviadoPorId", "enviadoEm"`;
 
-// A coluna que liga o anexo à falta ou ao exame. Lista fechada: vai dentro do SQL
-type Dono = "faltaId" | "exameId";
+// A coluna que liga o anexo ao registro. Lista fechada: vai dentro do SQL
+type Dono = "faltaId" | "exameId" | "solicitacaoId";
 
-// As funções recebem o client da transação que grava, exclui ou edita o registro:
+// As funções que alteram recebem o client da transação que grava, exclui ou edita o registro:
 // ou tudo é salvo, ou nada
 
-// De quem é o anexo. Sem falta nem exame, é documento do próprio colaborador
-type DonoDoAnexo = { colaboradorId: number; faltaId?: number; exameId?: number };
+// De quem é o anexo. Sem falta, exame nem solicitação, é documento do próprio colaborador
+type DonoDoAnexo = { colaboradorId: number } & { [coluna in Dono]?: number };
 
 // Grava o arquivo já conferido e registra na auditoria, sem o conteúdo
 export async function gravarAnexo(client: PoolClient, dono: DonoDoAnexo, anexo: NovoAnexo, usuarioId: number): Promise<Anexo> {
   const { rows } = await client.query<Anexo>(
-    `INSERT INTO "Anexo" ("colaboradorId", "faltaId", "exameId", tipo, "nomeArquivo", formato, tamanho, hash, conteudo, "enviadoPorId")
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING ${COLUNAS_ANEXO}`,
+    `INSERT INTO "Anexo" ("colaboradorId", "faltaId", "exameId", "solicitacaoId", tipo, "nomeArquivo", formato, tamanho, hash, conteudo, "enviadoPorId")
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING ${COLUNAS_ANEXO}`,
     [
-      dono.colaboradorId, dono.faltaId ?? null, dono.exameId ?? null,
+      dono.colaboradorId, dono.faltaId ?? null, dono.exameId ?? null, dono.solicitacaoId ?? null,
       anexo.tipo, anexo.nomeArquivo, anexo.formato, anexo.tamanho, anexo.hash, anexo.conteudo, usuarioId,
     ],
   );
@@ -32,8 +33,18 @@ export async function gravarAnexo(client: PoolClient, dono: DonoDoAnexo, anexo: 
   return criado;
 }
 
+// Lê o arquivo para o download. null = não existe
+export async function lerAnexo(id: number, usuarioId: number): Promise<ArquivoAnexo | null> {
+  const { rows } = await pool.query<ArquivoAnexo>(`SELECT "nomeArquivo", formato, conteudo FROM "Anexo" WHERE id = $1`, [id]);
+  const arquivo = rows[0];
+  if (!arquivo) return null;
+  // Quem abriu um dado de saúde fica registrado (LGPD). Se a auditoria falhar, o arquivo não sai
+  await registrarAuditoria(pool, { usuarioId, acao: "BAIXAR", entidade: "Anexo", entidadeId: id });
+  return arquivo;
+}
+
 // Tira os anexos da tela e guarda os arquivos em AnexoExcluido, registrando cada um.
-// Roda antes de excluir a falta ou o exame; com "id", é um anexo só. Devolve quantos saíram
+// Roda antes de excluir a falta ou o exame, ou no cancelamento da solicitação; com "id", é um anexo só. Devolve quantos saíram
 export async function excluirAnexos(client: PoolClient, coluna: Dono | "id", valor: number, usuarioId: number): Promise<number> {
   const { rows } = await client.query<{ id: number }>(
     `WITH excluido AS (DELETE FROM "Anexo" WHERE "${coluna}" = $1 RETURNING *)

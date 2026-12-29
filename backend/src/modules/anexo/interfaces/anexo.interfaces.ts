@@ -7,6 +7,7 @@ export interface Anexo {
   colaboradorId: number;
   faltaId: number | null;
   exameId: number | null;
+  solicitacaoId: number | null; // atestado enviado pela própria pessoa
   tipo: TipoAnexo;
   nomeArquivo: string;
   formato: Formato;
@@ -27,13 +28,14 @@ export type ArquivoAnexo = Pick<ArquivoConferido, "nomeArquivo" | "formato" | "c
 export type ConferenciaAnexo = { colaboradorId: number | null; quantidade: number };
 // Se lançar erro, nada é gravado
 export type ValidarAnexo = (conferencia: ConferenciaAnexo) => void;
+export type ValidarExclusao = (anexo: Pick<Anexo, "solicitacaoId">) => void;
 
 // Acesso ao banco. O usuarioId vai para a auditoria, inclusive no download
 export interface IAnexoRepository {
   listar(destino: Destino): Promise<Anexo[]>;
   criar(destino: Destino, anexo: NovoAnexo, usuarioId: number, validar: ValidarAnexo): Promise<Anexo>;
   baixar(id: number, usuarioId: number): Promise<ArquivoAnexo | null>; // null = não existe
-  excluir(id: number, usuarioId: number): Promise<boolean>; // false = não existe
+  excluir(id: number, usuarioId: number, validar: ValidarExclusao): Promise<boolean>; // false = não existe
 }
 
 // filtro, id e arquivo vêm da requisição sem validar

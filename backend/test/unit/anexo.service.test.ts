@@ -13,7 +13,7 @@ const HTML = Buffer.from("<script>alert(1)</script>");
 
 const LIVRE: ConferenciaAnexo = { colaboradorId: 1, quantidade: 0 };
 const ANEXO: Anexo = {
-  id: 1, colaboradorId: 1, faltaId: 5, exameId: null, tipo: "ATESTADO", nomeArquivo: "atestado.pdf",
+  id: 1, colaboradorId: 1, faltaId: 5, exameId: null, solicitacaoId: null, tipo: "ATESTADO", nomeArquivo: "atestado.pdf",
   formato: "application/pdf", tamanho: PDF.length, hash: "abc", enviadoPorId: 1, enviadoEm: new Date(),
 };
 const arquivo = (troca: object = {}) => ({ corpo: PDF as unknown, formato: "application/pdf", nome: "atestado.pdf", ...troca });
@@ -29,7 +29,10 @@ function montar(conferencia = LIVRE, trocas: Partial<IAnexoRepository> = {}) {
       return ANEXO;
     },
     async baixar() { return { nomeArquivo: "atestado.pdf", formato: "application/pdf", conteudo: PDF }; },
-    async excluir() { return true; },
+    async excluir(_id, _usuarioId, validar) {
+      validar(ANEXO);
+      return true;
+    },
     ...trocas,
   };
   return { service: new AnexoService(repository), gravados };
