@@ -9,7 +9,7 @@ Depois da senha, o login pede um código de 6 números enviado por e-mail (RF45)
 | Perfil | Código |
 |---|---|
 | `ADMIN`, `RH`, `FINANCEIRO` | Sempre pedido: são os perfis que veem CPF, contatos e salário |
-| `GESTOR`, `FUNCIONARIO` | Opcional. Cada pessoa liga ou desliga em **Minha conta > Segundo fator**, com a senha atual |
+| `GESTOR`, `FUNCIONARIO` | Opcional. Cada pessoa liga ou desliga em **Minha conta > Senha e segurança**, com a senha atual |
 
 ## Como funciona
 

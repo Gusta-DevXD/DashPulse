@@ -47,8 +47,7 @@ const PAGINAS: { caminho: string; nome: string; grupo: string; perfis?: Perfil[]
   // Os próprios dados, de qualquer perfil: quem está no RH também é colaborador
   { caminho: '/meus-dados', nome: 'Meus dados', grupo: 'Minha conta' },
   { caminho: '/minhas-solicitacoes', nome: 'Minhas solicitações', grupo: 'Minha conta' },
-  { caminho: '/trocar-senha', nome: 'Trocar senha', grupo: 'Minha conta' },
-  { caminho: '/segundo-fator', nome: 'Segundo fator', grupo: 'Minha conta' },
+  { caminho: '/seguranca', nome: 'Senha e segurança', grupo: 'Minha conta' },
 ]
 
 // Só organiza a tela: quem barra o acesso de verdade é a API
