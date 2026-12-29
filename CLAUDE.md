@@ -2,13 +2,14 @@
 
 Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar neste repositório.
 
-O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores, exames e férias/afastamentos, além das faltas, a lista de pendências e o ponto (marcações, horários, feriados, espelho e banco de horas), as reuniões, o calendário, os anexos, os vales, o acesso do funcionário aos próprios dados e as solicitações de férias; o frontend tem login, sessão, logout, página inicial com o dashboard de cada perfil, menu por perfil e as telas de usuários, senha, cargos, colaboradores, exames, férias, faltas, pendências, ponto, reuniões, o calendário, os anexos, os vales, "Meus dados" e as solicitações. Os demais módulos de negócio ainda não foram implementados.
+O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login com código por e-mail, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores, exames e férias/afastamentos, além das faltas, a lista de pendências e o ponto (marcações, horários, feriados, espelho e banco de horas), as reuniões, o calendário, os anexos, os vales, o acesso do funcionário aos próprios dados e as solicitações de férias; o frontend tem login em duas etapas, sessão, logout, página inicial com o dashboard de cada perfil, menu por perfil e as telas de usuários, senha, cargos, colaboradores, exames, férias, faltas, pendências, ponto, reuniões, o calendário, os anexos, os vales, "Meus dados" e as solicitações. Os demais módulos de negócio ainda não foram implementados.
 
 ## Documentação
 
 - `README.md`: instalação, produção e problemas comuns, para quem usa o projeto.
 - `docs/readmeDashPulse.md`: requisitos funcionais (RF01–RF45, marcados como MVP / Antes de dados reais / Fase 2 / 2ª etapa / Sob demanda / Ideia futura / Não fazer / Cortado) e acesso por perfil. **É a fonte do que construir.**
 - `docs/READMELogin.md`: como o login foi implementado, passo a passo, com os casos de teste manual.
+- `docs/READMEsegundofator.md`: código por e-mail no login (RF45): quem usa, limites, aparelho lembrado, `admin:codigo` e o que fazer ao publicar.
 - `docs/READMEmiddleware.md`: `autenticar` / `autorizar`, as decisões deles e como proteger uma rota.
 - `docs/READMEusuario.md`: usuários, links de senha, primeiro admin e e-mail.
 - `docs/READMEcargo.md`: rotas, campos, histórico de alterações e limitações do CRUD de cargos.
@@ -53,6 +54,7 @@ npm run start:watch           # o mesmo, reiniciando a cada alteração
 npm run start:dist            # tsc para dist/ e depois node dist/server.js
 npm start                     # node dist/server.js, com as variáveis do ambiente
 npm run admin:criar -- email  # primeiro admin (ou recupera o acesso): imprime o link de senha
+npm run admin:codigo -- email # e-mail fora do ar: mostra o código do login em andamento de um ADMIN
 npx tsc --noEmit              # checagem de tipos
 npx tsc -p test               # checagem de tipos dos testes
 npm test                      # testes de regras e de rotas; precisa do Docker e do .env.test
@@ -66,7 +68,7 @@ npm run lint                  # eslint; o backend não tem linter
 npm test                      # vitest run
 ```
 
-O backend usa `node:test` com `tsx`; o frontend usa Vitest. Os testes do frontend ficam em `frontend/test/`, um arquivo por parte testada, fora do `src/`. `test/unit/` testa as regras sem banco. `test/api/` sobe a API com `criarApp()` numa porta livre, contra o banco `gestao_teste`, que `test/preparar-banco.ts` cria e migra. Os testes de rota apagam todas as tabelas, e `test/trava.ts` só aceita um banco local terminado em `_teste`. Eles rodam um arquivo por vez porque dividem o banco; as funções de apoio ficam em `test/api/ajuda.ts`.
+O backend usa `node:test` com `tsx`; o frontend usa Vitest. Os testes do frontend ficam em `frontend/test/`, um arquivo por parte testada, fora do `src/`. `test/unit/` testa as regras sem banco. `test/api/` sobe a API com `criarApp()` numa porta livre, contra o banco `gestao_teste`, que `test/preparar-banco.ts` cria e migra. Os testes de rota apagam todas as tabelas, e `test/trava.ts` só aceita um banco local terminado em `_teste`. Eles rodam um arquivo por vez porque dividem o banco; as funções de apoio ficam em `test/api/ajuda.ts`; o `logar` de lá já lê o código no e-mail de teste.
 
 O CI (`.github/workflows/ci.yml`) roda, em pull requests e na `main`, os tipos e testes do backend (com PostgreSQL) e o lint, os testes e o build do frontend, e constrói as imagens do `Dockerfile`, subindo a aplicação num banco vazio e fazendo, testando e restaurando um backup.
 
@@ -146,7 +148,8 @@ import { autenticar } from "../../auth/autenticar.js"; // já montado
 router.post("/", autenticar, autorizar("ADMIN", "RH"), controller.criar.bind(controller));
 ```
 
-- `POST /api/auth/login` (pública, a cada 15 min, até 5 falhas por conta em cada IP, 30 por IP e 20 por conta) devolve um JWT (HS256, 15 min) e o cookie `refreshToken`. `GET /api/auth/me` e `POST /api/auth/logout` são protegidas.
+- `POST /api/auth/login` (pública, a cada 15 min, até 5 falhas por conta em cada IP, 30 por IP e 20 por conta) devolve um JWT (HS256, 15 min) e o cookie `refreshToken`, ou `{ etapa: "CODIGO", desafio, enviado }`, sem sessão, quando a conta pede o código. `GET /api/auth/me` e `POST /api/auth/logout` são protegidas.
+- Segundo fator (RF45): `POST /api/auth/login/codigo` confere o código e abre a sessão. Obrigatório para `EXIGE_SEGUNDO_FATOR` (`shared/regras/acesso.ts`), opcional para os outros (`Usuario.pedirCodigo`). O desafio não é um JWT, para nunca valer como token de acesso. O que muda senha, e-mail, perfil ou status chama `esquecerAparelhos`.
 - `POST /api/auth/refresh` (pública, identificada pelo cookie) troca o refresh token a cada uso e dá mais 7 dias. O banco guarda só o hash (`SessaoRefresh`). Reusar um token gasto há mais de 10s encerra todas as sessões, então o frontend deve fazer uma renovação por vez.
 - O cookie é `SameSite=Strict` e `Secure`: o frontend precisa de proxy (mesma origem), não de CORS.
 - O token leva `v`, a `versaoSessao` do usuário, e o `autenticar` recusa quando ela mudou. Somar 1 derruba as sessões de todos os dispositivos: é o que fazem o logout, a definição e a troca de senha, o seed, a mudança de e-mail, perfil ou status pelo admin e a desativação do colaborador ligado.

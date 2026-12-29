@@ -31,9 +31,9 @@ e-mail + senha ──> aparelho lembrado, ou código não pedido ──> sessão
 
 - **Quem:** obrigatório para ADMIN, RH e FINANCEIRO. GESTOR e FUNCIONARIO escolhem em "Minha conta".
 - **Código:** 6 dígitos, vale 10 minutos e uma vez só. No 5º erro deixa de valer.
-- **Limites por conta:** 20 erros em 24 horas; 5 envios em 15 minutos e 20 em 24 horas. Reenviar troca o código e não zera os erros.
+- **Limites por conta:** 20 erros em 24 horas; 5 envios em 15 minutos e 20 em 24 horas. Reenviar troca o código e não zera os erros. Criar outra senha recomeça a contagem.
 - **Mudou a conta, o código cai:** troca de senha, de e-mail ou de perfil e desativação mudam a `versaoSessao`, que o código guarda.
-- **Falha no envio:** a API espera o envio e responde 503, sem gastar uma tentativa de login.
+- **Falha no envio:** a API espera o envio e responde 200 com `enviado: false`. O login continua aberto, para a pessoa reenviar ou usar o comando do terminal.
 - **Auditoria:** envio do código, código errado e forma do login (código ou aparelho). O código nunca é gravado.
 
 ## Lembrar deste aparelho

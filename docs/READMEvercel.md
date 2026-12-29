@@ -73,15 +73,18 @@ Enquanto o teste não for mesclado, defina a *Production Branch* dos dois projet
 - **O Supabase Free pausa o projeto após 7 dias sem uso.** O primeiro acesso depois disso falha até ele retomar.
 - **O plano Hobby da Vercel proíbe uso comercial.**
 - **Cold start:** a primeira chamada depois de um tempo parado leva alguns segundos.
+- **O login de ADMIN, RH e FINANCEIRO depende da Brevo:** cada código gasta um envio do limite diário do plano.
+- **`admin:codigo` precisa do `JWT_SECRET` da API.** A Vercel não mostra variável *Sensitive*: guarde o valor num cofre de senhas. Sem ele, só definindo outro, o que encerra as sessões de todos.
 - **Brevo sem domínio próprio e sem IP fixo:** o remetente é uma conta de e-mail comum, com aviso de DKIM/DMARC. O e-mail pode cair em spam.
 - **Sem indexação:** o `robots.txt` da API bloqueia buscadores.
 
 ## Antes de dados reais
 
-- [ ] Religar o gatilho `ensure_rls` e **ligar o RLS nas 23 tabelas** (ele está desligado de propósito).
+- [ ] Religar o gatilho `ensure_rls` e **ligar o RLS nas 25 tabelas** (ele está desligado de propósito).
 - [ ] Plano pago do Supabase e da Vercel (uso comercial, sem pausa).
 - [ ] **Backup** agendado e copiado para fora ([READMEbackup.md](READMEbackup.md)).
 - [ ] Domínio da empresa, com DKIM e DMARC no e-mail de envio.
+- [x] Segundo fator no login ([READMEsegundofator.md](READMEsegundofator.md)).
 - [x] Contador do limite de login compartilhado entre instâncias (tabela `LimiteTentativa`).
 - [ ] Revisão de LGPD (há dados de saúde: exames, ASO e atestados anexados; definir o prazo de guarda).
 

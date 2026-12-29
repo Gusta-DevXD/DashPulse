@@ -327,6 +327,7 @@ Nas próximas vezes, basta `git push`.
 - ✅ **Vales** (RF33 a RF35): tipos, fechamento mensal, pagamento e planilha, veja [READMEvales.md](READMEvales.md)
 - ✅ **Acesso do funcionário** (RF42): "Meus dados" e as próprias pendências, só para consulta, veja [READMEfuncionario.md](READMEfuncionario.md)
 - ✅ **Pedido de férias** (RF43, em parte): a pessoa pede, o ADMIN ou o RH responde, e a tela inicial avisa, veja [READMEsolicitacao.md](READMEsolicitacao.md)
+- ✅ **Segundo fator no login** (RF45): código por e-mail e "lembrar deste aparelho", veja [READMEsegundofator.md](READMEsegundofator.md)
 
 ### O que falta para o MVP (v0.1.0, primeira versão em uso)
 
