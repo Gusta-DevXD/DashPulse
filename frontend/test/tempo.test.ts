@@ -1,5 +1,20 @@
 import { expect, test } from 'vitest'
-import { diaDaSemana, ehMes, hhmm, lerHhmm, periodoDoMes, saldoHhmm, somarMes } from '../src/tempo'
+import { diaDaSemana, domingoDe, ehData, ehMes, hhmm, lerHhmm, periodoDoMes, saldoHhmm, somarMes } from '../src/tempo'
+
+test('só aceita data que existe, de 2000 a 2099', () => {
+  expect(ehData('2026-12-30')).toBe(true)
+  expect(ehData('2028-02-29')).toBe(true)
+  for (const texto of ['', '2026-12', '2026-02-29', '2026-02-31', '2026-13-01', '1999-12-31', '2100-01-01', '30/12/2026', '2026-12-30x']) {
+    expect(ehData(texto), texto).toBe(false)
+  }
+})
+
+test('o domingo da semana, também na virada do mês e do ano', () => {
+  expect(domingoDe('2026-12-27')).toBe('2026-12-27') // já é domingo
+  expect(domingoDe('2026-12-30')).toBe('2026-12-27')
+  expect(domingoDe('2027-01-02')).toBe('2026-12-27') // sábado
+  expect(domingoDe('2027-01-03')).toBe('2027-01-03')
+})
 
 test('formata minutos como HH:MM e o saldo com sinal', () => {
   expect(hhmm(510)).toBe('08:30')

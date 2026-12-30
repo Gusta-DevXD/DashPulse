@@ -1,5 +1,5 @@
 import type { ItemCalendario, TipoItem } from './api/calendario'
-import { periodoDoMes, somarDias } from './tempo'
+import { mesDe, periodoDoMes, somarDias } from './tempo'
 
 // Datas lidas e escritas em UTC: o dia não muda com o fuso de quem olha
 const UTC = { timeZone: 'UTC' } as const
@@ -29,13 +29,24 @@ export function semanasDoMes(mes: string): (string | null)[][] {
   return Array.from({ length: dias.length / 7 }, (_, s) => dias.slice(s * 7, s * 7 + 7))
 }
 
+// Os 7 dias da semana que começa no domingo
+export const diasDaSemana = (domingo: string) => Array.from({ length: 7 }, (_, i) => somarDias(domingo, i))
+
+// "6 a 12 de dezembro", "27 de dezembro a 2 de janeiro". O ano só entra se a semana for toda de outro
+export function nomeDaSemana(domingo: string, hoje: string): string {
+  const sabado = somarDias(domingo, 6)
+  const inicio = mesDe(domingo) === mesDe(sabado) ? String(Number(domingo.slice(8))) : DIA_MES.format(emData(domingo))
+  const ano = hoje.slice(0, 4)
+  const outroAno = !domingo.startsWith(ano) && !sabado.startsWith(ano)
+  return `${inicio} a ${DIA_MES.format(emData(sabado))}${outroAno ? ` de ${sabado.slice(0, 4)}` : ''}`
+}
+
 // No mesmo dia: feriado, reuniões pela hora, depois as pessoas pelo nome
 const ORDEM: TipoItem[] = ['FERIADO', 'REUNIAO', 'FERIAS', 'AFASTAMENTO', 'EXAME']
 export const ordenarTipos = (tipos: Iterable<TipoItem>) => [...new Set(tipos)].sort((a, b) => ORDEM.indexOf(a) - ORDEM.indexOf(b))
 
-// Os itens de cada dia. A ausência que começa antes ou termina depois do mês é cortada nele
-export function itensPorDia(itens: ItemCalendario[], mes: string): Map<string, ItemCalendario[]> {
-  const { de, ate } = periodoDoMes(mes)
+// Os itens de cada dia. A ausência que começa antes ou termina depois do período (mês ou semana) é cortada nele
+export function itensPorDia(itens: ItemCalendario[], { de, ate }: { de: string; ate: string }): Map<string, ItemCalendario[]> {
   const porDia = new Map<string, ItemCalendario[]>()
   for (const item of itens) {
     const fim = item.fim > ate ? ate : item.fim

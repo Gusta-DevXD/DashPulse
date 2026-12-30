@@ -44,3 +44,9 @@ export const diaDaSemana = (iso: string) => DIAS[new Date(`${iso}T00:00:00Z`).ge
 // "2026-12-31" mais 1 dá "2027-01-01". Em UTC, para o fuso não mudar o dia
 export const somarDias = (iso: string, quantos: number) =>
   new Date(Date.parse(`${iso}T00:00:00Z`) + quantos * 86_400_000).toISOString().slice(0, 10)
+
+// "2026-12-30": um dia que existe, de 2000 a 2099. O endereço pode trazer qualquer texto
+export const ehData = (texto: string) => /^20\d{2}-(0[1-9]|1[0-2])-\d{2}$/.test(texto) && texto >= `${mesDe(texto)}-01` && texto <= periodoDoMes(mesDe(texto)).ate
+
+// O domingo que começa a semana do dia
+export const domingoDe = (iso: string) => somarDias(iso, -new Date(`${iso}T00:00:00Z`).getUTCDay())
