@@ -26,7 +26,7 @@ Baixar as horas de um mês em .xlsx, de um colaborador ou de todos, com os mesmo
 - **Sem horário:** aparece só no Resumo, com as horas vazias e "Sem horário cadastrado".
 - **Marcação incompleta:** não impede o download. O dia leva o aviso, e o Resumo conta os dias incompletos.
 - **Mês atual:** "Parcial até dd/mm/aaaa" no topo e `-parcial` no nome do arquivo. **Mês futuro:** sem botões.
-- **Horas:** número do Excel no formato `[h]:mm`, que dá para somar. O saldo é texto com sinal ("+00:34", "-00:26"), porque o Excel não mostra hora negativa.
+- **Horas:** número do Excel no formato `[hh]:mm`, que dá para somar. O saldo é texto com sinal ("+00:34", "-00:26"), porque o Excel não mostra hora negativa.
 - **Totais:** valores já calculados, não fórmulas. Aparecem também na prévia do celular e do e-mail.
 - **Datas:** data de verdade, no formato dd/mm/aaaa.
 - **Dados pessoais:** só o nome, sem CPF. A ausência aparece como na tela, "Férias ou afastamento", sem tipo nem motivo.

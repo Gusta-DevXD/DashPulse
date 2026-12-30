@@ -319,7 +319,7 @@ Nas próximas vezes, basta `git push`.
 - ✅ **Férias e afastamentos** (RF17), com o prazo das férias de cada período, veja [READMEferias.md](READMEferias.md)
 - ✅ **Faltas** (RF28), que reduzem as férias, veja [READMEfalta.md](READMEfalta.md)
 - ✅ **Pendências** (RF20): vencimentos de exames, experiência, férias e estágio, veja [READMEpendencia.md](READMEpendencia.md)
-- ✅ **Ponto** (RF21 a RF27): marcações lançadas à mão, horários, feriados, espelho de horas e banco de horas, com telas e "Meu ponto" para qualquer perfil. Ainda sem a importação do relógio (RF25) e sem a planilha mensal (RF29), veja [READMEponto.md](READMEponto.md)
+- ✅ **Ponto** (RF21 a RF27, RF29): marcações lançadas à mão, horários, feriados, espelho de horas, banco de horas e planilha mensal em .xlsx, com telas e "Meu ponto" para qualquer perfil. Ainda sem a importação do relógio (RF25), veja [READMEponto.md](READMEponto.md)
 - ✅ **Calendário e reuniões** (RF39 em parte, RF40 sem lembretes), veja [READMEcalendario.md](READMEcalendario.md)
 - ✅ **Anexos** (RF14, comprovante do RF28 e ASO), só para ADMIN e RH, veja [READMEanexo.md](READMEanexo.md)
 - ✅ **Histórico de cargos** (RF16): o que mudou, quando e por quem, na tela do cargo, só para ADMIN e RH, veja [READMEcargo.md](READMEcargo.md)
@@ -338,7 +338,7 @@ A acessibilidade (RF44) vale desde a primeira tela.
 ### Depois do MVP
 
 5. ✅ **Férias, exames e alertas** (RF17 a RF20): concluído, veja a lista acima
-6. **Horas** (RF22 a RF25, RF28, RF29): faltas, ajustes e espelho de conferência já estão prontos (lista acima). Falta importar o arquivo do relógio (AFD) e gerar a planilha mensal em .xlsx, a partir de um AFD de amostra. *Também fica para o final do projeto.* O espelho oficial continua fora do sistema
+6. **Horas** (RF22 a RF25, RF28, RF29): faltas, ajustes, espelho de conferência e planilha mensal já estão prontos (lista acima). Falta importar o arquivo do relógio (AFD), a partir de um arquivo de amostra. *Também fica para o final do projeto.* O espelho oficial continua fora do sistema
 7. ✅ **Anexos** (RF14, comprovantes do RF28 e ASO): concluído, veja a lista acima
 8. **Solicitações e notificações do funcionário** (RF43): o pedido de férias e o envio de atestado estão prontos (lista acima). Conforme o uso mostrar, o que ficou de fora do dashboard: gráficos (RF09) e aviso por e-mail (RF10). Os vales (RF33 a RF35), o histórico de cargos (RF16), o dashboard (RF07, RF08, RF11) e o acesso do funcionário (RF42) estão prontos, veja a lista acima
 

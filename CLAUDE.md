@@ -2,7 +2,7 @@
 
 Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar neste repositório.
 
-O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login com código por e-mail, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores, exames e férias/afastamentos, além das faltas, a lista de pendências e o ponto (marcações, horários, feriados, espelho e banco de horas), as reuniões, o calendário, as últimas alterações, os anexos, os vales, o acesso do funcionário aos próprios dados e as solicitações de férias e de atestado; o frontend tem login em duas etapas, sessão, logout, página inicial com o dashboard de cada perfil, menu por perfil e as telas de usuários, senha, cargos, colaboradores, exames, férias, faltas, pendências, ponto, reuniões, o calendário, os anexos, os vales, "Meus dados" e as solicitações. Os demais módulos de negócio ainda não foram implementados.
+O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login com código por e-mail, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores, exames e férias/afastamentos, além das faltas, a lista de pendências e o ponto (marcações, horários, feriados, espelho e banco de horas), as reuniões, o calendário, as últimas alterações, os anexos, os vales, o acesso do funcionário aos próprios dados e as solicitações de férias e de atestado; o frontend tem login em duas etapas, sessão, logout, página inicial com o dashboard de cada perfil, menu por perfil e as telas de usuários, senha, cargos, colaboradores, exames, férias, faltas, pendências, ponto (com a planilha mensal de horas), reuniões, o calendário, os anexos, os vales, "Meus dados" e as solicitações. Os demais módulos de negócio ainda não foram implementados.
 
 ## Documentação
 
@@ -22,7 +22,7 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 - `docs/READMEsolicitacao.md`: pedido de férias e envio de atestado pelo funcionário (RF43): rotas, quem responde, lançamento, saldo e avisos.
 - `docs/READMEpendencia.md`: vencimentos de exames, experiência, férias e estágio, calculados a cada consulta; exames só para ADMIN e RH.
 - `docs/READMEcolaborador.md`: rotas, campos, regra do estágio, importação por planilha e limitações do CRUD de colaboradores.
-- `docs/READMEponto.md`: marcações, horários, feriados, espelho e banco de horas (RF21–RF27): regra de cálculo, rotas e limitações.
+- `docs/READMEponto.md`: marcações, horários, feriados, espelho, banco de horas e planilha mensal (RF21–RF27, RF29): regra de cálculo, rotas e limitações.
 - `docs/READMEcalendario.md`: tela inicial (dashboard, últimas alterações e calendário) e reuniões: rotas, o que cada perfil vê e limitações.
 - `docs/READMEbackup.md`: backup criptografado do banco, teste e restauração.
 - `docs/READMEvercel.md`: ambiente de teste na Vercel + Supabase: arquitetura, variáveis, limitações e o que fazer antes de dados reais.
@@ -34,7 +34,7 @@ Se algum README divergir do código, vale o código.
 - Perfis: `ADMIN` (tudo: configuração, usuários, permissões, relatórios), `FINANCEIRO` (pagamentos, vales, contas a pagar), `RH` (cadastro, exames, férias, faltas, ponto), `GESTOR` (consultas e aprovações), `FUNCIONARIO` (**apenas os próprios dados**, RF42; a exceção é o calendário, onde vê quem está de férias).
 - RF02: sessão com expiração e logout.
 - RF05: registrar quem criou, editou ou excluiu dados (`LogAuditoria`). Edição e exclusão guardam a linha anterior em `detalhes` (`{ anterior }`); login, falha de login (só de e-mail existente), logout e reutilização de refresh token também são registrados, com o IP. Leituras não são auditadas, exceto o download de anexo (`BAIXAR`).
-- Escopo do MVP: acesso (RF01–RF06), colaboradores (RF12, RF13), cargos (RF15) e acessibilidade (RF44). O ponto é marcado no relógio da empresa; o sistema guarda marcações lançadas à mão (RF21) e calcula o espelho e o banco de horas. A importação do AFD do relógio ainda não existe. A ordem está em "Próximos Passos" do `docs/readmeDashPulse.md`.
+- Escopo do MVP: acesso (RF01–RF06), colaboradores (RF12, RF13), cargos (RF15) e acessibilidade (RF44). O ponto é marcado no relógio da empresa; o sistema guarda marcações lançadas à mão (RF21), calcula o espelho e o banco de horas e gera a planilha do mês (RF29). A importação do AFD do relógio ainda não existe. A ordem está em "Próximos Passos" do `docs/readmeDashPulse.md`.
 - Em produção a própria API entrega as telas (`Dockerfile` na raiz), numa instância só.
 
 ## Comandos
@@ -189,6 +189,7 @@ src/
 - O dashboard (`components/Painel.tsx`) só usa rotas que já existem. Cartão novo: nome e tela em `CARTOES`, perfis em `POR_PERFIL` (`painel.ts`) e o valor em `conteudos` (`Painel.tsx`). As últimas alterações são um bloco à parte (`UltimasAlteracoes.tsx`), com os textos em `alteracoes.ts`: assunto novo entra lá e na regra da API.
 - O filtro e a página da lista de colaboradores ficam no endereço (`filtroColaboradores.ts`).
 - A importação de colaboradores lê o CSV no navegador (`importacao.ts`) e envia JSON. Só duas rotas recebem arquivo, `POST /api/anexos` e `POST /api/solicitacoes/atestados` (`express.raw`, até 3 MB). No atestado, `fotos.ts` reduz a foto antes do envio.
+- A planilha mensal de horas é montada no navegador (`planilhaHoras.ts`) com a `write-excel-file`, carregada com `import()` no clique. Use só a entrada `universal-single-thread`: as outras do navegador criam um Web Worker, que a CSP bloqueia.
 - O token de acesso fica só na memória; não use `localStorage`. A renovação é uma por vez, inclusive entre abas (`navigator.locks`), e o logout avisa as outras abas (`BroadcastChannel`).
 - As cores são tokens em `index.css` (`bg-fundo`, `text-suave`, `bg-principal`...), com tema claro e escuro (`light-dark()`; a escolha do menu fica em `tema.ts`); não escreva cores do Tailwind direto nas telas (a exceção é o vermelho do botão de excluir).
 
