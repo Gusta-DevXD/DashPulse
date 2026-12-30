@@ -1,8 +1,8 @@
 # Tela inicial, calendário e reuniões
 
-Dashboard (RF07, RF08) e calendário do mês (RF39) na tela inicial, e cadastro de reuniões com convidados (RF40).
+Dashboard (RF07, RF08), últimas alterações (RF11) e calendário do mês (RF39) na tela inicial, e cadastro de reuniões com convidados (RF40).
 
-> **Status:** implementado. Migração `20261222T1947_eventos`, que cria as tabelas `Evento` e `EventoParticipante`. O calendário só tem a visão mensal, e o dashboard não tem rota nem tabela próprias.
+> **Status:** implementado. Migração `20261222T1947_eventos`, que cria as tabelas `Evento` e `EventoParticipante`. O calendário só tem a visão mensal, e o dashboard não tem tabela própria; a única rota feita para ele é a das últimas alterações.
 
 ## Dashboard
 
@@ -25,6 +25,26 @@ No topo da tela inicial ficam os cartões, "Precisa de atenção" e "Próximos 7
 - "Próximos 7 dias" vai de hoje a hoje + 6: reuniões, feriados e as férias e afastamentos que começam no período. Vencimento de exame fica só em "Precisa de atenção", para ADMIN e RH.
 - Cada bloco carrega e falha sozinho.
 - Sem colaborador ligado, sem início do controle ou sem horário, o cartão do banco de horas explica, em vez de mostrar zero.
+
+## Últimas alterações
+
+Bloco do Início só para ADMIN e RH, entre "Próximos 7 dias" e o calendário: o que mudou, de quem, quando e quem fez. O nome do colaborador leva ao cadastro.
+
+`GET /api/alteracoes`, só ADMIN e RH, sem parâmetros. Respostas: 200, 401, 403. Devolve as 8 operações mais recentes que o perfil vê, lidas da `LogAuditoria` (regra em `src/shared/regras/alteracoes.ts`).
+
+| Campo | Conteúdo |
+|---|---|
+| `quando`, `autor` | data e hora; e-mail de quem fez |
+| `entidade`, `acao` | ex.: `Falta`, `EXCLUIR` |
+| `tipo` | `FERIAS`, `AFASTAMENTO` ou `ATESTADO`; `null` nos outros assuntos |
+| `nome` | do colaborador ou do registro; `null` se não houver |
+| `colaboradorId` | `null` se não for de um colaborador |
+| `quantidade` | 1; na importação, quantas pessoas |
+
+- Aparecem: colaboradores, cargos, férias e afastamentos, faltas, exames, anexos, reuniões, feriados, horários, ajustes de horas, tipos de vale, vales, fechamento dos vales e respostas às solicitações. Alterações de usuários, só para o ADMIN.
+- Não aparecem: acessos, senhas, convites, downloads, marcações de ponto e o que o funcionário pede ou cancela. Entidade ou ação nova só entra quando for incluída na regra (`MOSTRA`) e nos textos da tela (`frontend/src/alteracoes.ts`).
+- O que foi salvo na mesma operação vira uma linha: aprovar férias não repete o lançamento, e a importação mostra só o total.
+- O valor alterado, o motivo e o nome do arquivo nunca saem da API.
 
 ## Calendário
 
@@ -78,7 +98,7 @@ Sem token a resposta é `401`. FINANCEIRO e FUNCIONARIO recebem `403`: veem só 
 
 ## Telas
 
-- **Início:** no topo, só quando há novidade, o bloco "Solicitações" (`READMEsolicitacao.md`); depois, o dashboard e, abaixo dele, o calendário do mês, com o mês no endereço (`?mes=`). Em área larga aparece a grade, e o dia escolhido é detalhado embaixo; em área estreita, a lista dos dias com algo marcado. Cada tipo vem escrito, sem depender só da cor.
+- **Início:** no topo, só quando há novidade, o bloco "Solicitações" (`READMEsolicitacao.md`); depois, o dashboard, as últimas alterações (ADMIN e RH) e o calendário do mês, com o mês no endereço (`?mes=`). Em área larga aparece a grade, e o dia escolhido é detalhado embaixo; em área estreita, a lista dos dias com algo marcado. Cada tipo vem escrito, sem depender só da cor.
 - **Geral > Reuniões** (ADMIN, RH e GESTOR): lista do mês, criação, edição e exclusão com confirmação. O formulário busca convidados pelo nome.
 
 ## Limitações conhecidas
@@ -89,8 +109,10 @@ Sem token a resposta é `401`. FINANCEIRO e FUNCIONARIO recebem `403`: veem só 
 - Ao desativar um colaborador, as ausências dele somem também dos meses passados.
 - Para editar uma reunião com convidado desativado, é preciso desmarcá-lo.
 - Pagamentos e contas a pagar entram quando esses módulos existirem.
-- Dashboard sem gráficos (RF09: não há despesas nem pagamentos no sistema), sem aviso por e-mail (RF10) e sem as últimas alterações (RF11).
-- Os números do dashboard são buscados ao abrir a tela e não se atualizam sozinhos.
+- Dashboard sem gráficos (RF09: não há despesas nem pagamentos no sistema) e sem aviso por e-mail (RF10).
+- Os números do dashboard são buscados ao abrir a tela e não se atualizam sozinhos. As últimas alterações também.
+- Últimas alterações: salvar sem mudar nada aparece como "alterado", e mudança de salário aparece só como cadastro alterado. Não há tela com a lista completa.
+- A busca das últimas alterações lê até 2.000 registros, os mais novos. Levou 22 ms com 100 mil registros na auditoria e 36 ms com 500 mil (mediana, banco local), sem índice próprio.
 
 ## Decisões
 
@@ -98,4 +120,4 @@ Sem token a resposta é `401`. FINANCEIRO e FUNCIONARIO recebem `403`: veem só 
 2. **Exames só para ADMIN e RH:** é dado de saúde (LGPD).
 3. **Data e horas separadas,** como na marcação de ponto, para o fuso não mudar o dia.
 4. **Convidados são usuários,** porque só quem tem login abre o calendário.
-5. **Dashboard montado no frontend,** para a permissão continuar só na rota de cada dado. Se a tela ficar lenta, vale criar uma rota única.
+5. **Dashboard montado no frontend,** para a permissão continuar só na rota de cada dado. Se a tela ficar lenta, vale criar uma rota única. As últimas alterações têm rota própria porque a auditoria não pode ir inteira ao navegador.

@@ -2,7 +2,7 @@
 
 Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar neste repositório.
 
-O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login com código por e-mail, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores, exames e férias/afastamentos, além das faltas, a lista de pendências e o ponto (marcações, horários, feriados, espelho e banco de horas), as reuniões, o calendário, os anexos, os vales, o acesso do funcionário aos próprios dados e as solicitações de férias e de atestado; o frontend tem login em duas etapas, sessão, logout, página inicial com o dashboard de cada perfil, menu por perfil e as telas de usuários, senha, cargos, colaboradores, exames, férias, faltas, pendências, ponto, reuniões, o calendário, os anexos, os vales, "Meus dados" e as solicitações. Os demais módulos de negócio ainda não foram implementados.
+O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem login com código por e-mail, verificação do token, autorização por perfil, gestão de usuários e senhas e os CRUDs de cargos, colaboradores, exames e férias/afastamentos, além das faltas, a lista de pendências e o ponto (marcações, horários, feriados, espelho e banco de horas), as reuniões, o calendário, as últimas alterações, os anexos, os vales, o acesso do funcionário aos próprios dados e as solicitações de férias e de atestado; o frontend tem login em duas etapas, sessão, logout, página inicial com o dashboard de cada perfil, menu por perfil e as telas de usuários, senha, cargos, colaboradores, exames, férias, faltas, pendências, ponto, reuniões, o calendário, os anexos, os vales, "Meus dados" e as solicitações. Os demais módulos de negócio ainda não foram implementados.
 
 ## Documentação
 
@@ -23,7 +23,7 @@ O DashPulse é um sistema de gestão de RH e financeiro. No backend já existem 
 - `docs/READMEpendencia.md`: vencimentos de exames, experiência, férias e estágio, calculados a cada consulta; exames só para ADMIN e RH.
 - `docs/READMEcolaborador.md`: rotas, campos, regra do estágio, importação por planilha e limitações do CRUD de colaboradores.
 - `docs/READMEponto.md`: marcações, horários, feriados, espelho e banco de horas (RF21–RF27): regra de cálculo, rotas e limitações.
-- `docs/READMEcalendario.md`: tela inicial (dashboard e calendário) e reuniões: rotas, o que cada perfil vê e limitações.
+- `docs/READMEcalendario.md`: tela inicial (dashboard, últimas alterações e calendário) e reuniões: rotas, o que cada perfil vê e limitações.
 - `docs/READMEbackup.md`: backup criptografado do banco, teste e restauração.
 - `docs/READMEvercel.md`: ambiente de teste na Vercel + Supabase: arquitetura, variáveis, limitações e o que fazer antes de dados reais.
 
@@ -127,7 +127,7 @@ src/
 └── server.ts            # chama criarApp() e abre a porta
 ```
 
-Há vinte e um módulos: `auth`, `usuario`, `cargo`, `colaborador`, `exame`, `ausencia`, `falta`, `anexo` (arquivos, só ADMIN e RH), `pendencia` (só leitura, com a regra em `shared/regras/pendencias.ts`), `feriado`, `horario`, `marcacao`, `horas` (espelho, só leitura, regra em `shared/regras/horas.ts` e `espelho.ts`) `banco` (banco de horas, regra em `shared/regras/banco.ts`), `evento` (reuniões), `calendario` (só leitura, regra em `shared/regras/calendario.ts`), `tipo-vale`, `vale` (quem recebe qual vale), `fechamento-vale` (o mês dos vales, regra em `shared/regras/vales.ts`; só ADMIN e FINANCEIRO fecham e pagam), `solicitacao` (pedidos de férias e atestados; a aprovação faz o lançamento, regras em `shared/regras/solicitacoes.ts` e `atestados.ts`) e `meu` (só leitura, os dados do próprio usuário: o colaborador sai do login, nunca da URL). Use `cargo` como modelo para um CRUD:
+Há vinte e dois módulos: `auth`, `usuario`, `cargo`, `colaborador`, `exame`, `ausencia`, `falta`, `anexo` (arquivos, só ADMIN e RH), `pendencia` (só leitura, com a regra em `shared/regras/pendencias.ts`), `feriado`, `horario`, `marcacao`, `horas` (espelho, só leitura, regra em `shared/regras/horas.ts` e `espelho.ts`) `banco` (banco de horas, regra em `shared/regras/banco.ts`), `evento` (reuniões), `calendario` (só leitura, regra em `shared/regras/calendario.ts`), `alteracao` (últimas alterações, só leitura da `LogAuditoria`, regra em `shared/regras/alteracoes.ts`), `tipo-vale`, `vale` (quem recebe qual vale), `fechamento-vale` (o mês dos vales, regra em `shared/regras/vales.ts`; só ADMIN e FINANCEIRO fecham e pagam), `solicitacao` (pedidos de férias e atestados; a aprovação faz o lançamento, regras em `shared/regras/solicitacoes.ts` e `atestados.ts`) e `meu` (só leitura, os dados do próprio usuário: o colaborador sai do login, nunca da URL). Use `cargo` como modelo para um CRUD:
 
 - `cargoRoutes(cargoService?)` cria o repository e o service, injeta pelos construtores e aceita um service substituto.
 - Services dependem apenas de `interfaces/`, não de classes concretas. Peça só os métodos usados (`Pick<...>`, como em `criarAutenticar`).
@@ -186,7 +186,7 @@ src/
 - Telas chamam a API por `chamarApi`, que envia o token e, após um 401, renova a sessão e repete a chamada uma vez.
 - Tela nova: entra em `PAGINAS` (`paginas.ts`, com os mesmos perfis da rota da API) e em `telas` (`App.tsx`). O menu e `podeAlterar` só organizam a interface: quem barra o acesso é a API.
 - A validação do formulário só antecipa os erros comuns; a mensagem da API é mostrada na tela. Campos usam o `Campo`, que liga rótulo, dica e erro (RF44).
-- O dashboard (`components/Painel.tsx`) só usa rotas que já existem. Cartão novo: nome e tela em `CARTOES`, perfis em `POR_PERFIL` (`painel.ts`) e o valor em `conteudos` (`Painel.tsx`).
+- O dashboard (`components/Painel.tsx`) só usa rotas que já existem. Cartão novo: nome e tela em `CARTOES`, perfis em `POR_PERFIL` (`painel.ts`) e o valor em `conteudos` (`Painel.tsx`). As últimas alterações são um bloco à parte (`UltimasAlteracoes.tsx`), com os textos em `alteracoes.ts`: assunto novo entra lá e na regra da API.
 - O filtro e a página da lista de colaboradores ficam no endereço (`filtroColaboradores.ts`).
 - A importação de colaboradores lê o CSV no navegador (`importacao.ts`) e envia JSON. Só duas rotas recebem arquivo, `POST /api/anexos` e `POST /api/solicitacoes/atestados` (`express.raw`, até 3 MB). No atestado, `fotos.ts` reduz a foto antes do envio.
 - O token de acesso fica só na memória; não use `localStorage`. A renovação é uma por vez, inclusive entre abas (`navigator.locks`), e o logout avisa as outras abas (`BroadcastChannel`).

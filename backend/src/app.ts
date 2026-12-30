@@ -5,6 +5,7 @@ import { pool } from "./shared/database/pool.js";
 import { criarEnviadorEmail, type EnviadorEmail } from "./shared/email/enviador.js";
 import { errorHandler } from "./shared/middlewares/error-handler.js";
 import { telas } from "./shared/telas/telas.js";
+import { alteracaoRoutes } from "./modules/alteracao/routes/alteracao.routes.js";
 import { anexoRoutes } from "./modules/anexo/routes/anexo.routes.js";
 import { authRoutes } from "./modules/auth/routes/auth.routes.js";
 import { ausenciaRoutes } from "./modules/ausencia/routes/ausencia.routes.js";
@@ -85,6 +86,7 @@ export function criarApp({
   app.use("/api/pendencias", pendenciaRoutes());
   app.use("/api/eventos", eventoRoutes());
   app.use("/api/calendario", calendarioRoutes());
+  app.use("/api/alteracoes", alteracaoRoutes());
   app.use("/api/tipos-vale", tipoValeRoutes());
   app.use("/api/vales", valeRoutes());
   app.use("/api/fechamentos-vale", fechamentoValeRoutes());

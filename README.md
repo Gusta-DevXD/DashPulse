@@ -19,7 +19,7 @@ Sistema web de gestão de **RH e financeiro** para empresas, com acesso por perf
 - **Pendências:** exames, fim da experiência, prazo das férias e fim do estágio que vencem nos próximos dias.
 - **Ponto:** marcações lançadas à mão, horários, feriados, espelho e banco de horas.
 - **Vales:** tipos, quem recebe, fechamento do mês com desconto das faltas, pagamento e planilha.
-- **Dashboard:** na tela inicial, os indicadores de cada perfil, o que precisa de atenção e os próximos 7 dias.
+- **Dashboard:** na tela inicial, os indicadores de cada perfil, o que precisa de atenção, os próximos 7 dias e, para ADMIN e RH, as últimas alterações.
 - **Calendário e reuniões:** o mês na tela inicial, conforme o perfil, e reuniões com convidados.
 - **Acesso do funcionário:** cada pessoa consulta o próprio cadastro, férias, faltas, vales e pendências.
 - **Solicitações:** a pessoa pede férias, e a aprovação do RH já lança o período.
