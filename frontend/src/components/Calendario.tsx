@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { listarCalendario, NOMES_ITENS, type ItemCalendario, type TipoItem } from '../api/calendario'
-import { diaPorExtenso, itensPorDia, nomeDoMes, ordenarTipos, rotuloDoDia, semanasDoMes, textoCurto } from '../calendarioMes'
+import { diaPorExtenso, diasDaSemana, itensPorDia, nomeDaSemana, nomeDoMes, ordenarTipos, rotuloDoDia, semanasDoMes, textoCurto } from '../calendarioMes'
 import { CARTAO, FOCO } from '../estilos'
 import { data, hojeLocal } from '../formato'
-import { ehMes, mesDe } from '../tempo'
+import { juntarMeses, mesesDe } from '../painel'
+import { domingoDe, ehData, ehMes, mesDe, periodoDoMes, somarDias } from '../tempo'
 import { useBusca } from '../useBusca'
 import Falha from './Falha'
 import SeletorMes from './SeletorMes'
+import SeletorSemana from './SeletorSemana'
 
 // Classes escritas por inteiro, para o Tailwind encontrá-las
 const COR: Record<TipoItem, string> = {
@@ -26,6 +28,11 @@ const SEMANA = [
   ['Sex', 'sexta-feira'],
   ['Sáb', 'sábado'],
 ] as const
+// O que muda entre as visões. A semana mostra o texto inteiro, então a grade dela pede mais largura
+const VISAO = {
+  mes: { grade: 'hidden space-y-4 @xl:block', lista: '@xl:hidden', item: 'truncate', maximo: 3, vazio: 'Nada marcado neste mês.' },
+  semana: { grade: 'hidden space-y-4 @3xl:block', lista: '@3xl:hidden', item: 'wrap-anywhere', maximo: Infinity, vazio: 'Nada marcado nesta semana.' },
+}
 
 // Os itens de um dia, com o tipo escrito e os detalhes
 function ListaDoDia({ itens }: { itens: ItemCalendario[] }) {
@@ -57,22 +64,48 @@ function ListaDoDia({ itens }: { itens: ItemCalendario[] }) {
   )
 }
 
-// Calendário do mês na tela inicial. O que aparece depende do perfil: quem filtra é a API
+function BotaoVisao({ ativa, aoClicar, children }: { ativa: boolean; aoClicar: () => void; children: string }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={ativa}
+      onClick={aoClicar}
+      className={`cursor-pointer px-4 first:rounded-l-md last:rounded-r-md not-first:border-l not-first:border-borda focus-visible:z-10 ${ativa ? 'bg-principal-fraca font-semibold' : 'hover:bg-texto/5'} ${FOCO}`}
+    >
+      {children}
+    </button>
+  )
+}
+
+// Calendário da tela inicial, por mês ou por semana (RF39). O que aparece depende do perfil: quem filtra é a API
 export default function Calendario() {
   const [endereco, setEndereco] = useSearchParams()
   const hoje = hojeLocal()
-  // O mês fica no endereço: o "voltar" do navegador o mantém
+  // O mês ou a semana ficam no endereço: o "voltar" do navegador os mantém. Sem semana válida, é a visão do mês
+  const pedida = endereco.get('semana') ?? ''
+  const semana = ehData(pedida) ? domingoDe(pedida) : null
   const mes = ehMes(endereco.get('mes') ?? '') ? endereco.get('mes')! : mesDe(hoje)
-  const { dados: itens, erro, recarregar } = useBusca(() => listarCalendario(mes), mes, true, 'Não foi possível carregar o calendário.')
+  const periodo = semana ? { de: semana, ate: somarDias(semana, 6) } : periodoDoMes(mes)
+  const nome = semana ? nomeDaSemana(semana, hoje) : nomeDoMes(mes)
+  const visao = VISAO[semana ? 'semana' : 'mes']
+  const mudar = (novo: { mes: string } | { semana: string }) => setEndereco(novo, { replace: true })
 
-  // Dia aberto embaixo da grade. Num mês novo, começa em hoje (se for o mês atual)
-  const [escolha, setEscolha] = useState<{ mes: string; dia: string }>()
-  const dia = escolha?.mes === mes ? escolha.dia : mesDe(hoje) === mes ? hoje : null
+  // A semana que passa de um mês para o outro busca os dois; se um falhar, falha inteira
+  const { dados: itens, erro, recarregar } = useBusca(
+    async () => (semana ? juntarMeses(await Promise.all(mesesDe(semana).map(listarCalendario)), semana) : listarCalendario(mes)),
+    semana ?? mes,
+    true,
+    'Não foi possível carregar o calendário.',
+  )
+
+  // Dia aberto embaixo da grade: o escolhido, se estiver no período; senão hoje, se estiver
+  const [escolha, setEscolha] = useState<string>()
+  const dia = [escolha, hoje].find((d) => d && d >= periodo.de && d <= periodo.ate) ?? null
 
   // O React Compiler guarda este cálculo entre as renderizações
-  const porDia = itensPorDia(itens ?? [], mes)
+  const porDia = itensPorDia(itens ?? [], periodo)
   const diasComItens = [...porDia.keys()].sort()
-  const tipos = ordenarTipos((itens ?? []).map((i) => i.tipo))
+  const tipos = ordenarTipos([...porDia.values()].flat().map((i) => i.tipo))
   const doDia = dia ? (porDia.get(dia) ?? []) : []
 
   return (
@@ -80,10 +113,27 @@ export default function Calendario() {
     <section aria-labelledby="titulo-calendario" className="@container space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 id="titulo-calendario" className="text-xl font-semibold">
-          Calendário <span className="font-normal text-suave">· {nomeDoMes(mes)}</span>
+          Calendário <span className="font-normal text-suave">
+            · <span aria-live="polite">{nome}</span>
+          </span>
         </h2>
-        <div className="w-full max-w-xs">
-          <SeletorMes valor={mes} aoMudar={(novo) => setEndereco({ mes: novo }, { replace: true })} />
+        <div className="flex flex-wrap items-end gap-4">
+          {/* Ao trocar de visão, o dia aberto continua à vista */}
+          <div role="group" aria-label="Visão do calendário" className="flex h-11 rounded-md border border-borda">
+            <BotaoVisao ativa={!semana} aoClicar={() => semana && mudar({ mes: mesDe(dia ?? semana) })}>
+              Mês
+            </BotaoVisao>
+            <BotaoVisao ativa={!!semana} aoClicar={() => !semana && mudar({ semana: domingoDe(dia ?? periodo.de) })}>
+              Semana
+            </BotaoVisao>
+          </div>
+          {semana ? (
+            <SeletorSemana domingo={semana} aoMudar={(nova) => mudar({ semana: nova })} />
+          ) : (
+            <div className="w-full max-w-xs @xl:w-72">
+              <SeletorMes valor={mes} aoMudar={(novo) => mudar({ mes: novo })} />
+            </div>
+          )}
         </div>
       </div>
 
@@ -104,12 +154,12 @@ export default function Calendario() {
             </ul>
           )}
 
-          {/* Calendário largo: a grade do mês e, embaixo, o dia escolhido */}
-          <div className="hidden space-y-4 @xl:block">
+          {/* Calendário largo: a grade do mês ou da semana e, embaixo, o dia escolhido */}
+          <div className={visao.grade}>
             {/* relative: o texto sr-only fica preso na caixa */}
             <div className={`relative overflow-hidden ${CARTAO}`}>
               <table className="w-full table-fixed">
-                <caption className="sr-only">Calendário de {nomeDoMes(mes)}</caption>
+                <caption className="sr-only">Calendário de {nome}</caption>
                 <thead className="text-sm text-suave">
                   <tr>
                     {SEMANA.map(([curto, nome]) => (
@@ -121,9 +171,9 @@ export default function Calendario() {
                   </tr>
                 </thead>
                 <tbody>
-                  {semanasDoMes(mes).map((semana, s) => (
+                  {(semana ? [diasDaSemana(semana)] : semanasDoMes(mes)).map((dias, s) => (
                     <tr key={s}>
-                      {semana.map((d, i) => {
+                      {dias.map((d, i) => {
                         const lista = d ? (porDia.get(d) ?? []) : []
                         return (
                           <td key={i} className="h-28 border-t border-linha p-1 align-top not-first:border-l">
@@ -132,7 +182,7 @@ export default function Calendario() {
                                 type="button"
                                 aria-label={rotuloDoDia(d, lista.length, hoje)}
                                 aria-pressed={d === dia}
-                                onClick={() => setEscolha({ mes, dia: d })}
+                                onClick={() => setEscolha(d)}
                                 className={`flex size-full cursor-pointer flex-col gap-1 rounded-md p-1 text-left hover:bg-texto/5 ${d === dia ? 'bg-principal-fraca' : ''} ${FOCO}`}
                               >
                                 {/* Hoje fica num círculo */}
@@ -141,13 +191,13 @@ export default function Calendario() {
                                 >
                                   {Number(d.slice(8))}
                                 </span>
-                                {lista.slice(0, 3).map((item, j) => (
-                                  <span key={j} className="flex w-full items-center gap-1 text-xs">
-                                    <span className={`size-2 shrink-0 rounded-full ${COR[item.tipo]}`} />
-                                    <span className="min-w-0 truncate">{textoCurto(item)}</span>
+                                {lista.slice(0, visao.maximo).map((item, j) => (
+                                  <span key={j} className="flex w-full items-start gap-1 text-xs">
+                                    <span className={`mt-1 size-2 shrink-0 rounded-full ${COR[item.tipo]}`} />
+                                    <span className={`min-w-0 ${visao.item}`}>{textoCurto(item)}</span>
                                   </span>
                                 ))}
-                                {lista.length > 3 && <span className="text-xs text-suave">+{lista.length - 3}</span>}
+                                {lista.length > visao.maximo && <span className="text-xs text-suave">+{lista.length - visao.maximo}</span>}
                               </button>
                             )}
                           </td>
@@ -173,9 +223,9 @@ export default function Calendario() {
           </div>
 
           {/* Calendário estreito: só os dias com algo marcado */}
-          <div className="@xl:hidden">
+          <div className={visao.lista}>
             {diasComItens.length === 0 ? (
-              <p>Nada marcado neste mês.</p>
+              <p>{visao.vazio}</p>
             ) : (
               <ol className="space-y-3">
                 {diasComItens.map((d) => (
