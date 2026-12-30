@@ -1,8 +1,8 @@
 # Tela inicial, calendário e reuniões
 
-Dashboard (RF07, RF08), últimas alterações (RF11) e calendário do mês (RF39) na tela inicial, e cadastro de reuniões com convidados (RF40).
+Dashboard (RF07, RF08), últimas alterações (RF11) e calendário por mês ou por semana (RF39) na tela inicial, e cadastro de reuniões com convidados (RF40).
 
-> **Status:** implementado. Migração `20261222T1947_eventos`, que cria as tabelas `Evento` e `EventoParticipante`. O calendário só tem a visão mensal, e o dashboard não tem tabela própria; a única rota feita para ele é a das últimas alterações.
+> **Status:** implementado. Migração `20261222T1947_eventos`, que cria as tabelas `Evento` e `EventoParticipante`. O dashboard não tem tabela própria; a única rota feita para ele é a das últimas alterações.
 
 ## Dashboard
 
@@ -98,12 +98,12 @@ Sem token a resposta é `401`. FINANCEIRO e FUNCIONARIO recebem `403`: veem só 
 
 ## Telas
 
-- **Início:** no topo, só quando há novidade, o bloco "Solicitações" (`READMEsolicitacao.md`); depois, o dashboard, as últimas alterações (ADMIN e RH) e o calendário do mês, com o mês no endereço (`?mes=`). Em área larga aparece a grade, e o dia escolhido é detalhado embaixo; em área estreita, a lista dos dias com algo marcado. Cada tipo vem escrito, sem depender só da cor.
+- **Início:** no topo, só quando há novidade, o bloco "Solicitações" (`READMEsolicitacao.md`); depois, o dashboard, as últimas alterações (ADMIN e RH) e o calendário, por mês ou por semana, com o período no endereço (`?mes=2026-12` ou `?semana=2026-12-27`). Em área larga aparece a grade, e o dia escolhido é detalhado embaixo; em área estreita, a lista dos dias com algo marcado. A semana vai de domingo a sábado e mostra todos os itens; a grade do mês corta em 3 por dia. Cada tipo vem escrito, sem depender só da cor.
 - **Geral > Reuniões** (ADMIN, RH e GESTOR): lista do mês, criação, edição e exclusão com confirmação. O formulário busca convidados pelo nome.
 
 ## Limitações conhecidas
 
-- Sem visões semanal e diária, lembretes, e-mail aos convidados, reunião que se repete ou confirmação de presença.
+- Sem visão diária separada (o detalhe do dia faz esse papel), grade de horas, lembretes, e-mail aos convidados, reunião que se repete ou confirmação de presença.
 - Reunião acontece num dia só, e a API não confere choque de horário.
 - A descrição não aparece no calendário: quem é só convidado não a vê.
 - Ao desativar um colaborador, as ausências dele somem também dos meses passados.
@@ -121,3 +121,4 @@ Sem token a resposta é `401`. FINANCEIRO e FUNCIONARIO recebem `403`: veem só 
 3. **Data e horas separadas,** como na marcação de ponto, para o fuso não mudar o dia.
 4. **Convidados são usuários,** porque só quem tem login abre o calendário.
 5. **Dashboard montado no frontend,** para a permissão continuar só na rota de cada dado. Se a tela ficar lenta, vale criar uma rota única. As últimas alterações têm rota própria porque a auditoria não pode ir inteira ao navegador.
+6. **A visão semanal usa a rota do mês,** uma ou duas vezes, quando a semana passa de um mês para o outro. Assim não há outra rota nem outro filtro por perfil.

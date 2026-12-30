@@ -79,7 +79,7 @@ Usuário → Front-end → API REST → Autenticação e permissões
 | RF36 | Contas a pagar | Cadastro com descrição, valores, vencimento, status e forma de pagamento | Cortado\* |
 | RF37 | Contas a pagar | Alerta na tela inicial para despesas perto do vencimento | Cortado\* |
 | RF38 | Comprovantes | Anexar comprovantes às despesas e aos pagamentos | Cortado\* |
-| RF39 | Calendário | Exibir férias, exames, pagamentos, contas e reuniões, nas visões mensal, semanal e diária | Fase 2 (visão mensal na tela inicial; faltam semanal, diária, pagamentos e contas) |
+| RF39 | Calendário | Exibir férias, exames, pagamentos, contas e reuniões, nas visões mensal, semanal e diária | Fase 2 (visões mensal e semanal na tela inicial, com o detalhe do dia; faltam pagamentos e contas) |
 | RF40 | Calendário | Criar, editar, excluir e filtrar eventos, com lembretes e registro de quem criou | Fase 2 (reuniões com convidados, sem lembretes) |
 | RF41 | Relatórios | Relatórios gerais (Adm) | Sob demanda |
 | RF42 | Funcionário | Consultar apenas os próprios dados | Fase 2 |
