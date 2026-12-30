@@ -15,6 +15,8 @@ export function horasRoutes(horasService?: IHorasService): Router {
 
   // A equipe: ADMIN, RH e GESTOR escolhem o colaborador. FINANCEIRO e FUNCIONARIO ficam de fora
   router.get("/espelho", autenticar, autorizar("ADMIN", "RH", "GESTOR"), controller.espelho.bind(controller));
+  // O mês de todos de uma vez, para a planilha: os mesmos perfis do espelho
+  router.get("/equipe", autenticar, autorizar("ADMIN", "RH", "GESTOR"), controller.equipe.bind(controller));
   // O próprio: qualquer usuário logado, só dos próprios dados (o service busca pelo usuário)
   router.get("/meu-espelho", autenticar, controller.meuEspelho.bind(controller));
 

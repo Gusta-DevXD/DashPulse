@@ -6,7 +6,7 @@ import { HorasService } from "../../src/modules/horas/services/horas.service.js"
 
 const FILTRO = { colaboradorId: "3", de: "2026-11-03", ate: "2026-11-04" };
 const DADOS: DadosBrutos = {
-  colaborador: { id: 3, nome: "Fabricio", admissao: "2025-09-15", horario: { id: 1, nome: "Horário 4", jornada: [0, 510, 510, 510, 510, 480, 120] } },
+  colaborador: { id: 3, nome: "Fabricio", ativo: true, admissao: "2025-09-15", horario: { id: 1, nome: "Horário 4", jornada: [0, 510, 510, 510, 510, 480, 120] } },
   marcacoes: [
     { data: "2026-11-03", hora: "08:00" }, { data: "2026-11-03", hora: "11:59" },
     { data: "2026-11-03", hora: "13:29" }, { data: "2026-11-03", hora: "18:02" },
@@ -15,13 +15,15 @@ const DADOS: DadosBrutos = {
 };
 
 // Repository falso: "dados" é o que o banco devolve; "colaboradorDoUsuario" o vínculo do usuário
-function montar(dados: DadosBrutos | null = DADOS, colaboradorDoUsuario: number | null = 3) {
+function montar(dados: DadosBrutos | null = DADOS, colaboradorDoUsuario: number | null = 3, equipe: DadosBrutos[] = []) {
   const lidos: number[] = [];
+  const periodos: string[][] = [];
   const repository: IHorasRepository = {
     async dadosDoEspelho(id) { lidos.push(id); return dados; },
+    async dadosDaEquipe(de, ate) { periodos.push([de, ate]); return equipe; },
     async colaboradorDoUsuario() { return colaboradorDoUsuario; },
   };
-  return { service: new HorasService(repository), lidos };
+  return { service: new HorasService(repository), lidos, periodos };
 }
 
 const rejeita = (promessa: Promise<unknown>, status: number, codigo: string) =>
@@ -73,5 +75,38 @@ describe("HorasService.meuEspelho", () => {
 
   it("período inválido dá 400", async () => {
     await rejeita(montar().service.meuEspelho(10, { de: "2026-11-05", ate: "2026-11-03" }), 400, "VALIDACAO_INVALIDA");
+  });
+});
+
+describe("HorasService.espelhoDaEquipe", () => {
+  const SEM_HORARIO: DadosBrutos = { ...DADOS, colaborador: { id: 4, nome: "Bia", ativo: false, admissao: "2026-01-05", horario: null }, marcacoes: [] };
+
+  it("lê o mês inteiro e dá a cada um os mesmos números do espelho individual", async () => {
+    const { service, periodos } = montar(DADOS, 3, [DADOS]);
+    const equipe = await service.espelhoDaEquipe({ mes: "2026-11" });
+    assert.deepEqual(periodos, [["2026-11-01", "2026-11-30"]]);
+    assert.deepEqual([equipe.mes, equipe.de, equipe.ate], ["2026-11", "2026-11-01", "2026-11-30"]);
+
+    const individual = await service.espelho({ colaboradorId: "3", de: "2026-11-01", ate: "2026-11-30" });
+    assert.deepEqual(equipe.colaboradores, [{
+      colaborador: { id: 3, nome: "Fabricio", ativo: true },
+      horario: { id: 1, nome: "Horário 4" },
+      dias: individual.dias,
+      totais: individual.totais,
+    }]);
+  });
+
+  it("quem não tem horário vem sem horas e não derruba os outros", async () => {
+    const { colaboradores } = await montar(DADOS, 3, [SEM_HORARIO, DADOS]).service.espelhoDaEquipe({ mes: "2026-11" });
+    assert.deepEqual(colaboradores[0], { colaborador: { id: 4, nome: "Bia", ativo: false }, horario: null, dias: [], totais: null });
+    assert.equal(colaboradores[1]!.dias.length, 30);
+  });
+
+  it("mês ausente ou inválido dá 400 sem ir ao banco", async () => {
+    const { service, periodos } = montar();
+    for (const ruim of [{}, { mes: "" }, { mes: "2026-13" }, { mes: "11/2026" }, { mes: ["2026-11", "2026-12"] }]) {
+      await rejeita(service.espelhoDaEquipe(ruim), 400, "VALIDACAO_INVALIDA");
+    }
+    assert.deepEqual(periodos, []);
   });
 });

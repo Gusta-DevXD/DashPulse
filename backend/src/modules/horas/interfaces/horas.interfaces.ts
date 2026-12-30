@@ -7,6 +7,7 @@ export interface DadosBrutos {
   colaborador: {
     id: number;
     nome: string;
+    ativo: boolean;
     admissao: string; // AAAA-MM-DD
     horario: { id: number; nome: string; jornada: Jornada } | null;
   };
@@ -26,9 +27,25 @@ export interface Espelho {
   totais: ReturnType<typeof totalizar>;
 }
 
+// O mês de um colaborador na lista da equipe. Sem horário não há cálculo: dias vazio e totais null
+export interface HorasDoColaborador {
+  colaborador: { id: number; nome: string; ativo: boolean };
+  horario: { id: number; nome: string } | null;
+  dias: DiaEspelho[];
+  totais: Espelho["totais"] | null;
+}
+
+export interface EspelhoDaEquipe {
+  mes: string; // AAAA-MM
+  de: string;
+  ate: string;
+  colaboradores: HorasDoColaborador[];
+}
+
 // Só leitura. null = o colaborador não existe
 export interface IHorasRepository {
   dadosDoEspelho(colaboradorId: number, de: string, ate: string): Promise<DadosBrutos | null>;
+  dadosDaEquipe(de: string, ate: string): Promise<DadosBrutos[]>;
   colaboradorDoUsuario(usuarioId: number): Promise<number | null>;
 }
 
@@ -37,4 +54,5 @@ export interface IHorasService {
   espelho(filtro: unknown): Promise<Espelho>;
   meuEspelho(usuarioId: number, filtro: unknown): Promise<Espelho>;
   espelhoDoColaborador(colaboradorId: number, de: string, ate: string): Promise<Espelho>;
+  espelhoDaEquipe(filtro: unknown): Promise<EspelhoDaEquipe>;
 }
