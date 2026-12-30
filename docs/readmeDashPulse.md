@@ -51,7 +51,7 @@ Usuário → Front-end → API REST → Autenticação e permissões
 | RF08 | Dashboard | Clique em indicador leva à página do módulo responsável | Fase 2 |
 | RF09 | Dashboard | Gráficos de despesas e pagamentos | Fase 2 (sem dados: a folha e as contas a pagar estão fora do plano) |
 | RF10 | Dashboard | Notificações de pendências e vencimentos | Fase 2 (na tela inicial; falta o e-mail) |
-| RF11 | Dashboard | Últimas alterações e demandas próximas | Fase 2 (próximos 7 dias na tela inicial; faltam as últimas alterações) |
+| RF11 | Dashboard | Últimas alterações e demandas próximas | Fase 2 (na tela inicial; as últimas alterações, só para ADMIN e RH) |
 | RF12 | Colaboradores | Cadastro (dados pessoais, contrato, status, data de admissão) | MVP |
 | RF13 | Colaboradores | Pesquisar por nome, editar, ativar e desativar | MVP |
 | RF14 | Colaboradores | Anexar documentos e contrato | Fase 2 |
@@ -323,7 +323,7 @@ Nas próximas vezes, basta `git push`.
 - ✅ **Calendário e reuniões** (RF39 em parte, RF40 sem lembretes), veja [READMEcalendario.md](READMEcalendario.md)
 - ✅ **Anexos** (RF14, comprovante do RF28 e ASO), só para ADMIN e RH, veja [READMEanexo.md](READMEanexo.md)
 - ✅ **Histórico de cargos** (RF16): o que mudou, quando e por quem, na tela do cargo, só para ADMIN e RH, veja [READMEcargo.md](READMEcargo.md)
-- ✅ **Dashboard** (RF07, RF08; RF10 e RF11 em parte): na tela inicial, os indicadores de cada perfil, o que precisa de atenção e os próximos 7 dias, veja [READMEcalendario.md](READMEcalendario.md)
+- ✅ **Dashboard** (RF07, RF08, RF11; RF10 em parte): na tela inicial, os indicadores de cada perfil, o que precisa de atenção, os próximos 7 dias e, para ADMIN e RH, as últimas alterações, veja [READMEcalendario.md](READMEcalendario.md)
 - ✅ **Vales** (RF33 a RF35): tipos, fechamento mensal, pagamento e planilha, veja [READMEvales.md](READMEvales.md)
 - ✅ **Acesso do funcionário** (RF42): "Meus dados" e as próprias pendências, só para consulta, veja [READMEfuncionario.md](READMEfuncionario.md)
 - ✅ **Solicitações** (RF43): a pessoa pede férias ou envia o atestado, o ADMIN ou o RH responde, e a tela inicial avisa, veja [READMEsolicitacao.md](READMEsolicitacao.md)
@@ -340,7 +340,7 @@ A acessibilidade (RF44) vale desde a primeira tela.
 5. ✅ **Férias, exames e alertas** (RF17 a RF20): concluído, veja a lista acima
 6. **Horas** (RF22 a RF25, RF28, RF29): faltas, ajustes e espelho de conferência já estão prontos (lista acima). Falta importar o arquivo do relógio (AFD) e gerar a planilha mensal em .xlsx, a partir de um AFD de amostra. *Também fica para o final do projeto.* O espelho oficial continua fora do sistema
 7. ✅ **Anexos** (RF14, comprovantes do RF28 e ASO): concluído, veja a lista acima
-8. **Solicitações e notificações do funcionário** (RF43): o pedido de férias e o envio de atestado estão prontos (lista acima). Conforme o uso mostrar, o que ficou de fora do dashboard: gráficos (RF09), aviso por e-mail (RF10) e últimas alterações (RF11). Os vales (RF33 a RF35), o histórico de cargos (RF16), o dashboard (RF07, RF08) e o acesso do funcionário (RF42) estão prontos, veja a lista acima
+8. **Solicitações e notificações do funcionário** (RF43): o pedido de férias e o envio de atestado estão prontos (lista acima). Conforme o uso mostrar, o que ficou de fora do dashboard: gráficos (RF09) e aviso por e-mail (RF10). Os vales (RF33 a RF35), o histórico de cargos (RF16), o dashboard (RF07, RF08, RF11) e o acesso do funcionário (RF42) estão prontos, veja a lista acima
 
 ### A confirmar com a empresa
 
