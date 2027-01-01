@@ -22,7 +22,7 @@ São dois projetos Vercel Hobby, um por pasta (`frontend/` e `backend/`). O nave
 
 | Arquivo | Para quê |
 |---|---|
-| `backend/api/index.js` | Entrada da função: exporta o `criarApp()` (o `server.ts` não é usado) e liga o `waitUntil` |
+| `backend/api/index.js` | Entrada da função: exporta o `criarApp()` (o `server.ts` não é usado), liga o `waitUntil` e fecha as conexões paradas antes de a função ser congelada (`attachDatabasePool`) |
 | `backend/vercel.json` | Região `gru1`, build `tsc` para `dist/`, tudo vai para `/api`, inclui o binário do `bcrypt` |
 | `frontend/vercel.json` | Rewrite de `/api` para a API, rotas do React para o `index.html`, cabeçalhos (CSP, HSTS...) |
 | `shared/tarefas/segundo-plano.ts` | `definirEsperaExterna`: a Vercel pode congelar a função logo após a resposta, então o envio de e-mail é registrado no `waitUntil` |
@@ -35,7 +35,7 @@ Só no ambiente **Production** do projeto da API, todas marcadas como *Sensitive
 
 | Variável | Valor |
 |---|---|
-| `DATABASE_URL` | URL do pooler do Supabase (porta 5432, modo sessão), **sem** `sslmode` |
+| `DATABASE_URL` | URL do pooler do Supabase na porta **6543** (modo transação), **sem** `sslmode`. A 5432 (modo sessão) aceita só 15 conexões ao mesmo tempo: use-a só nas migrações |
 | `DATABASE_CA` | Certificado da autoridade do Supabase (PEM, com as quebras escritas como `\n`) |
 | `JWT_SECRET` | Pelo menos 32 caracteres |
 | `APP_URL` | `https://dashpulse-web.vercel.app` (com `https`, senão a API não sobe). Se o domínio do frontend mudar, troque aqui e faça um redeploy da API |
@@ -49,7 +49,7 @@ Em produção, a API exige `https` no `APP_URL` e o `SMTP_HOST`. O frontend não
 ## Montar do zero
 
 1. **Supabase:** crie o projeto em `sa-east-1` com a **Data API desligada**. Baixe o certificado em *Database Settings > SSL*.
-2. **Migrações:** aplique com `npm run prisma:migrate` apontando a `DATABASE_URL` para o Supabase. O Supabase cria um gatilho (`ensure_rls`) que quebra a migração: veja [Armadilhas](#armadilhas).
+2. **Migrações:** aplique com `npm run prisma:migrate` apontando a `DATABASE_URL` para o Supabase, na porta 5432. O Supabase cria um gatilho (`ensure_rls`) que quebra a migração: veja [Armadilhas](#armadilhas).
 3. **Brevo:** crie a conta e verifique o remetente. **Não ative** o bloqueio de IPs não autorizados: a Vercel não tem IP fixo.
 4. **Vercel, API:** importe o repositório com *Root Directory* `backend` e as variáveis acima.
 5. **Vercel, frontend:** outro projeto, com *Root Directory* `frontend`. Confira que o `destination` do rewrite em `frontend/vercel.json` aponta para o domínio da API.
@@ -83,6 +83,8 @@ O `npm run admin:codigo` não serve aqui: ele lê o `.env`, que aponta para o ba
 - **Os anexos contam no limite do banco** (500 MB no Supabase Free): cerca de 160 arquivos de 3 MB.
 - **O Supabase Free pausa o projeto após 7 dias sem uso.** O primeiro acesso depois disso falha até ele retomar.
 - **O plano Hobby da Vercel proíbe uso comercial.**
+- **Limite de tempo por consulta:** na porta 6543 vale o do Supabase (2 min), não os 5 s do `pool.ts`. A API desiste de esperar em 6 s, mas a consulta pode continuar no banco.
+- **Memória da Vercel:** a função fica ligada uns 10 s depois da última consulta, para fechar as conexões. Isso conta na cota do plano Hobby (360 GB-h por mês); acima dela, a Vercel pode pausar o site.
 - **Cold start:** a primeira chamada depois de um tempo parado leva alguns segundos.
 - **O login de ADMIN, RH e FINANCEIRO depende da Brevo:** cada código gasta um envio do limite diário do plano.
 - **`admin:codigo` precisa do `JWT_SECRET` da API.** A Vercel não mostra variável *Sensitive*: guarde o valor num cofre de senhas. Sem ele, defina outro na Vercel e faça um *Redeploy*. As sessões abertas se renovam sozinhas e os aparelhos lembrados continuam valendo: só recomeça o login quem estava na tela do código.
@@ -103,6 +105,7 @@ O `npm run admin:codigo` não serve aqui: ele lê o `.env`, que aponta para o ba
 
 - **A migração falha no Supabase:** o gatilho `ensure_rls` liga o RLS em toda tabela nova e a migração do Prisma tropeça. Foi desligado com `ALTER EVENT TRIGGER ensure_rls DISABLE`. Se ele for religado, novas migrações podem exigir desligar de novo.
 - **A API não sobe com `APP_URL` sem `https`:** a validação de produção do `env.ts` recusa.
+- **`/saude` responde 503, "Banco indisponível.":** veja se o projeto do Supabase não está pausado e se a `DATABASE_URL` da Vercel usa a porta 6543. Depois de trocar a variável, faça um *Redeploy*.
 - **`/api/saude` dá 404:** a rota de saúde é `/saude`, na própria API (`dashpulse-api.vercel.app/saude`).
 - **O domínio antigo da API só redireciona (307):** use o `dashpulse-api.vercel.app`.
 - **Link de senha:** vale 48 h e é de uso único; abrir um link de admin ainda não usado redefine a senha.
