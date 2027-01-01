@@ -1,9 +1,9 @@
 import type { z } from "zod";
 import { AppError } from "../../../shared/errors/app-error.js";
-import { hojeNoBrasil } from "../../../shared/regras/datas.js";
+import { hojeNoBrasil, limitesDoMes } from "../../../shared/regras/datas.js";
 import { montarEspelho } from "../../../shared/regras/espelho.js";
-import { FiltroEspelhoSchema, FiltroMeuEspelhoSchema } from "../dto/horas.dto.js";
-import type { Espelho, IHorasRepository, IHorasService } from "../interfaces/horas.interfaces.js";
+import { FiltroEquipeSchema, FiltroEspelhoSchema, FiltroMeuEspelhoSchema } from "../dto/horas.dto.js";
+import type { Espelho, EspelhoDaEquipe, IHorasRepository, IHorasService } from "../interfaces/horas.interfaces.js";
 
 // Monta o espelho de horas. A regra do cálculo está em shared/regras/espelho.ts
 export class HorasService implements IHorasService {
@@ -47,6 +47,27 @@ export class HorasService implements IHorasService {
       dias,
       totais,
     };
+  }
+
+  // O mês de toda a equipe, com o mesmo cálculo do espelho. É o que a planilha usa
+  async espelhoDaEquipe(filtro: unknown): Promise<EspelhoDaEquipe> {
+    const { mes } = this.validar(FiltroEquipeSchema, filtro);
+    const { de, ate } = limitesDoMes(mes);
+    const hoje = hojeNoBrasil(); // um só para todos, mesmo que vire o dia no meio
+    const equipe = await this.horasRepository.dadosDaEquipe(de, ate);
+
+    const colaboradores = equipe.map((dados) => {
+      const { id, nome, ativo, admissao, horario } = dados.colaborador;
+      const colaborador = { id, nome, ativo };
+      // Aqui a falta de horário não é erro: uma pessoa não pode impedir a lista das outras
+      if (!horario) return { colaborador, horario: null, dias: [], totais: null };
+      return {
+        colaborador,
+        horario: { id: horario.id, nome: horario.nome },
+        ...montarEspelho({ ...dados, admissao, jornada: horario.jornada }, de, ate, hoje),
+      };
+    });
+    return { mes, de, ate, colaboradores };
   }
 
   // Valida com qualquer schema e responde 400 com a mensagem do primeiro problema

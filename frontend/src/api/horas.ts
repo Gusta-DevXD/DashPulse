@@ -22,6 +22,14 @@ export type Espelho = {
   dias: DiaEspelho[]
   totais: Totais
 }
+// O mês de um colaborador na lista da equipe. Sem horário: dias vazio e totais null
+export type HorasDoColaborador = {
+  colaborador: { id: number; nome: string; ativo: boolean }
+  horario: { id: number; nome: string } | null
+  dias: DiaEspelho[]
+  totais: Totais | null
+}
+export type EspelhoDaEquipe = { mes: string; de: string; ate: string; colaboradores: HorasDoColaborador[] }
 export type Banco = {
   colaborador: { id: number; nome: string }
   desde: string
@@ -37,6 +45,7 @@ const periodo = (de: string, ate: string) => `de=${de}&ate=${ate}`
 export const buscarEspelho = (colaboradorId: number, de: string, ate: string) =>
   chamarApi<Espelho>(`/horas/espelho?colaboradorId=${colaboradorId}&${periodo(de, ate)}`)
 export const buscarMeuEspelho = (de: string, ate: string) => chamarApi<Espelho>(`/horas/meu-espelho?${periodo(de, ate)}`)
+export const buscarHorasDaEquipe = (mes: string) => chamarApi<EspelhoDaEquipe>(`/horas/equipe?mes=${mes}`)
 export const buscarBanco = (colaboradorId: number) => chamarApi<Banco>(`/banco-horas?colaboradorId=${colaboradorId}`)
 export const buscarMeuBanco = () => chamarApi<Banco>('/banco-horas/meu')
 export const definirInicioDoBanco = (colaboradorId: number, data: string) =>

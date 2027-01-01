@@ -17,14 +17,14 @@ Sistema web de gestão de **RH e financeiro** para empresas, com acesso por perf
 - **Faltas:** dias de falta, com ou sem justificativa; as injustificadas reduzem as férias.
 - **Anexos:** contrato e documentos do colaborador, comprovante da falta e ASO, em PDF, JPEG ou PNG de até 3 MB (só Admin e RH).
 - **Pendências:** exames, fim da experiência, prazo das férias e fim do estágio que vencem nos próximos dias.
-- **Ponto:** marcações lançadas à mão, horários, feriados, espelho e banco de horas.
+- **Ponto:** marcações lançadas à mão, horários, feriados, espelho, banco de horas e planilha mensal em Excel.
 - **Vales:** tipos, quem recebe, fechamento do mês com desconto das faltas, pagamento e planilha.
 - **Dashboard:** na tela inicial, os indicadores de cada perfil, o que precisa de atenção, os próximos 7 dias e, para ADMIN e RH, as últimas alterações.
 - **Calendário e reuniões:** o mês na tela inicial, conforme o perfil, e reuniões com convidados.
 - **Acesso do funcionário:** cada pessoa consulta o próprio cadastro, férias, faltas, vales e pendências.
 - **Solicitações:** a pessoa pede férias, e a aprovação do RH já lança o período.
 
-O que falta, como a importação do relógio de ponto e o envio de atestado pelo funcionário, está no [roteiro](docs/readmeDashPulse.md).
+O que falta, como a importação do relógio de ponto, está no [roteiro](docs/readmeDashPulse.md).
 
 ## Tecnologias
 

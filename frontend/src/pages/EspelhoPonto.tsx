@@ -1,23 +1,17 @@
 import { useSearchParams } from 'react-router'
-import { buscarBanco, buscarEspelho, buscarMeuBanco, buscarMeuEspelho, type DiaEspelho } from '../api/horas'
+import { buscarBanco, buscarEspelho, buscarHorasDaEquipe, buscarMeuBanco, buscarMeuEspelho } from '../api/horas'
+import BaixarPlanilha from '../components/BaixarPlanilha'
 import Falha from '../components/Falha'
 import PontoDoColaborador from '../components/PontoDoColaborador'
 import SeletorColaborador from '../components/SeletorColaborador'
 import SeletorMes from '../components/SeletorMes'
 import Titulo from '../components/Titulo'
+import { observacaoDoDia } from '../espelho'
 import { CABECALHO, CARTAO, CELULA, FOCO, TABELA } from '../estilos'
 import { data, hojeLocal } from '../formato'
+import { planilhaDaEquipe, planilhaDoColaborador } from '../planilhaHoras'
 import { diaDaSemana, ehMes, hhmm, mesDe, periodoDoMes, saldoHhmm } from '../tempo'
 import { useBusca } from '../useBusca'
-
-// O que explica um dia sem carga
-const SEM_CARGA: Record<NonNullable<DiaEspelho['semCarga']>, string> = {
-  FERIADO: 'Feriado',
-  AUSENCIA: 'Férias ou afastamento',
-  ABONO: 'Falta justificada',
-  ANTES_ADMISSAO: 'Antes da admissão',
-  FUTURO: '',
-}
 
 // "equipe": quem acompanha os colaboradores escolhe o colaborador; senão é o espelho de quem está logado.
 // "podeAlterar": ADMIN e RH configuram o horário, o início do banco e os lançamentos
@@ -28,6 +22,7 @@ export default function EspelhoPonto({ equipe, podeAlterar }: { equipe: boolean;
   const mes = ehMes(endereco.get('mes') ?? '') ? endereco.get('mes')! : mesDe(hojeLocal())
   const mudar = (troca: Record<string, string>) => setEndereco({ colaborador, mes, ...troca }, { replace: true })
   const pronto = !equipe || !!colaborador
+  const baixavel = equipe && mes <= mesDe(hojeLocal()) // um mês futuro ainda não tem horas
 
   const { de, ate } = periodoDoMes(mes)
   const espelho = useBusca(
@@ -57,6 +52,18 @@ export default function EspelhoPonto({ equipe, podeAlterar }: { equipe: boolean;
         {equipe && <SeletorColaborador valor={colaborador} aoMudar={(id) => mudar({ colaborador: id })} />}
         <SeletorMes valor={mes} aoMudar={(novo) => mudar({ mes: novo })} />
       </div>
+
+      {/* A key limpa um erro antigo quando o mês muda */}
+      {baixavel && (
+        <BaixarPlanilha
+          key={mes}
+          rotulo="Baixar planilha de todos"
+          montar={async () => {
+            const todos = await buscarHorasDaEquipe(mes)
+            return todos.colaboradores.length ? planilhaDaEquipe(todos) : null
+          }}
+        />
+      )}
 
       {!pronto && <p>Escolha um colaborador para ver o espelho.</p>}
 
@@ -104,9 +111,12 @@ export default function EspelhoPonto({ equipe, podeAlterar }: { equipe: boolean;
           <p role="status">Carregando…</p>
         ) : (
           <>
-            <p className="text-suave">
-              {e.colaborador.nome}, horário {e.horario.nome}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="min-w-0 wrap-anywhere text-suave">
+                {e.colaborador.nome}, horário {e.horario.nome}
+              </p>
+              {baixavel && <BaixarPlanilha rotulo="Baixar planilha" quem={e.colaborador.nome} montar={async () => planilhaDoColaborador(e)} />}
+            </div>
             <div role="region" aria-labelledby="titulo-espelho" tabIndex={0} className={`${TABELA} ${FOCO}`}>
               <table className="w-full text-left">
                 <thead className={CABECALHO}>
@@ -133,10 +143,7 @@ export default function EspelhoPonto({ equipe, podeAlterar }: { equipe: boolean;
                       <td className={`${CELULA} tabular-nums`}>{hhmm(d.extras)}</td>
                       <td className={`${CELULA} tabular-nums`}>{hhmm(d.faltas)}</td>
                       <td className={`${CELULA} tabular-nums`}>{saldoHhmm(d.saldo)}</td>
-                      {/* Marcação ímpar: o dia não fecha, então o texto avisa */}
-                      <td className={`${CELULA} text-sm`}>
-                        {[d.semCarga ? SEM_CARGA[d.semCarga] : '', d.incompleto ? 'Marcação incompleta' : ''].filter(Boolean).join('. ')}
-                      </td>
+                      <td className={`${CELULA} text-sm`}>{observacaoDoDia(d)}</td>
                     </tr>
                   ))}
                 </tbody>
